@@ -1,0 +1,48 @@
+:where(.coding-scope),
+:where(.coding-scope *) {
+  margin: 0;
+  text-align: left;
+  align-items: stretch;
+}
+
+.coding-scope {
+  text-align: left;
+}
+
+.coding-scope .cm-theme,
+.coding-scope .cm-editor,
+.coding-scope .cm-scroller,
+.coding-scope .cm-content,
+.coding-scope .cm-gutters,
+.coding-scope .cm-gutter,
+.coding-scope .cm-line {
+  margin: 0 !important;
+  text-align: left !important;
+  align-items: flex-start !important;
+}
+
+.coding-scope .cm-editor {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+}
+
+.coding-scope .cm-scroller {
+  overflow: auto !important;
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.coding-scope .chakra-select__icon-wrapper {
+  display: none !important;
+}
+
+.coding-scope select.chakra-select {
+  padding-inline-end: 0.75rem !important;
+}
+
+/* Override global App.css `button { margin-top: 1rem; }` inside coding workspace */
+.coding-scope button {
+  margin-top: 0;
+}

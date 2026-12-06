@@ -11,4 +11,5 @@ export const API_ROUTES = {
   GET_STARTED: "/getting_started",
   ROLES: "/users/roles",
   LEADERBOARD: "/leaderboard",
+  CODING: "/coding",
 };
