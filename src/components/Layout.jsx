@@ -168,6 +168,13 @@ const Layout = () => {
             Getting Started
           </MenuItem>
           <MenuItem
+            to="/practice"
+            isActive={activeLink === "/practice"}
+            onClick={() => setActiveLink("/practice")}
+          >
+            Practice
+          </MenuItem>
+          <MenuItem
             to="/team"
             isActive={activeLink === "/team"}
             onClick={() => setActiveLink("/team")}
@@ -273,6 +280,7 @@ const Layout = () => {
             <MenuItem to="/events">Events</MenuItem>
             <MenuItem to="/leaderboard">Leaderboard</MenuItem>
             <MenuItem to="/get_started">Getting Started</MenuItem>
+            <MenuItem to="/practice">Practice</MenuItem>
             <MenuItem to="/team">Team</MenuItem>
             {!user ? (
               <MenuItem to="/login" noHoverEffect>

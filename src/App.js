@@ -19,6 +19,8 @@ import AskREC from "./components/AskREC";
 import Events from "./components/Events/Events";
 import GetStarted from "./components/GetStarted/GetStarted";
 import ContentsPage from "./components/GetStarted/ContentsPage";
+import PracticeArena from "./components/Coding/PracticeArena";
+import CodeWorkspace from "./components/Coding/CodeWorkspace";
 import Leaderboard from "./components/Leaderboard/Leaderboard";
 import NotFound from "./components/NotFound";
 import React from "react";
@@ -51,6 +53,8 @@ function App() {
               <Route path="leaderboard" element={<Leaderboard />} />
               <Route path="get_started" element={<ContentsPage />} />
               <Route path="get_started/:subtopicId" element={<GetStarted />} />
+              <Route path="practice" element={<PracticeArena />} />
+              <Route path="practice/:slug" element={<CodeWorkspace />} />
               <Route
                 path="profile/reset/:uidb64/:newtoken"
                 element={<ResetPasswordForm />}
