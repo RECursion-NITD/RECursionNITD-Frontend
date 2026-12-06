@@ -98,12 +98,7 @@ body{
 }
 .content2::before {
   content: "";
-  /* width: 100%; */
-  background-image: url("/src/assets/images/team.jpeg");
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: fixed;
-  filter: grayscale(80%) opacity(1.0) blur(2px); /* Adjust opacity as needed */
+  background-color: #0b192c;
   position: absolute;
   top: 0;
   left: 0;
