@@ -20,7 +20,8 @@ const theme = extendTheme({
   },
 });
 
-const clientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+const rawClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || "";
+const clientId = rawClientId.replace(/^https?:\/\//i, "").trim();
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
