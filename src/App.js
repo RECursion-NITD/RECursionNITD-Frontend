@@ -1,46 +1,56 @@
 import "./App.css";
-import Home from "./components/Home";
-// import ExperimentalHome from "./components/ExperimentalHome";
-import Login from "./components/Login";
-import SignUp from "./components/SignUp";
-import EditProfile from "./components/Profile/EditProfile";
-import Layout from "./components/Layout";
-import Team from "./components/Teams/Team";
-import Alumni from "./components/Teams/Alumni";
+import React, { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router-dom";
+import Home from "./components/Home";
+import Layout from "./components/Layout";
+import Loader from "./components/Loader";
 import { AuthProvider } from "./context/AuthContext";
-import RequireAuth from "./components/RequireAuth";
-import Register from "./components/Register";
-import Blog from "./components/Blog";
-import Experiences from "./components/InterviewExperiences/Experiences";
-import DetailedExperiencePage from "./components/InterviewExperiences/DetailedExperiencePage";
-import DetailEvent from "./components/Events/DetailEvent";
-import AskREC from "./components/AskREC";
-import Events from "./components/Events/Events";
-import GetStarted from "./components/GetStarted/GetStarted";
-import ContentsPage from "./components/GetStarted/ContentsPage";
-import PracticeArena from "./components/Coding/PracticeArena";
-import CodeWorkspace from "./components/Coding/CodeWorkspace";
-import Leaderboard from "./components/Leaderboard/Leaderboard";
-import NotFound from "./components/NotFound";
-import React from "react";
 import { LoadingProvider } from "./context/LoadingContext";
-import PostExperience from "./components/InterviewExperiences/PostExperience";
-import CreateEvent from "./components/Events/CreateEvent";
+import RequireAuth from "./components/RequireAuth";
 import RequireMember from "./components/RequireMember";
-import ViewProfile from "./components/Profile/ViewProfile";
-import ResetPassword from "./components/Profile/ResetPassword";
-import ResetPasswordForm from "./components/Profile/ResetPasswordForm";
-import ResetPasswordSent from "./components/Profile/ResetPasswordSent";
+
+const Login = lazy(() => import("./components/Login"));
+const SignUp = lazy(() => import("./components/SignUp"));
+const Register = lazy(() => import("./components/Register"));
+const EditProfile = lazy(() => import("./components/Profile/EditProfile"));
+const ResetPassword = lazy(() => import("./components/Profile/ResetPassword"));
+const ResetPasswordForm = lazy(() =>
+  import("./components/Profile/ResetPasswordForm")
+);
+const ResetPasswordSent = lazy(() =>
+  import("./components/Profile/ResetPasswordSent")
+);
+const Team = lazy(() => import("./components/Teams/Team"));
+const Alumni = lazy(() => import("./components/Teams/Alumni"));
+const Events = lazy(() => import("./components/Events/Events"));
+const DetailEvent = lazy(() => import("./components/Events/DetailEvent"));
+const CreateEvent = lazy(() => import("./components/Events/CreateEvent"));
+const AskREC = lazy(() => import("./components/AskREC"));
+const Blog = lazy(() => import("./components/Blog"));
+const Experiences = lazy(() =>
+  import("./components/InterviewExperiences/Experiences")
+);
+const DetailedExperiencePage = lazy(() =>
+  import("./components/InterviewExperiences/DetailedExperiencePage")
+);
+const PostExperience = lazy(() =>
+  import("./components/InterviewExperiences/PostExperience")
+);
+const GetStarted = lazy(() => import("./components/GetStarted/GetStarted"));
+const ContentsPage = lazy(() => import("./components/GetStarted/ContentsPage"));
+const PracticeArena = lazy(() => import("./components/Coding/PracticeArena"));
+const CodeWorkspace = lazy(() => import("./components/Coding/CodeWorkspace"));
+const Leaderboard = lazy(() => import("./components/Leaderboard/Leaderboard"));
+const NotFound = lazy(() => import("./components/NotFound"));
 
 function App() {
   return (
-    <>
-      <LoadingProvider>
-        <AuthProvider>
+    <LoadingProvider>
+      <AuthProvider>
+        <Suspense fallback={<Loader />}>
           <Routes>
             <Route path="/" element={<Layout />}>
-              {/* public routes*/}
+              {/* public routes */}
               <Route path="" element={<Home />} />
               <Route path="home" element={<Home />} />
               <Route path="login" element={<Login />} />
@@ -76,16 +86,14 @@ function App() {
                   <Route path="events/create" element={<CreateEvent />} />
                 </Route>
               </Route>
-              <Route
-                path="events/detail/:eventId"
-                element={<DetailEvent />}
-              ></Route>
+              <Route path="events/detail/:eventId" element={<DetailEvent />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </AuthProvider>
-      </LoadingProvider>
-    </>
+        </Suspense>
+      </AuthProvider>
+    </LoadingProvider>
   );
 }
+
 export default App;

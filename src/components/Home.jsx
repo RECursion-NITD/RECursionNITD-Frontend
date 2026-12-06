@@ -14,40 +14,18 @@ import bulb from "../assets/images/bulb.svg";
 import angularr from "../assets/images/angular.svg";
 import people from "../assets/images/people.svg";
 
-import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import {
-  Image,
-  useToast,
-  HStack,
-  VStack,
-  useBreakpointValue,
-} from "@chakra-ui/react";
-import useAuth from "../hooks/useAuth";
+import { Image } from "@chakra-ui/react";
 import useLoading from "../hooks/useLoading";
 import Loader from "./Loader";
 import FlipCard from "./FlipCard";
 import CarouselWithContent from "./CarouselHome";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-// import { getHome } from "../api/home";
 import "../test.css";
 import "../App.css";
 import { motion } from "framer-motion";
 
-gsap.registerPlugin(ScrollTrigger);
-
 function Home() {
-  const { user } = useAuth();
-  const { loading, setLoading } = useLoading();
-  const [homeData, setHomeData] = useState(null);
-  const [isHovered1, setIsHovered1] = useState(false);
-  const [isHovered2, setIsHovered2] = useState(false);
-  const [isHovered3, setIsHovered3] = useState(false);
-  const toast = useToast();
-
-  const StackComponent = useBreakpointValue({ base: VStack, md: HStack });
-  const screenWidth = window.innerWidth;
+  const { loading } = useLoading();
 
   return loading ? (
     <Loader />
