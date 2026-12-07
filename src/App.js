@@ -65,6 +65,11 @@ function App() {
               <Route path="get_started/:subtopicId" element={<GetStarted />} />
               <Route path="practice" element={<PracticeArena />} />
               <Route path="practice/:slug" element={<CodeWorkspace />} />
+              <Route path="experience" element={<Experiences />} />
+              <Route
+                path="experience/detail/:experienceId"
+                element={<DetailedExperiencePage />}
+              />
               <Route
                 path="profile/reset/:uidb64/:newtoken"
                 element={<ResetPasswordForm />}
@@ -76,11 +81,6 @@ function App() {
                 <Route path="forum" element={<AskREC />} />
                 <Route path="blog" element={<Blog />} />
                 <Route path="profile/edit" element={<EditProfile />} />
-                <Route path="experience" element={<Experiences />} />
-                <Route
-                  path="experience/detail/:experienceId"
-                  element={<DetailedExperiencePage />}
-                />
                 <Route path="experience/add" element={<PostExperience />} />
                 <Route element={<RequireMember />}>
                   <Route path="events/create" element={<CreateEvent />} />
