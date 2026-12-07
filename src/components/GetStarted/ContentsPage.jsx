@@ -17,7 +17,7 @@ import {
 import { Link } from "react-router-dom";
 import { ChevronDownIcon, ChevronUpIcon, SearchIcon } from "@chakra-ui/icons";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaCode, FaBookOpen, FaArrowRight } from "react-icons/fa";
+import { FaCode, FaBookOpen, FaArrowRight, FaFlask } from "react-icons/fa";
 import { getContents } from "../../api/getStarted";
 import useLoading from "../../hooks/useLoading";
 import Loader from "../Loader";
@@ -45,6 +45,7 @@ const ContentsPage = () => {
   const [visibleContainer, setVisibleContainer] = useState(0);
   const [reduceContainerSize, setReduceContainerSize] = useState(true);
   const [openTopic, setOpenTopic] = useState("level0_topic0");
+  const [activeTrack, setActiveTrack] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -86,6 +87,17 @@ const ContentsPage = () => {
     }
     return 21;
   }, [contents]);
+
+  const filteredContents = useMemo(() => {
+    if (!contents) return [];
+    if (activeTrack === "dsa") {
+      return contents.filter((l) => Number(l.Number) < 11);
+    }
+    if (activeTrack === "cscore") {
+      return contents.filter((l) => Number(l.Number) >= 11);
+    }
+    return contents;
+  }, [contents, activeTrack]);
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -158,10 +170,10 @@ const ContentsPage = () => {
             The best way to learn is to get started
           </p>
           <Text textAlign="left" color="gray.300" lineHeight="1.7">
-            Whether you&apos;re a beginner or an experienced coder, explore structured
-            levels from C++ fundamentals and STL to Graphs, Segment Trees, Fenwick Trees,
-            Tries, and Dynamic Programming — paired directly with interactive coding
-            challenges and an in-browser judge.
+            Whether you&apos;re a beginner or preparing for SWE interviews, explore structured
+            levels from C++ fundamentals, STL, Trees &amp; DP to CS Core foundations (OS,
+            DBMS &amp; SQL, Computer Networks, OOP &amp; System Design) — paired with
+            diagrams, in-browser coding challenges, and interactive hands-on labs.
           </Text>
         </Container>
 
@@ -196,6 +208,22 @@ const ContentsPage = () => {
               _hover={{ bg: "rgba(88, 205, 255, 0.14)" }}
             >
               Open Coding Arena
+            </Button>
+          </Link>
+          <Link to="/labs">
+            <Button
+              w="100%"
+              px={6}
+              py={5}
+              height="fit-content"
+              leftIcon={<FaFlask />}
+              rightIcon={<FaArrowRight />}
+              variant="outline"
+              borderColor="#34D399"
+              color="#34D399"
+              _hover={{ bg: "rgba(52, 211, 153, 0.14)" }}
+            >
+              Interactive CS Labs
             </Button>
           </Link>
         </Flex>
@@ -275,14 +303,56 @@ const ContentsPage = () => {
         </Box>
       )}
 
+      {/* Track Switcher Tabs */}
+      {contents?.length > 0 && (
+        <Flex
+          maxW="1400px"
+          w="100%"
+          mx="auto"
+          mt={6}
+          px={{ base: 0, md: 3 }}
+          gap={2.5}
+          wrap="wrap"
+          align="center"
+        >
+          {[
+            { key: "all", label: `All Levels (${contents.length})` },
+            { key: "dsa", label: "DSA & Competitive Track (L0–L10)" },
+            { key: "cscore", label: "CS Core & SWE Track (OS · DBMS · CN · SysDesign)" },
+          ].map((tab) => {
+            const active = activeTrack === tab.key;
+            return (
+              <Button
+                key={tab.key}
+                size="sm"
+                onClick={() => {
+                  setActiveTrack(tab.key);
+                  setVisibleContainer(0);
+                  setOpenTopic("level0_topic0");
+                }}
+                bg={active ? "#58CDFF" : "gray.900"}
+                color={active ? "black" : "gray.200"}
+                fontWeight={active ? "bold" : "medium"}
+                border="1px solid"
+                borderColor={active ? "#58CDFF" : "whiteAlpha.200"}
+                _hover={{ bg: active ? "#34AAFF" : "gray.700" }}
+              >
+                {tab.label}
+              </Button>
+            );
+          })}
+        </Flex>
+      )}
+
       {/* Level Strips (Mobile vs Desktop) */}
       {isMobile ? (
-        contents?.length > 0 && (
-          <Flex flexDirection="column" alignItems="center" marginTop="2em">
-            {contents.map((level, levelIndex) => (
+        filteredContents?.length > 0 && (
+          <Flex flexDirection="column" alignItems="center" marginTop="1.5em">
+            {filteredContents.map((level, levelIndex) => (
               <React.Fragment key={level.Number ?? levelIndex}>
                 <Container
                   width="95vw"
+                  maxW="95vw"
                   style={{
                     background: `#${level.Color}`,
                     color: "#F4FBFF",
@@ -385,19 +455,22 @@ const ContentsPage = () => {
           </Flex>
         )
       ) : (
-        contents?.length > 0 && (
-          <Flex
-            flexDirection="row"
-            flexWrap="wrap"
-            justifyContent="center"
-            marginTop="2em"
-          >
-            {contents.map((level, levelIndex) => (
-              <React.Fragment key={level.Number ?? levelIndex}>
-                <Container
-                  width={reduceContainerSize ? "5.2vw" : "7.5vw"}
-                  minW="64px"
-                  height="650px"
+        filteredContents?.length > 0 && (
+          <Box maxW="100%" overflowX="auto" px={{ base: 2, md: 4 }} pb={3} marginTop="1.5em">
+            <Flex
+              flexDirection="row"
+              flexWrap="nowrap"
+              justifyContent={filteredContents.length <= 6 ? "center" : "flex-start"}
+              width="max-content"
+              minW="100%"
+            >
+              {filteredContents.map((level, levelIndex) => (
+                <React.Fragment key={level.Number ?? levelIndex}>
+                  <Container
+                    width={reduceContainerSize ? "5vw" : "7.2vw"}
+                    minW="62px"
+                    flexShrink={0}
+                    height="650px"
                   style={{
                     background: `#${level.Color}`,
                     color: "#10344F",
@@ -514,7 +587,8 @@ const ContentsPage = () => {
                 </AnimatePresence>
               </React.Fragment>
             ))}
-          </Flex>
+            </Flex>
+          </Box>
         )
       )}
     </Flex>
