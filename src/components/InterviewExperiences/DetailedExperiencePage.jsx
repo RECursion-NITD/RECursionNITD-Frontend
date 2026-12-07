@@ -22,18 +22,21 @@ const DetailedExperiencePage = () => {
 
   useEffect(() => {
     setLoading(true);
-    GetExperiences().then((results) => {
-      setInterviewExperiences(results);
-    });
+    GetExperiences()
+      .then((results) => {
+        setInterviewExperiences(results);
+      })
+      .catch(() => {});
     GetDetailExperience(experienceId)
       .then((res) => {
-
         setExperience(res);
         setLoading(false);
       })
       // eslint-disable-next-line
-      .catch((e) => {});
-  }, [experienceId,user]);
+      .catch(() => {
+        setLoading(false);
+      });
+  }, [experienceId, user]);
 
   return loading ? (
     <Loader />
