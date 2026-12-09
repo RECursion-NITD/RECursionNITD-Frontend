@@ -67,3 +67,38 @@ export const getProblemSubmissions = async (slug) => {
   });
   return response.data;
 };
+
+export const adminListProblems = async () => {
+  const response = await axios.get(`${CODING_URL}/admin/problems/`, {
+    headers: getAuthHeaders(),
+  });
+  return response.data;
+};
+
+export const adminGetProblem = async (slug) => {
+  const response = await axios.get(`${CODING_URL}/admin/problems/${slug}/`, {
+    headers: getAuthHeaders(),
+  });
+  return response.data;
+};
+
+export const adminCreateProblem = async (payload) => {
+  const response = await axios.post(`${CODING_URL}/admin/problems/`, payload, {
+    headers: getAuthHeaders(),
+  });
+  return response.data;
+};
+
+export const adminUpdateProblem = async (slug, payload) => {
+  const response = await axios.patch(`${CODING_URL}/admin/problems/${slug}/`, payload, {
+    headers: getAuthHeaders(),
+  });
+  return response.data;
+};
+
+export const adminDeleteProblem = async (slug) => {
+  const response = await axios.delete(`${CODING_URL}/admin/problems/${slug}/`, {
+    headers: getAuthHeaders(),
+  });
+  return response.data;
+};
