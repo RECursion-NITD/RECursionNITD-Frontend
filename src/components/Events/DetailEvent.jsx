@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { GetDetailEvent } from "../../api/events";
 import useLoading from "../../hooks/useLoading";
 import Loader from "../Loader";
@@ -7,20 +7,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import { format } from "date-fns";
+import { Box, Image } from "@chakra-ui/react";
 import {
-  Box,
-  Flex,
-  // IconButton,
-  // Input,
-  // useColorModeValue,
-  UnorderedList,
-  ListItem,
-  // Link,
-  Center,
-  Image,
-  useMediaQuery,
-} from "@chakra-ui/react";
-import {
+  FaArrowLeft,
   FaCalendar,
   FaUserTie,
   FaCalendarCheck,
@@ -31,8 +20,7 @@ import {
 
 function formatDate(inputDate) {
   const date = new Date(inputDate);
-  const formattedDate = format(date, "MMM. dd, yy, h a");
-  return formattedDate;
+  return format(date, "MMM. dd, yy, h a");
 }
 
 const DetailEvent = () => {
@@ -47,231 +35,114 @@ const DetailEvent = () => {
         setEvent(res);
         setLoading(false);
       })
-      .catch((e) => {});
-  }, []);
+      .catch(() => {
+        setLoading(false);
+      });
+  }, [eventId]);
 
-  const [isMobile] = useMediaQuery("(max-width: 768px)");
-  return loading ? (
-    <Loader />
-  ) : (
-    <Flex
-      // justifyContent={{ base: "start", md: "center" }}
-      justifyContent={"start"}
-      alignItems="start"
-      width="100%"
-      height={"100%"}
-      bg="rgb(35 39 47)"
-      padding={4}
-      mt="3rem"
-      flexDirection={{ base: "column", md: "row" }}
-      // flexDirection={"row"}
-      // flexWrap={"wrap"}
-    >
-      <Box
-        // width="100%"
-        width={isMobile ? "100%" : "750px"}
-        // width="600px"
-        // maxHeight="90%"
-        bg="rgb(52 58 70)"
-        borderRadius="lg"
-        marginRight={2}
-        mt={4}
-        mb={{ base: "10px" }}
-        mr={4}
-        // flex="1"
-        // boxShadow="2px 2px 4px #BDE0FF"
-      >
-        <Box
-          width="100%"
-          fontSize="35px"
-          mb={1}
-          textDecoration={"underline"}
-          color="lightblue"
-        >
-          {event?.title}
-        </Box>
+  if (loading) {
+    return <Loader />;
+  }
 
-        <UnorderedList
-          fontSize="100%"
-          listStyleType="none"
-          mr={4}
-          padding={3}
-          border="1px solid lightblue"
-          borderRadius={"lg"}
-        >
-          <ListItem display="flex" justifyContent="start" alignItems="center">
-            <Box as={FaCalendar} width="10%" m={0} color="white" />
-            <Box
-              as="b"
-              m={0}
-              width={{ base: "40%", md: "30%" }}
-              color="#f5f3f3"
-              fontSize="17px"
-            >
-              {"Category:"}{" "}
-            </Box>
+  const metaRows = [
+    { icon: FaCalendar, label: "Category", value: event?.event_type },
+    { icon: FaUserTie, label: "Open To", value: event?.target_year },
+    {
+      icon: FaCalendarCheck,
+      label: "Start Time",
+      value: event?.start_time ? formatDate(event.start_time) : null,
+    },
+    {
+      icon: FaCalendarMinus,
+      label: "End Time",
+      value: event?.end_time ? formatDate(event.end_time) : null,
+    },
+    { icon: FaClock, label: "Duration", value: event?.duration },
+    { icon: FaMapMarkerAlt, label: "Venue", value: event?.venue },
+  ];
 
-            <ReactMarkdown
-              rehypePlugins={[rehypeRaw]}
-              remarkPlugins={[remarkGfm]}
-              className="markdown-style w-3/5"
-            >
-              {event?.event_type}
-            </ReactMarkdown>
-          </ListItem>
-          <ListItem display="flex" justifyContent="start" alignItems="center">
-            <Box as={FaUserTie} width="10%" m={0} color="white" />
-            <Box
-              as="b"
-              m={0}
-              width={{ base: "40%", md: "30%" }}
-              color="#f5f3f3"
-              fontSize="17px"
-            >
-              Open To:{" "}
-            </Box>
-            <ReactMarkdown
-              rehypePlugins={[rehypeRaw]}
-              remarkPlugins={[remarkGfm]}
-              className="markdown-style w-3/5"
-            >
-              {event?.target_year}
-            </ReactMarkdown>
-          </ListItem>
-          <ListItem display="flex" justifyContent="start" alignItems="center">
-            <Box as={FaCalendarCheck} width="10%" m={0} color="white" />
-            <Box
-              as="b"
-              m={0}
-              width={{ base: "40%", md: "30%" }}
-              color="#f5f3f3"
-              fontSize="17px"
-            >
-              Start Time:{" "}
-            </Box>
-            <ReactMarkdown
-              rehypePlugins={[rehypeRaw]}
-              remarkPlugins={[remarkGfm]}
-              className="markdown-style w-3/5"
-            >
-              {event?.start_time && formatDate(event.start_time)}
-            </ReactMarkdown>
-          </ListItem>
-          <ListItem display="flex" justifyContent="start" alignItems="center">
-            <Box as={FaCalendarMinus} width="10%" m={0} color="white" />
-            <Box
-              as="b"
-              m={0}
-              width={{ base: "40%", md: "30%" }}
-              color="#f5f3f3"
-              fontSize="17px"
-            >
-              End Time:{" "}
-            </Box>
-            <ReactMarkdown
-              rehypePlugins={[rehypeRaw]}
-              remarkPlugins={[remarkGfm]}
-              className="markdown-style w-3/5"
-            >
-              {event?.end_time && formatDate(event.end_time)}
-            </ReactMarkdown>
-          </ListItem>
-          <ListItem display="flex" justifyContent="start" alignItems="center">
-            <Box as={FaClock} width="10%" m={0} color="white" />
-            <Box
-              as="b"
-              m={0}
-              width={{ base: "40%", md: "30%" }}
-              color="#f5f3f3"
-              fontSize="17px"
-            >
-              Duration:{" "}
-            </Box>
-            <ReactMarkdown
-              rehypePlugins={[rehypeRaw]}
-              remarkPlugins={[remarkGfm]}
-              className="markdown-style w-3/5"
-            >
-              {event?.duration}
-            </ReactMarkdown>
-          </ListItem>
-          <ListItem display="flex" justifyContent="start" alignItems="center">
-            <Box as={FaMapMarkerAlt} width="10%" m={0} color="white" />
-            <Box
-              as="b"
-              m={0}
-              width={{ base: "40%", md: "30%" }}
-              color="#f5f3f3"
-              fontSize="17px"
-            >
-              Venue:{" "}
-            </Box>
-            <ReactMarkdown
-              rehypePlugins={[rehypeRaw]}
-              remarkPlugins={[remarkGfm]}
-              className="markdown-style w-3/5"
-            >
-              {event?.venue}
-            </ReactMarkdown>
-          </ListItem>
-        </UnorderedList>
-
-        {event?.image && (
-          <Box
-            mt={4}
-            mb={4}
-            height={{ base: "300px", md: "400px" }}
-            width="95%"
+  return (
+    <div className="w-full min-h-[92vh] pt-24 pb-20 px-4 sm:px-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-6">
+          <Link
+            to="/events"
+            className="glass-btn-outline inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm"
           >
-            <Center height="100%" width="100%">
-              <Image
-                src={event.image}
-                alt="Event Image"
-                height="100%"
-                borderRadius="lg"
-                width="100%"
-              />
-            </Center>
-          </Box>
-        )}
-      </Box>
-      <Box
-        // width={{ base: "100%", md: "50%", "2xl": "65%" }}
-        width="100%"
-        height="100%"
-        // maxHeight="90%"
-        bg="rgb(52 58 70)"
-        borderRadius="lg"
-        marginRight={2}
-        mt={4}
-        // flex="1"
-        // boxShadow="2px 2px 4px #BDE0FF"
-      >
-        <Box
-          width="100%"
-          color="lightblue"
-          fontSize="30px"
-          mb={4}
-          textDecoration={"underline"}
-          // borderBottom="1px solid white"
-          pl={4}
-        >
-          {event?.event_type === "Class"
-            ? event?.event_type + " Materials"
-            : event?.event_type + " Description"}
-        </Box>
+            <FaArrowLeft size={12} />
+            Back to Events
+          </Link>
+        </div>
 
-        <Box width="100%" fontSize="17px" mb={4} pl={4}>
-          <ReactMarkdown
-            rehypePlugins={[rehypeRaw]}
-            remarkPlugins={[remarkGfm]}
-            className="markdown-style"
-          >
-            {event?.description}
-          </ReactMarkdown>
-        </Box>
-      </Box>
-    </Flex>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Panel: Info & Poster */}
+          <div className="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+            <div>
+              {event?.event_type && (
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#58CDFF]/15 text-[#58CDFF] border border-[#58CDFF]/30 mb-3">
+                  {event.event_type}
+                </span>
+              )}
+              <h1 className="gradient-heading text-2xl sm:text-3xl font-extrabold font-head">
+                {event?.title}
+              </h1>
+            </div>
+
+            <div className="space-y-3">
+              {metaRows.map((row) =>
+                row.value ? (
+                  <div
+                    key={row.label}
+                    className="glass-card rounded-xl px-4 py-3 flex items-center gap-3"
+                  >
+                    <Box as={row.icon} color="#58CDFF" className="shrink-0" />
+                    <span className="text-xs sm:text-sm font-semibold text-slate-400 w-28 shrink-0">
+                      {row.label}
+                    </span>
+                    <div className="text-sm text-white font-medium flex-1 min-w-0">
+                      <ReactMarkdown
+                        rehypePlugins={[rehypeRaw]}
+                        remarkPlugins={[remarkGfm]}
+                      >
+                        {String(row.value)}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
+                ) : null
+              )}
+            </div>
+
+            {event?.image && (
+              <div className="rounded-2xl overflow-hidden border border-white/10 bg-slate-900/60">
+                <Image
+                  src={event.image}
+                  alt={event?.title || "Event Image"}
+                  className="w-full max-h-[420px] object-cover"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Right Panel: Description / Materials */}
+          <div className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8">
+            <h2 className="text-2xl font-bold font-head text-[#58CDFF] pb-4 mb-5 border-b border-white/10">
+              {event?.event_type === "Class"
+                ? `${event?.event_type} Materials`
+                : `${event?.event_type || "Event"} Description`}
+            </h2>
+
+            <div className="markdown-style">
+              <ReactMarkdown
+                rehypePlugins={[rehypeRaw]}
+                remarkPlugins={[remarkGfm]}
+              >
+                {event?.description || "No description provided."}
+              </ReactMarkdown>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

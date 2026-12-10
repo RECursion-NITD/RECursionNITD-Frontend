@@ -3,85 +3,67 @@ import {
   Image,
   Link,
   Text,
-  Card,
-  CardBody,
-  Stack,
+  Box,
   Flex,
 } from "@chakra-ui/react";
 import { FaLinkedin } from "react-icons/fa";
-const AlumniCard = ({ alumni }) => (
-  <Card
-    // direction={{ base: "column", sm: "row" }}
-    w="400px"
-    h="150px"
-    // p="50px"
-    m="10px"
-    display="flex"
-    flexDirection="row"
-    overflow="hidden"
-    variant="outline"
-    bg="whiteAlpha.200"
-    border="none"
-    // boxShadow="2px 2px 4px #BDE0FF"
-    _hover={{ transform: "scale(1.05)", transition: "ease-in 0.3s" }}
-    mb="15px"
-    sx={{
-      "@media (max-width: 450px)": {
-        flexDirection: "column",
-        height: "auto",
-        width: "90%",
-      },
-    }}
-  >
-    <Image
-      objectFit="cover"
-      // maxW={{ base: "100%", sm: "200px" }}
-      src={alumni.image}
-      alt={alumni.name}
-      width="40%"
-      sx={{
-        "@media (max-width: 450px)": {
-          width: "100%",
-          height: "100%",
-          aspectRatio: "1/1",
-        },
-      }}
-    />
 
-    <Stack 
-      width="60%"
-      sx={{
-        "@media (max-width: 450px)": {
-          width: "100%",
-        },
-      }}
+const AlumniCard = ({ alumni }) => (
+  <Flex
+    className="glass-card glass-card-hover"
+    borderRadius="20px"
+    overflow="hidden"
+    direction={{ base: "column", sm: "row" }}
+    minH={{ sm: "148px" }}
+    align="stretch"
+  >
+    <Box w={{ base: "100%", sm: "136px" }} h={{ base: "200px", sm: "auto" }} shrink={0}>
+      <Image
+        objectFit="cover"
+        src={alumni.image}
+        alt={alumni.name}
+        w="100%"
+        h="100%"
+      />
+    </Box>
+
+    <Flex
+      direction="column"
+      justify="space-between"
+      p={4}
+      flex="1"
+      minW={0}
     >
-      <CardBody fontSize={{ base: "15px", md: "17px", lg: "15px" }}>
-        <Heading color="#add8e6" size="md">
+      <Box>
+        <Heading color="white" size="md" fontFamily="Montserrat" noOfLines={1}>
           {alumni.name}
         </Heading>
-
-        <Text color="white" py="2">
+        <Text color="gray.300" fontSize="sm" mt={1}>
           B.Tech. in {alumni.branch}
         </Text>
+      </Box>
+
+      {alumni.url_LinkedIn && (
         <Link
           href={alumni.url_LinkedIn}
           target="_blank"
           rel="noopener noreferrer"
-          color="blue.500"
-          fontSize="sm"
-          display="flex"
+          color="#58CDFF"
+          fontSize="xs"
+          fontWeight="semibold"
+          mt={3}
+          display="inline-flex"
           alignItems="center"
+          gap={1.5}
+          w="fit-content"
+          _hover={{ textDecoration: "underline", color: "white" }}
         >
-          {/* <FaLinkedin style={{ marginRight: "0.5rem", alignItems:"center"}} /> LinkedIn Profile */}
-          <Flex alignItems="center">
-            <FaLinkedin style={{ marginRight: "0.5rem" }} />
-            <span>LinkedIn Profile</span>
-          </Flex>
+          <FaLinkedin size={14} />
+          <span>LinkedIn Profile</span>
         </Link>
-      </CardBody>
-    </Stack>
-  </Card>
+      )}
+    </Flex>
+  </Flex>
 );
 
 export default AlumniCard;

@@ -22,11 +22,8 @@ const IECard = ({ interview }) => {
     };
     fetchProfileImage();
   }, [interview.user.username]);
-  const getYear = (created_at) => {
-    const date = new Date(created_at);
-    const year = date.getFullYear();
-    return year;
-  };
+
+  const getYear = (created_at) => new Date(created_at).getFullYear();
 
   const getDate = (created_at) => {
     const monthNames = [
@@ -44,46 +41,32 @@ const IECard = ({ interview }) => {
       "December",
     ];
     const date = new Date(created_at);
-    const year = date.getFullYear();
-    const month = monthNames[date.getMonth()];
-    const day = date.getDate();
-    const dateString = day + " " + month + ", " + year;
-    return dateString;
+    return `${date.getDate()} ${monthNames[date.getMonth()]}, ${date.getFullYear()}`;
   };
 
   return (
-    <div className="flex flex-col">
-      <Link to={`/experience/detail/${interview.id}`} className="m-0">
-        <div className="justify-center items-start flex font-sub p-4  w-full mt-4 mb-4 max-570:m-0 h-fit bg-[#313131] hover:border-[#3a3a3a] relative">
-          {/* Arrow Icon */}
-          <AiOutlineRight className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white text-xl text-bold" />
-
-          <Avatar 
-            src={profileImage || profile} 
-            name={interview.user.username} 
-            size="md" 
-            className="text-onSurface h-[50px] w-[50px] ml-8"
+    <Link to={`/experience/detail/${interview.id}`} className="block group">
+      <div className="glass-card glass-card-hover rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar
+            src={profileImage || profile}
+            name={interview.user.username}
+            size="sm"
+            border="1px solid rgba(88, 205, 255, 0.35)"
+            className="shrink-0"
           />
-          <div className="w-full text-onSurface font-mulish flex flex-col ps-5 pe-5 text-xl">
-            <div className="font-semibold text-left m-0 text-wrap">
+          <div className="min-w-0">
+            <div className="text-sm font-bold text-white group-hover:text-[#58CDFF] transition-colors truncate">
               {interview.company} Interview Experience {getYear(interview.created_at)}
             </div>
-            <div className="flex justify-between items-center m-0">
-              <div className="text-sm font-mulish text-left text-[#787777] m-0">
-                Posted By {interview.user.username} {getDate(interview.created_at)}
-              </div>
-              {/* Hide buttons on screens smaller than 570px */}
-              <div className="max-570:hidden m-0">
-              </div>
+            <div className="text-xs text-slate-400 truncate">
+              By {interview.user.username} · {getDate(interview.created_at)}
             </div>
           </div>
         </div>
-      </Link>
-
-      {/* Separate div for Like/Dislike buttons on screens smaller than 570px */}
-      <div className="hidden max-570:flex justify-center items-center space-x-4">
+        <AiOutlineRight className="text-slate-400 group-hover:text-[#58CDFF] shrink-0" />
       </div>
-    </div>
+    </Link>
   );
 };
 

@@ -6,25 +6,25 @@
   margin: 0 !important;
 }
 
-/* Reset margin for all elements in leaderboard to prevent global App.css '* { margin: auto }' issues */
 .leaderboard-root * {
-  margin: 0;
   box-sizing: border-box;
 }
 
 .leaderboard-title {
   font-family: 'Montserrat', sans-serif !important;
   font-weight: 900 !important;
-  color: #58CDFF !important;
   letter-spacing: 1px;
 }
 
 /* Controls Bar Layout */
 .leaderboard-controls-card {
-  background-color: #212121;
+  background: rgba(13, 19, 34, 0.68);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
   padding: 16px 20px;
-  border-radius: 12px;
-  border: 1px solid #313131;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   margin-bottom: 24px !important;
   width: 100%;
 }
@@ -45,10 +45,10 @@
 
 .leaderboard-platform-switch {
   display: flex;
-  background-color: #191919;
+  background: rgba(6, 9, 19, 0.6);
   padding: 4px;
-  border-radius: 10px;
-  border: 1px solid #313131;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   gap: 4px;
 }
 
@@ -58,17 +58,16 @@
   justify-content: flex-end;
   gap: 12px;
   flex-shrink: 0;
-  flex-wrap: nowrap; /* Keep on single row on desktop */
+  flex-wrap: nowrap;
 }
 
-/* Standalone Switch Component for 100% Reliable knob positioning across all browsers */
 .custom-toggle-container {
   display: inline-flex;
   align-items: center;
-  background-color: #191919;
+  background: rgba(6, 9, 19, 0.55);
   padding: 7px 14px;
-  border-radius: 10px;
-  border: 1px solid #313131;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   cursor: pointer;
   user-select: none;
   flex-shrink: 0;
@@ -76,7 +75,7 @@
 }
 
 .custom-toggle-container:hover {
-  border-color: #424242;
+  border-color: rgba(88, 205, 255, 0.4);
 }
 
 .custom-toggle-switch {
@@ -85,12 +84,12 @@
   align-items: center;
   width: 40px;
   height: 22px;
-  background-color: #313131;
+  background-color: rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
   padding: 2px;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
-  border: 1px solid #424242;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   user-select: none;
   flex-shrink: 0;
 }
@@ -106,13 +105,13 @@
   background-color: #ffffff;
   border-radius: 50%;
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease;
-  transform: translateX(0px) !important; /* Extreme left when off */
+  transform: translateX(0px) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .custom-toggle-switch.checked .custom-toggle-knob {
-  transform: translateX(18px) !important; /* Slides to right when on */
-  background-color: #000000;
+  transform: translateX(18px) !important;
+  background-color: #04111D;
 }
 
 .leaderboard-search-group {
@@ -127,9 +126,12 @@
 
 /* Table layout and alignments */
 .leaderboard-table-card {
-  background-color: #212121;
-  border-radius: 12px;
-  border: 1px solid #313131;
+  background: rgba(13, 19, 34, 0.68);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
   width: 100%;
 }
@@ -153,15 +155,15 @@
   text-transform: uppercase !important;
   letter-spacing: 0.05em !important;
   color: #58CDFF !important;
-  border-bottom: 1px solid #313131 !important;
-  background-color: #191919;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(8, 13, 25, 0.55);
   white-space: nowrap;
 }
 
 .leaderboard-table td {
   padding: 14px 16px !important;
   vertical-align: middle !important;
-  border-bottom: 1px solid #313131 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
 }
 
 .leaderboard-col-rank {
@@ -190,14 +192,9 @@
 }
 
 .leaderboard-table tbody tr:hover {
-  background-color: #262626 !important;
+  background-color: rgba(88, 205, 255, 0.06) !important;
 }
 
-/* ==========================================================================
-   Responsive Breakpoints
-   ========================================================================== */
-
-/* Tablet & Medium screens (991px and below) */
 @media (max-width: 991px) {
   .leaderboard-controls-flex {
     flex-direction: column;
@@ -223,7 +220,6 @@
   }
 }
 
-/* Mobile screens (767px and below) */
 @media (max-width: 767px) {
   .leaderboard-controls-card {
     padding: 14px 14px;

@@ -28,6 +28,7 @@ import {
   FaChevronRight,
   FaAngleDoubleLeft,
   FaAngleDoubleRight,
+  FaTrophy,
 } from "react-icons/fa";
 import { SiCodeforces, SiCodechef } from "react-icons/si";
 import {
@@ -308,38 +309,81 @@ const Leaderboard = () => {
     <Box
       className="leaderboard-root"
       minH="100vh"
-      bg="#1e1e1e"
       color="#ffffff"
-      pt={{ base: "90px", md: "110px" }}
+      pt={{ base: "96px", md: "112px" }}
       pb={20}
     >
-      <Container maxW="7xl" px={{ base: 3, md: 8 }}>
-        {/* Header Section */}
-        <Box textAlign="center" mb={8}>
-          <Heading
-            as="h1"
-            className="leaderboard-title"
-            fontSize={{ base: "2xl", sm: "3xl", md: "5xl" }}
-            fontWeight="900"
-            color="#58CDFF"
-            letterSpacing="tight"
-            mb={3}
+      <Container maxW="7xl" mx="auto" px={{ base: 4, md: 8 }}>
+        {/* Unified Hero Header & Controls Panel (matches Events page pattern) */}
+        <Box
+          className="glass-panel relative overflow-hidden"
+          borderRadius="24px"
+          p={{ base: 5, md: 8 }}
+          mb={7}
+        >
+          <Flex
+            direction={{ base: "column", md: "row" }}
+            align={{ base: "flex-start", md: "center" }}
+            justify="space-between"
+            gap={4}
+            mb={6}
           >
-            CP Leaderboard
-          </Heading>
-          <Text
-            color="#B3B1AD"
-            fontSize={{ base: "sm", md: "lg" }}
-            maxW="2xl"
-            mx="auto"
-          >
-            Live college standings of National Institute of Technology, Durgapur
-            across Codeforces and CodeChef.
-          </Text>
-        </Box>
+            <Flex align="center" gap={3.5}>
+              <Box
+                p={3}
+                borderRadius="16px"
+                bg="rgba(88, 205, 255, 0.15)"
+                border="1px solid rgba(88, 205, 255, 0.3)"
+                color="#58CDFF"
+                shrink={0}
+              >
+                <Icon as={FaTrophy} boxSize={5} />
+              </Box>
+              <Box>
+                <Text
+                  fontSize="xs"
+                  fontWeight="bold"
+                  letterSpacing="0.22em"
+                  color="#58CDFF"
+                  textTransform="uppercase"
+                  mb={1}
+                >
+                  NIT Durgapur · Live Standings
+                </Text>
+                <Heading
+                  as="h1"
+                  className="leaderboard-title gradient-heading"
+                  fontSize={{ base: "2xl", sm: "3xl", md: "4xl" }}
+                  fontWeight="extrabold"
+                  letterSpacing="tight"
+                  lineHeight="1.1"
+                >
+                  CP Leaderboard
+                </Heading>
+                <Text color="gray.400" fontSize="sm" mt={1}>
+                  Live college rankings across Codeforces and CodeChef.
+                </Text>
+              </Box>
+            </Flex>
 
-        {/* Controls Bar */}
-        <div className="leaderboard-controls-card">
+            {isDataReady && (
+              <Box
+                className="glass-card"
+                px={4}
+                py={2}
+                borderRadius="xl"
+                border="1px solid rgba(88, 205, 255, 0.25)"
+              >
+                <Text fontSize="xs" color="gray.400" fontWeight="medium">
+                  Active Roster
+                </Text>
+                <Text fontSize="lg" fontWeight="extrabold" color="#58CDFF" fontFamily="Montserrat">
+                  {totalItems} Coders
+                </Text>
+              </Box>
+            )}
+          </Flex>
+
           <div className="leaderboard-controls-flex">
             {/* Left: Platform Switcher */}
             <div className="leaderboard-controls-left">
@@ -440,7 +484,7 @@ const Leaderboard = () => {
               {/* Search Box */}
               <InputGroup className="leaderboard-search-group" m="0">
                 <InputLeftElement pointerEvents="none">
-                  <Icon as={FaSearch} color="#B3B1AD" />
+                  <Icon as={FaSearch} color="gray.400" />
                 </InputLeftElement>
                 <Input
                   placeholder="Search coder..."
@@ -449,16 +493,8 @@ const Leaderboard = () => {
                     setSearch(e.target.value);
                     setCurrentPage(1);
                   }}
-                  bg="#313131"
-                  color="#ffffff"
-                  border="1px solid #424242"
-                  borderRadius="lg"
-                  _placeholder={{ color: "#B3B1AD" }}
-                  _hover={{ borderColor: "#58CDFF" }}
-                  _focus={{
-                    borderColor: "#58CDFF",
-                    boxShadow: "0 0 0 1px #58CDFF",
-                  }}
+                  className="glass-input"
+                  borderRadius="xl"
                   m="0"
                 />
               </InputGroup>
@@ -502,7 +538,146 @@ const Leaderboard = () => {
               </Tooltip>
             </div>
           </div>
-        </div>
+          <Box
+            position="absolute"
+            bottom="0"
+            left="24px"
+            right="24px"
+            h="2px"
+            bgGradient="linear(to-r, transparent, rgba(88, 205, 255, 0.5), transparent)"
+            opacity={0.6}
+            pointerEvents="none"
+          />
+        </Box>
+
+        {/* Top 3 Podium Cards (Page 1, unfiltered) */}
+        {isDataReady &&
+          validCurrentPage === 1 &&
+          !search.trim() &&
+          paginatedData.length >= 3 && (
+            <Box
+              display="grid"
+              gridTemplateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }}
+              gap={6}
+              mt={6}
+              mb={8}
+            >
+              {paginatedData.slice(0, 3).map((coder) => {
+                const rating =
+                  platform === "codeforces"
+                    ? coder.codeforces_rating
+                    : coder.codechef_rating;
+                const handle =
+                  platform === "codeforces"
+                    ? coder.codeforces_handle
+                    : coder.codechef_handle;
+                const rankBadge =
+                  platform === "codeforces"
+                    ? coder.codeforces_rank
+                    : coder.codechef_stars;
+                const profileUrl =
+                  platform === "codeforces"
+                    ? `https://codeforces.com/profile/${coder.codeforces_handle}`
+                    : `https://www.codechef.com/users/${coder.codechef_handle}`;
+                const rankStyle =
+                  platform === "codeforces"
+                    ? getCodeforcesRankStyle(coder.codeforces_rank, rating)
+                    : getCodeChefStarStyle(coder.codechef_stars, rating);
+                const medal =
+                  coder.rank === 1
+                    ? { label: "🥇 #1", accent: "#F59E0B" }
+                    : coder.rank === 2
+                    ? { label: "🥈 #2", accent: "#94A3B8" }
+                    : { label: "🥉 #3", accent: "#FDBA74" };
+
+                return (
+                  <Box
+                    key={`podium-${coder.id}`}
+                    className="group relative glass-card glass-card-hover rounded-2xl p-6 overflow-hidden"
+                    border="1px solid rgba(255, 255, 255, 0.12)"
+                  >
+                    <Flex align="center" justify="space-between" mb={4}>
+                      <Badge
+                        bg="rgba(255,255,255,0.06)"
+                        color={medal.accent}
+                        border={`1px solid ${medal.accent}`}
+                        px={2.5}
+                        py={0.5}
+                        borderRadius="full"
+                        fontWeight="bold"
+                        fontSize="xs"
+                      >
+                        {medal.label}
+                      </Badge>
+                      <Link
+                        href={profileUrl}
+                        isExternal
+                        fontSize="xs"
+                        color="#58CDFF"
+                        display="inline-flex"
+                        alignItems="center"
+                        gap={1}
+                        _hover={{ textDecoration: "underline" }}
+                      >
+                        Profile <Icon as={FaExternalLinkAlt} boxSize={2.5} />
+                      </Link>
+                    </Flex>
+
+                    <Flex align="center" gap={3.5}>
+                      <Avatar
+                        size="md"
+                        src={coder.avatar_url}
+                        name={coder.name}
+                        border={`2px solid ${medal.accent}`}
+                      />
+                      <Box minW={0} flex="1">
+                        <Text
+                          fontWeight="bold"
+                          fontSize="md"
+                          color="white"
+                          noOfLines={1}
+                          fontFamily="Montserrat"
+                        >
+                          {coder.name}
+                        </Text>
+                        <Text fontSize="xs" color="gray.400" noOfLines={1}>
+                          @{handle}
+                        </Text>
+                      </Box>
+                      <Box textAlign="right">
+                        <Text
+                          fontSize="lg"
+                          fontWeight="extrabold"
+                          color={rankStyle.color}
+                          lineHeight="1.1"
+                        >
+                          {rating || "—"}
+                        </Text>
+                        {rankBadge && (
+                          <Text fontSize="10px" color={rankStyle.color} fontWeight="semibold">
+                            {rankBadge}
+                          </Text>
+                        )}
+                      </Box>
+                    </Flex>
+
+                    <Box
+                      position="absolute"
+                      bottom="0"
+                      left="24px"
+                      right="24px"
+                      h="2px"
+                      bgGradient={`linear(to-r, transparent, ${medal.accent}, transparent)`}
+                      opacity={0.55}
+                      _groupHover={{ opacity: 1 }}
+                      transition="opacity 0.3s ease"
+                      pointerEvents="none"
+                    />
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
 
         {/* Standings Table: Loading Spinner shown cleanly while switching */}
         {!isDataReady ? (
@@ -518,9 +693,8 @@ const Leaderboard = () => {
           <Box
             textAlign="center"
             py={16}
-            bg="#212121"
-            borderRadius="xl"
-            border="1px dashed #424242"
+            className="glass-panel"
+            borderRadius="20px"
           >
             <Icon as={FaSearch} boxSize={10} color="#B3B1AD" mb={4} />
             <Heading size="md" color="#ffffff" mb={2}>
@@ -767,8 +941,8 @@ const Leaderboard = () => {
                 justify="space-between"
                 align="center"
                 p={4}
-                bg="#191919"
-                borderTop="1px solid #313131"
+                bg="rgba(8, 13, 25, 0.55)"
+                borderTop="1px solid rgba(255, 255, 255, 0.1)"
                 gap={4}
                 m="0"
               >

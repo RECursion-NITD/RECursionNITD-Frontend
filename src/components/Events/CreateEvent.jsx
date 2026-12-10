@@ -3,26 +3,18 @@ import React, { useState } from "react";
 import {
   FormControl,
   FormLabel,
-  FormErrorMessage,
-  FormHelperText,
   Input,
   Heading,
   Select,
-  VStack,
   Textarea,
   Button,
   Box,
-  NumberInput,
-  NumberInputField,
-  NumberInputStepper,
-  NumberIncrementStepper,
-  NumberDecrementStepper,
+  Flex,
 } from "@chakra-ui/react";
-import { createExperience } from "../../api/experiences";
 import remarkGfm from "remark-gfm";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
-
+import { FaCalendarPlus } from "react-icons/fa";
 import { createEvent } from "../../api/events";
 
 const CreateEvent = () => {
@@ -32,18 +24,18 @@ const CreateEvent = () => {
     targetYear: "",
     eventLink: "",
     venue: "",
-    startTime:"",
-    endTime:"",
-    image:null,
+    startTime: "",
+    endTime: "",
+    image: null,
     description: "",
   });
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
-    setEventData({
-      ...eventData,
+    setEventData((prev) => ({
+      ...prev,
       [name]: value,
-    });
+    }));
   };
 
   const handleImageChange = (event) => {
@@ -54,11 +46,9 @@ const CreateEvent = () => {
     }));
   };
 
-
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Mandatory Fields Validation
     if (!eventData.title || !eventData.startTime || !eventData.endTime) {
       alert("Please fill in all mandatory fields: Title, Start Time, and End Time.");
       return;
@@ -67,37 +57,30 @@ const CreateEvent = () => {
     const data = new FormData();
     data.append("title", eventData.title);
 
-    // Date Format: ISO 8601
     try {
       const startIso = new Date(eventData.startTime).toISOString();
       const endIso = new Date(eventData.endTime).toISOString();
       data.append("start_time", startIso);
       data.append("end_time", endIso);
     } catch (error) {
-       alert("Invalid date format.");
-       return;
+      alert("Invalid date format.");
+      return;
     }
 
-    // Strict Choices
-    // Defaut event_type to "Class" if empty
     data.append("event_type", eventData.eventType || "Class");
 
-    // target_year: strict string or omit
     if (eventData.targetYear) {
       data.append("target_year", eventData.targetYear);
     }
-
-    // Optional Fields: No Empty Strings
     if (eventData.eventLink) {
-       data.append("link", eventData.eventLink);
+      data.append("link", eventData.eventLink);
     }
     if (eventData.venue) {
-       data.append("venue", eventData.venue);
+      data.append("venue", eventData.venue);
     }
     if (eventData.description) {
-       data.append("description", eventData.description);
+      data.append("description", eventData.description);
     }
-
     if (eventData.image) {
       data.append("image", eventData.image);
     }
@@ -112,19 +95,31 @@ const CreateEvent = () => {
   };
 
   return (
-    <div className="w-screen text-white" style={{ backgroundColor: "#171923" }}>
-      
+    <div className="min-h-[92vh] mt-[8vh] w-full flex items-center justify-center px-4 py-12">
       <form
         onSubmit={handleSubmit}
-        className="w-[90%] lg:w-3/5 border border-white p-4 rounded-lg mt-12" style={{boxShadow: "3px 3px #BDE0FF",marginTop:"70px",marginBottom:"70px"}}
+        className="glass-panel rounded-3xl p-6 sm:p-10 w-full max-w-4xl text-white"
       >
-        <Heading as="h1" size="lg" marginBottom="4" color="#BDE0FF">
-            Event Form
-        </Heading>
+        <Flex align="center" gap={3} mb={6}>
+          <Box
+            p={3}
+            rounded="xl"
+            bg="rgba(88, 205, 255, 0.14)"
+            border="1px solid rgba(88, 205, 255, 0.3)"
+            color="#58CDFF"
+          >
+            <FaCalendarPlus size={22} />
+          </Box>
+          <Heading as="h1" size="lg" className="gradient-heading" fontFamily="Montserrat">
+            Create Event
+          </Heading>
+        </Flex>
 
-        <VStack spacing={4} align="flex-start">
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="company">Title</FormLabel>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <FormControl className="md:col-span-2">
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="title">
+              Title
+            </FormLabel>
             <Input
               type="text"
               id="title"
@@ -132,45 +127,71 @@ const CreateEvent = () => {
               placeholder="Enter Event Title"
               value={eventData.title}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-1/5"htmlFor="role">Event Type</FormLabel>
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="eventType">
+              Event Type
+            </FormLabel>
             <Select
               id="eventType"
               name="eventType"
               onChange={handleInputChange}
               value={eventData.eventType}
-              placeholder="Select role"
-              style={{ backgroundColor: "#171923",color:"white" }}
+              placeholder="Select event type"
+              className="glass-input"
+              borderRadius="xl"
             >
-              <option value="Class" style={{ backgroundColor: "#171923",color:"white" }}>Class</option>
-              <option value="Contest" style={{ backgroundColor: "#171923",color:"white" }}>Contest</option>
-              <option value="Event" style={{ backgroundColor: "#171923",color:"white" }}>Event</option>
+              <option value="Class" style={{ background: "#0B1120", color: "white" }}>
+                Class
+              </option>
+              <option value="Contest" style={{ background: "#0B1120", color: "white" }}>
+                Contest
+              </option>
+              <option value="Event" style={{ background: "#0B1120", color: "white" }}>
+                Event
+              </option>
             </Select>
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-1/5"htmlFor="role">Target Year</FormLabel>
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="targetYear">
+              Target Year
+            </FormLabel>
             <Select
               id="targetYear"
               name="targetYear"
               onChange={handleInputChange}
               value={eventData.targetYear}
-              placeholder="Select role"
-              style={{ backgroundColor: "#171923",color:"white" }}
+              placeholder="Select target audience"
+              className="glass-input"
+              borderRadius="xl"
             >
-              <option value="First Year" style={{ backgroundColor: "#171923",color:"white" }}>First Year</option>
-              <option value="Second Year" style={{ backgroundColor: "#171923",color:"white" }}>Second Year</option>
-              <option value="First and Second Year" style={{ backgroundColor: "#171923",color:"white" }}>First and Second Year</option>
-              <option value="NIT Durgapur" style={{ backgroundColor: "#171923",color:"white" }}>NIT Durgapur</option>
-              <option value="Global Participants" style={{ backgroundColor: "#171923",color:"white" }}>Global Participants</option>
+              <option value="First Year" style={{ background: "#0B1120", color: "white" }}>
+                First Year
+              </option>
+              <option value="Second Year" style={{ background: "#0B1120", color: "white" }}>
+                Second Year
+              </option>
+              <option value="First and Second Year" style={{ background: "#0B1120", color: "white" }}>
+                First and Second Year
+              </option>
+              <option value="NIT Durgapur" style={{ background: "#0B1120", color: "white" }}>
+                NIT Durgapur
+              </option>
+              <option value="Global Participants" style={{ background: "#0B1120", color: "white" }}>
+                Global Participants
+              </option>
             </Select>
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="company">Link</FormLabel>
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="eventLink">
+              Link
+            </FormLabel>
             <Input
               type="text"
               id="eventLink"
@@ -178,11 +199,15 @@ const CreateEvent = () => {
               placeholder="Enter Event Link (Optional)"
               value={eventData.eventLink}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="company">Venue</FormLabel>
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="venue">
+              Venue
+            </FormLabel>
             <Input
               type="text"
               id="venue"
@@ -190,87 +215,100 @@ const CreateEvent = () => {
               placeholder="Enter Online or Specific Venue Name"
               value={eventData.venue}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="datetime">Start Time</FormLabel>
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="startTime">
+              Start Time
+            </FormLabel>
             <Input
-            id="startTime"
-            name="startTime"
-            type="datetime-local"
-            value={eventData.startTime}
-            onChange={handleInputChange}
-            style={{ backgroundColor: "#171923", color: "white" }}
+              id="startTime"
+              name="startTime"
+              type="datetime-local"
+              value={eventData.startTime}
+              onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="datetime">End Time</FormLabel>
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="endTime">
+              End Time
+            </FormLabel>
             <Input
-            id="endTime"
-            name="endTime"
-            type="datetime-local"
-            value={eventData.endTime}
-            onChange={handleInputChange}
-            style={{ backgroundColor: "#171923", color: "white" }}
+              id="endTime"
+              name="endTime"
+              type="datetime-local"
+              value={eventData.endTime}
+              onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="fileInput">Image</FormLabel>
+          <FormControl className="md:col-span-2">
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="image">
+              Poster Image
+            </FormLabel>
             <Input
-            id="image"
-            name="image"
-            type="file"
-            onChange={handleImageChange}
-            style={{ backgroundColor: "#171923", color: "white" }}
+              id="image"
+              name="image"
+              type="file"
+              onChange={handleImageChange}
+              p={1}
+              className="glass-input"
+              borderRadius="xl"
             />
-        </FormControl>
+          </FormControl>
 
-          <FormControl className="flex flex-col items-start">
-           
-           <div className="flex justify-start items-center">
-             <FormLabel className="mt-0" htmlFor="description">
-             Description
-             </FormLabel>
-           </div>
-           <div className="w-full flex flex-col md:flex-row items-center justify-center">
-             <Textarea
-               id="description"
-               name="description"
-               placeholder="Enter Description"
-               value={eventData.description}
-               onChange={handleInputChange}
-               size="lg"
-               height="150px"
-               width={{ base: "100%", md: "50%" }}
-             />
-             <div className="w-full md:w-1/2 flex flex-col items-start justify-center border border-white rounded-lg mx-2 mt-4 md:mt-0">
-               <Box w="100%">
-                 <Heading as="h5" size="sm" textAlign="center" h="100%">
-                   Preview
-                 </Heading>
-                 <Box borderBottom="1px solid white" />
-               </Box>
-               <div className="w-full h-[130px] text-left">
-                 <ReactMarkdown
-                   children={eventData.description}
-                   className="font-sub text-md lg:text-lg ml-2 mt-2"
-                   remarkPlugins={[remarkGfm]}
-                   rehypePlugins={[rehypeRaw]}
-                 />
-               </div>
-             </div>
-           </div>
-         </FormControl>
+          <FormControl className="md:col-span-2">
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="description">
+              Description (Markdown Supported)
+            </FormLabel>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Textarea
+                id="description"
+                name="description"
+                placeholder="Enter Description"
+                value={eventData.description}
+                onChange={handleInputChange}
+                h="180px"
+                className="glass-input"
+                borderRadius="xl"
+              />
+              <div className="glass-card rounded-xl h-[180px] flex flex-col overflow-hidden">
+                <div className="px-4 py-2 border-b border-white/10 text-xs font-bold uppercase tracking-wider text-[#58CDFF]">
+                  Preview
+                </div>
+                <div className="p-3 overflow-y-auto flex-1 text-left markdown-style text-sm">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                    {eventData.description || "*Markdown preview will appear here...*"}
+                  </ReactMarkdown>
+                </div>
+              </div>
+            </div>
+          </FormControl>
+        </div>
 
-          <div className="flex w-full justify-center">
-          <Button type="submit" colorScheme="blue">
-            Save
+        <Flex justify="flex-end" mt={8}>
+          <Button
+            type="submit"
+            className="glass-btn-primary"
+            bg="linear-gradient(135deg, #58CDFF 0%, #34AAFF 100%)"
+            color="#04111D"
+            px={8}
+            py={5}
+            borderRadius="xl"
+            fontWeight="bold"
+            _hover={{ filter: "brightness(1.08)" }}
+          >
+            Save Event
           </Button>
-          </div>
-        </VStack>
+        </Flex>
       </form>
     </div>
   );

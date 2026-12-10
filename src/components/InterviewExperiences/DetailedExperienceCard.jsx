@@ -1,16 +1,24 @@
 /* eslint-disable */
-import React from "react";
+import React, { useState } from "react";
 import remarkGfm from "remark-gfm";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
-import msLogo from "../../assets/images/ms-logo.png";
-import oracleLogo from "../../assets/images/oracle-logo.png";
-import profile from "../../assets/images/profile.png";
-import { Button, useDisclosure, Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, ModalFooter, Textarea, useToast, HStack } from "@chakra-ui/react";
+import {
+  Button,
+  useDisclosure,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalCloseButton,
+  ModalBody,
+  ModalFooter,
+  Textarea,
+  useToast,
+} from "@chakra-ui/react";
 import useAuth from "../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { approveExperience, rejectExperience } from "../../api/experiences";
-import { useState } from "react";
 import { getApiError } from "../../utils/getApiError";
 
 const DetailedExperienceCard = ({ experience }) => {
@@ -31,7 +39,7 @@ const DetailedExperienceCard = ({ experience }) => {
       });
       window.location.reload();
     } catch (error) {
-       toast({
+      toast({
         title: "Error approving experience",
         description: error.message,
         status: "error",
@@ -53,16 +61,16 @@ const DetailedExperienceCard = ({ experience }) => {
       onClose();
       window.location.reload();
     } catch (error) {
-       const errorMessage = getApiError(error);
       toast({
         title: "Error requesting changes",
-        description: errorMessage,
+        description: getApiError(error),
         status: "error",
         duration: 3000,
         isClosable: true,
       });
     }
   };
+
   const getDate = (created_at) => {
     const monthNames = [
       "January",
@@ -79,88 +87,93 @@ const DetailedExperienceCard = ({ experience }) => {
       "December",
     ];
     const date = new Date(created_at);
-    const year = date.getFullYear();
-    const month = monthNames[date.getMonth()];
-    const day = date.getDate();
-    const dateString = day + " " + month + ", " + year;
-    return dateString;
+    return `${date.getDate()} ${monthNames[date.getMonth()]}, ${date.getFullYear()}`;
   };
+
   return (
-    <div
-      className="mb-0 w-full p-4 text-white bg-[#292929] p-10 mr-0 mt-0 ml-0"
-    >
-      <div className="flex justify-between items-center p-4">
-        <h1 className="text-secondary font-poppins font-semibold text-3xl text-left">
-          Interview Experiences
+    <div className="glass-panel rounded-3xl p-6 sm:p-8 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h1 className="gradient-heading font-head font-extrabold text-2xl sm:text-3xl">
+          {experience?.company} Interview Experience
         </h1>
-
-      </div>
-      <div className="flex flex-col p-4">
-        <div class="bg-[#535353] text-white p-4 rounded-lg font-sans mt-2 mb-2 mr-0 ml-0 w-full">
-          <div class="flex justify-between font-semibold text-lg flex">
-            <div className="text-left m-0">Company Name: {experience?.company}</div>
-            <div className="m-0">No of Rounds: {experience?.no_of_Rounds}</div>
-          </div>
-          <div class="text-base font-semibold">
-            <p className="text-left">Role: {experience?.job_Profile}</p>
-            <p className="text-left">Type: {experience?.role_Type}</p>
-          </div>
-        </div>
-
-        <div className="flex justify-between items-center m-0 mb-2">
-          <p className="m-0">Posted by {experience?.user.username} on {getDate(experience?.created_at)}{" "}</p>
-          <div class={`font-semibold m-0 ${experience?.verification_Status === "Approved" ? "text-green-500" : "text-yellow-500"}`}>
-            {experience?.verification_Status === "Approved" ? "✔️ Verified" : "⏳ Admin Verification Pending"}
-          </div>
-        </div>
-        </div>
-      {/* <blockquote
-          className="text-onSurface font-sub mt-4"
+        <span
+          className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+            experience?.verification_Status === "Approved"
+              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
+              : "bg-amber-500/15 text-amber-300 border-amber-500/35"
+          }`}
         >
-          {experience?.interview_Questions}
-        </blockquote> */}
-      <ReactMarkdown
-        children={experience?.interview_Questions}
-        className="font-Mulish text-lg text-justify p-4"
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw]}
-      />
-
-      <div className="flex justify-end p-4 gap-4">
-          {user?.role != 3 && experience?.verification_Status !== "Approved" && (
-              <>
-              <Button colorScheme="green" onClick={handleApprove}>
-                  Accept
-              </Button>
-              <Button colorScheme="red" onClick={onOpen}>
-                  Reject
-              </Button>
-              </>
-          )}
-          {user?.username === experience?.user?.username && (
-          <Button
-              variant="solid"
-              bg="#58CDFF"
-              color="black"
-              fontWeight="bold"
-              borderRadius="5px"
-              margin="5px"
-              padding="10px"
-              fontFamily="Open Sans"
-              _hover={{ bg: "#46badd" }}
-              onClick={() =>
-              navigate("/experience/add", {
-                  state: { experience: experience, isEdit: true },
-              })
-              }
-          >
-              Update
-          </Button>
-          )}
+          {experience?.verification_Status === "Approved"
+            ? "✔️ Verified"
+            : "⏳ Admin Verification Pending"}
+        </span>
       </div>
 
-      <Modal isOpen={isOpen} onClose={onClose}>
-        <ModalOverlay />
+      {/* Metadata Card */}
+      <div className="glass-card rounded-2xl p-5 mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <span className="text-slate-400">Company: </span>
+          <span className="font-semibold text-white">{experience?.company}</span>
+        </div>
+        <div>
+          <span className="text-slate-400">No. of Rounds: </span>
+          <span className="font-semibold text-white">{experience?.no_of_Rounds}</span>
+        </div>
+        <div>
+          <span className="text-slate-400">Role: </span>
+          <span className="font-semibold text-white">{experience?.job_Profile}</span>
+        </div>
+        <div>
+          <span className="text-slate-400">Type: </span>
+          <span className="font-semibold text-[#58CDFF]">{experience?.role_Type}</span>
+        </div>
+      </div>
+
+      <p className="text-xs sm:text-sm text-slate-400 pb-4 mb-5 border-b border-white/10">
+        Posted by{" "}
+        <span className="text-white font-medium">{experience?.user?.username}</span> on{" "}
+        {experience?.created_at ? getDate(experience.created_at) : ""}
+      </p>
+
+      <div className="markdown-style">
+        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+          {experience?.interview_Questions}
+        </ReactMarkdown>
+      </div>
+
+      <div className="flex flex-wrap justify-end pt-6 mt-6 border-t border-white/10 gap-3">
+        {user?.role != 3 && experience?.verification_Status !== "Approved" && (
+          <>
+            <Button colorScheme="green" borderRadius="xl" onClick={handleApprove}>
+              Accept
+            </Button>
+            <Button colorScheme="red" variant="outline" borderRadius="xl" onClick={onOpen}>
+              Reject
+            </Button>
+          </>
+        )}
+        {user?.username === experience?.user?.username && (
+          <Button
+            className="glass-btn-primary"
+            bg="linear-gradient(135deg, #58CDFF 0%, #34AAFF 100%)"
+            color="#04111D"
+            fontWeight="bold"
+            borderRadius="xl"
+            px={6}
+            _hover={{ filter: "brightness(1.08)" }}
+            onClick={() =>
+              navigate("/experience/add", {
+                state: { experience: experience, isEdit: true },
+              })
+            }
+          >
+            Update Experience
+          </Button>
+        )}
+      </div>
+
+      <Modal isOpen={isOpen} onClose={onClose} isCentered>
+        <ModalOverlay backdropFilter="blur(8px)" />
         <ModalContent>
           <ModalHeader>Request Changes / Reject</ModalHeader>
           <ModalCloseButton />
@@ -169,17 +182,21 @@ const DetailedExperienceCard = ({ experience }) => {
               placeholder="Enter reason for rejection/changes..."
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
+              className="glass-input"
+              borderRadius="xl"
             />
           </ModalBody>
-          <ModalFooter>
-            <Button colorScheme="blue" mr={3} onClick={handleReject}>
+          <ModalFooter gap={2}>
+            <Button variant="ghost" onClick={onClose} borderRadius="xl">
+              Cancel
+            </Button>
+            <Button colorScheme="blue" onClick={handleReject} borderRadius="xl">
               Submit
             </Button>
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
-    </div >
+    </div>
   );
 };
 

@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import React, { useState, useEffect } from "react";
 import useLoading from "../hooks/useLoading";
@@ -7,19 +7,18 @@ import Usericon from "../assets/images/userr.svg";
 import passicon from "../assets/images/password.svg";
 import loginicon from "../assets/images/login_svg.svg";
 import emaill from "../assets/images/email.svg";
-
-import { useToast } from "@chakra-ui/react"; // Added useToast import
+import { useToast } from "@chakra-ui/react";
 
 const SignUp = () => {
   const location = useLocation();
   const from = location.state?.from.pathname || "/";
-  const { token, loginUser, setStatus, status, registerUser } = useAuth();
-  const toast = useToast(); // Initialize useToast
+  const { token, setStatus, status, registerUser } = useAuth();
+  const toast = useToast();
 
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState(""); // Separate email state
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState(""); // Separate confirm password state
+  const [confirmPassword, setConfirmPassword] = useState("");
   const { loading, setLoading } = useLoading();
 
   useEffect(() => {
@@ -29,33 +28,25 @@ const SignUp = () => {
     }
   }, [token, setLoading, setStatus]);
 
-  const handleUsernameChange = (e) => setUsername(e.target.value);
-  const handleEmailChange = (e) => setEmail(e.target.value); // Handle email change
-  const handlePasswordChange = (e) => setPassword(e.target.value);
-  const handleConfirmPasswordChange = (e) => setConfirmPassword(e.target.value); // Handle confirm password change
-
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setStatus("submitting");
-    
-    // Show processing toast
+
     const sendingToastId = toast({
       title: "Creating account...",
       description: "Please wait...",
       status: "info",
       position: "top",
-      duration: null, // Keeps it open until manually closed
+      duration: null,
       isClosable: false,
     });
 
     try {
-      const formData = { username, email, password, confirmPassword }; // Create the form data
-      await registerUser(formData); // Pass the form data to the login function
+      const formData = { username, email, password, confirmPassword };
+      await registerUser(formData);
     } catch (error) {
       console.error("Registration failed", error);
     } finally {
-      // Close the sending toast when the operation completes (success or failure)
-      // This assumes registerUser handles the success/error toasts or state updates that follow
       toast.close(sendingToastId);
     }
   };
@@ -67,75 +58,102 @@ const SignUp = () => {
   return (
     <>
       {token && <Navigate to={from} />}
-      <div className="flex flex-col items-center justify-center p-6 rounded-lg max-w-lg mx-auto">
-        <form onSubmit={handleFormSubmit} className="w-full">
-          <div className="flex flex-col items-center mb-4 justify-center">
-            {/* Login Icon centered above the Heading */}
-            <img src={loginicon} alt="Login Icon" className="w-28 mb-0" />
-            <h1 className="text-white text-[2em] font-bold mb-8">Sign Up</h1>
+      <div className="min-h-[92vh] mt-[8vh] w-full flex items-center justify-center px-4 py-12">
+        <div className="glass-panel rounded-3xl p-7 sm:p-10 w-full max-w-md relative overflow-hidden">
+          <div className="absolute -top-20 -left-20 w-44 h-44 rounded-full bg-[#58CDFF]/15 blur-3xl pointer-events-none" />
 
-            {/* Username Input */}
-            <div className="flex items-center w-full mb-2">
-              <img src={Usericon} alt="User Icon" className="w-11 h-11" />
-              <input
-                placeholder="Username"
-                type="text"
-                value={username}
-                onChange={handleUsernameChange}
-                disabled={status === "submitting"}
-                className="w-full bg-[#313131] text-white border border-[#58CDFF] px-4 py-2 focus:outline-none focus:border-[#58CDFF]"
-              />
+          <form onSubmit={handleFormSubmit} className="relative z-10 w-full">
+            <div className="flex flex-col items-center mb-7">
+              <img src={loginicon} alt="Sign Up Icon" className="w-20 mb-3" />
+              <h1 className="gradient-heading text-3xl font-extrabold font-head">
+                Create Account
+              </h1>
+              <p className="text-slate-400 text-sm mt-1">
+                Join the RECursion coding community
+              </p>
             </div>
 
-            {/* Email Input */}
-            <div className="flex items-center w-full mb-2">
-              <img src={emaill} alt="Email Icon" className="w-11 h-11" />
-              <input
-                placeholder="Email"
-                type="email"
-                value={email} // Bind to email state
-                onChange={handleEmailChange} // Handle email input change
-                disabled={status === "submitting"}
-                className="w-full bg-[#313131] text-white border border-[#58CDFF] px-4 py-2 focus:outline-none focus:border-[#58CDFF]"
-              />
-            </div>
+            <div className="space-y-3.5">
+              {/* Username */}
+              <div className="flex items-center glass-input rounded-xl overflow-hidden">
+                <div className="px-3 py-2.5 border-r border-white/10 bg-white/5 flex items-center justify-center">
+                  <img src={Usericon} alt="User" className="w-5 h-5" />
+                </div>
+                <input
+                  placeholder="Username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  disabled={status === "submitting"}
+                  className="w-full bg-transparent text-white px-3.5 py-2.5 text-sm focus:outline-none"
+                />
+              </div>
 
-            {/* Password Input */}
-            <div className="flex items-center w-full mb-2">
-              <img src={passicon} alt="Password Icon" className="w-11 h-11" />
-              <input
-                placeholder="Password"
-                type="password"
-                value={password}
-                onChange={handlePasswordChange}
-                disabled={status === "submitting"}
-                className="w-full bg-[#313131] text-white border border-[#58CDFF] px-4 py-2 focus:outline-none focus:border-[#58CDFF]"
-              />
-            </div>
+              {/* Email */}
+              <div className="flex items-center glass-input rounded-xl overflow-hidden">
+                <div className="px-3 py-2.5 border-r border-white/10 bg-white/5 flex items-center justify-center">
+                  <img src={emaill} alt="Email" className="w-5 h-5" />
+                </div>
+                <input
+                  placeholder="Email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={status === "submitting"}
+                  className="w-full bg-transparent text-white px-3.5 py-2.5 text-sm focus:outline-none"
+                />
+              </div>
 
-            {/* Confirm Password Input */}
-            <div className="flex items-center w-full mb-4">
-              <img src={passicon} alt="Password Icon" className="w-11 h-11" />
-              <input
-                placeholder="Confirm Password"
-                type="password"
-                value={confirmPassword}
-                onChange={handleConfirmPasswordChange} // Handle confirm password input
-                disabled={status === "submitting"}
-                className="w-full bg-[#313131] text-white border border-[#58CDFF] px-4 py-2 focus:outline-none focus:border-[#58CDFF]"
-              />
-            </div>
+              {/* Password */}
+              <div className="flex items-center glass-input rounded-xl overflow-hidden">
+                <div className="px-3 py-2.5 border-r border-white/10 bg-white/5 flex items-center justify-center">
+                  <img src={passicon} alt="Password" className="w-5 h-5" />
+                </div>
+                <input
+                  placeholder="Password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={status === "submitting"}
+                  className="w-full bg-transparent text-white px-3.5 py-2.5 text-sm focus:outline-none"
+                />
+              </div>
 
-            {/* Sign Up Button */}
-            <button
-              type="submit"
-              disabled={status === "submitting"}
-              className="w-full bg-[#58CDFF] text-center text-white font-bold py-2 mt-0 rounded-lg mb-4 hover:bg-[#2B8BB5] focus:outline-none focus:ring-2 focus:ring-[#58CDFF] focus:ring-opacity-50"
-            >
-              SIGNUP
-            </button>
-          </div>
-        </form>
+              {/* Confirm Password */}
+              <div className="flex items-center glass-input rounded-xl overflow-hidden">
+                <div className="px-3 py-2.5 border-r border-white/10 bg-white/5 flex items-center justify-center">
+                  <img src={passicon} alt="Confirm Password" className="w-5 h-5" />
+                </div>
+                <input
+                  placeholder="Confirm Password"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  disabled={status === "submitting"}
+                  className="w-full bg-transparent text-white px-3.5 py-2.5 text-sm focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={status === "submitting"}
+                className="glass-btn-primary w-full py-3 rounded-xl text-sm uppercase tracking-wider mt-3 disabled:opacity-60"
+              >
+                {status === "submitting" ? "Creating Account..." : "Sign Up"}
+              </button>
+
+              <p className="text-center text-sm text-slate-300 pt-3">
+                Already have an account?{" "}
+                <Link
+                  to="/login"
+                  className="font-bold text-[#58CDFF] hover:underline"
+                >
+                  Log In
+                </Link>
+              </p>
+            </div>
+          </form>
+        </div>
       </div>
     </>
   );

@@ -1,11 +1,11 @@
 /* eslint-disable */
 import React, { useEffect, useState } from "react";
-import { GetExperiences, GetNextExperiences } from "../../api/experiences";
+import { GetExperiences, GetNextExperiences, SearchExp } from "../../api/experiences";
 import useLoading from "../../hooks/useLoading";
 import Loader from "../Loader";
 import IECard from "./IECard";
 import SearchExperiences from "./SearchExperiences";
-import { SearchExp } from "../../api/experiences";
+import { FaBriefcase } from "react-icons/fa";
 
 const Experiences = () => {
   const [InterviewExperiences, setInterviewExperiences] = useState();
@@ -18,10 +18,15 @@ const Experiences = () => {
 
   useEffect(() => {
     setLoading(true);
-    GetExperiences().then((results) => {
-      setInterviewExperiences(results);
-      setLoading(false);
-    });
+    GetExperiences()
+      .then((results) => {
+        setInterviewExperiences(results);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   }, []);
 
   const FilterHandler = () => {
@@ -31,7 +36,10 @@ const Experiences = () => {
         setInterviewExperiences(response);
         setLoading(false);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -41,33 +49,6 @@ const Experiences = () => {
   const NextExperiences = async (url) => {
     const results = await GetNextExperiences(url);
     setInterviewExperiences(results);
-  };
-
-  const getYear = (created_at) => {
-    const date = new Date(created_at);
-    return date.getFullYear();
-  };
-
-  const getDate = (created_at) => {
-    const monthNames = [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ];
-    const date = new Date(created_at);
-    const year = date.getFullYear();
-    const month = monthNames[date.getMonth()];
-    const day = date.getDate();
-    return `${day} ${month}, ${year}`;
   };
 
   const companies = [
@@ -84,95 +65,119 @@ const Experiences = () => {
     setSelectedCompany(company);
     setCompany(company);
     if (company === null) {
-        setSearch("");
+      setSearch("");
     }
   };
 
   return loading ? (
-    <div>
-      <Loader />
-    </div>
+    <Loader />
   ) : (
-    <div className="flex no-align items-stretch">
-      <div
-        className="m-0 p-16 flex flex-col justify-center items-center min-h-screen bg-background w-[70vw] max-900:w-full max-570:pl-4 max-570:pr-4"
-      >
-        <div className="text-left w-full p-1 m-4">
-          <h1 className="text-secondary font-poppins font-semibold text-3xl mb-2">
-            Interview Experiences
-          </h1>
-          <p className="text-white font-poppins italic">
-            Nothing ever becomes real&apos;til it is experienced - John Keats
-          </p>
-        </div>
+    <div className="w-full min-h-[92vh] pt-24 pb-20 px-4 sm:px-8">
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 items-start">
+        {/* Main Feed */}
+        <div className="w-full lg:flex-1 min-w-0">
+          {/* Header */}
+          <div className="glass-panel rounded-3xl p-6 sm:p-8 mb-6">
+            <div className="flex items-center gap-3.5 mb-3">
+              <div className="p-3 rounded-2xl bg-[#58CDFF]/15 border border-[#58CDFF]/30 text-[#58CDFF]">
+                <FaBriefcase size={22} />
+              </div>
+              <div>
+                <h1 className="gradient-heading font-head font-extrabold text-3xl sm:text-4xl">
+                  Interview Experiences
+                </h1>
+                <p className="text-slate-400 font-sub italic text-sm mt-1">
+                  Nothing ever becomes real&apos;til it is experienced — John Keats
+                </p>
+              </div>
+            </div>
 
-        <div className="w-full flex m-0">
-          <SearchExperiences
-            search={search}
-            setInterviewExperiences={setInterviewExperiences}
-            setSearch={setSearch}
-            setCompany={setCompany}
-            setInterviewType={setInterviewType}
-            FilterHandler={FilterHandler}
-            Company={Company}
-            InterviewType={InterviewType}
-          />
-        </div>
+            <SearchExperiences
+              search={search}
+              setInterviewExperiences={setInterviewExperiences}
+              setSearch={setSearch}
+              setCompany={setCompany}
+              setInterviewType={setInterviewType}
+              FilterHandler={FilterHandler}
+              Company={Company}
+              InterviewType={InterviewType}
+            />
+          </div>
 
-        <div className="w-full m-0 items-start">
-          {InterviewExperiences?.results?.map((interview, id) => {
-            return <IECard key={id} interview={interview} />;
-          })}
-
-          <div className="flex justify-center align-center">
-            {InterviewExperiences?.previous && (
-              <button
-                className="m-4 w-24 p-2 rounded-lg text-white font-bold bg-secondary"
-                onClick={() => {
-                  NextExperiences(InterviewExperiences?.previous);
-                }}
-              >
-                Previous
-              </button>
-            )}
-
-            {InterviewExperiences?.next && (
-              <button
-                className="m-4 w-20 p-2 rounded-lg text-white font-bold bg-secondary"
-                onClick={() => {
-                  NextExperiences(InterviewExperiences?.next);
-                }}
-              >
-                Next
-              </button>
+          {/* Cards List */}
+          <div className="space-y-4">
+            {InterviewExperiences?.results?.length > 0 ? (
+              InterviewExperiences.results.map((interview, id) => (
+                <IECard key={interview.id ?? id} interview={interview} />
+              ))
+            ) : (
+              <div className="glass-panel rounded-2xl p-10 text-center text-slate-400">
+                No interview experiences matched your search.
+              </div>
             )}
           </div>
-        </div>
-      </div>
 
-      <div className="pt-16 pl-3 pr-2 pb-2 bg-surfaceVariant rounded-lg ml-4 flex-1 font-semibold max-900:hidden m-0">
-        <h2 className="text-white font-semibold text-lg mb-4 mt-1">Search for companies</h2>
-        <div className="flex flex-wrap gap-1">
-          <button
-            className={`p-2 rounded-lg ${
-              selectedCompany === null ? "bg-primary text-onPrimary" : "bg-tertiary text-white"
-            }`}
-            onClick={() => handleCompanyClick(null)}
-          >
-            All
-          </button>
-          {companies.map((company, idx) => (
-            <button
-              key={idx}
-              className={`p-2 rounded-lg ${
-                selectedCompany === company ? "bg-primary text-onPrimary" : "bg-tertiary text-white"
-              }`}
-              onClick={() => handleCompanyClick(company)}
-            >
-              {company}
-            </button>
-          ))}
+          {/* Pagination */}
+          {(InterviewExperiences?.previous || InterviewExperiences?.next) && (
+            <div className="flex justify-center items-center gap-4 mt-8">
+              {InterviewExperiences?.previous && (
+                <button
+                  className="glass-btn-outline px-6 py-2.5 rounded-xl text-sm"
+                  onClick={() => NextExperiences(InterviewExperiences.previous)}
+                >
+                  Previous
+                </button>
+              )}
+              {InterviewExperiences?.next && (
+                <button
+                  className="glass-btn-primary px-6 py-2.5 rounded-xl text-sm"
+                  onClick={() => NextExperiences(InterviewExperiences.next)}
+                >
+                  Next
+                </button>
+              )}
+            </div>
+          )}
         </div>
+
+        {/* Desktop Sidebar: Companies */}
+        <aside className="hidden 900px:block w-full lg:w-80 shrink-0 sticky top-24">
+          <div className="glass-panel rounded-3xl p-6">
+            <h2 className="text-white font-head font-bold text-base mb-1">
+              Filter by Company
+            </h2>
+            <p className="text-xs text-slate-400 mb-4">
+              Quickly explore experiences from top recruiters
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                  selectedCompany === null
+                    ? "glass-btn-primary"
+                    : "glass-pill text-slate-300 hover:text-white hover:border-[#58CDFF]/40"
+                }`}
+                onClick={() => handleCompanyClick(null)}
+              >
+                All
+              </button>
+              {companies.map((company, idx) => (
+                <button
+                  type="button"
+                  key={idx}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    selectedCompany === company
+                      ? "glass-btn-primary"
+                      : "glass-pill text-slate-300 hover:text-white hover:border-[#58CDFF]/40"
+                  }`}
+                  onClick={() => handleCompanyClick(company)}
+                >
+                  {company}
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom"; // Added useSearchParams
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import React, { useState, useEffect } from "react";
 import useLoading from "../hooks/useLoading";
@@ -8,14 +8,13 @@ import Usericon from "../assets/images/userr.svg";
 import passicon from "../assets/images/password.svg";
 import loginicon from "../assets/images/login_svg.svg";
 import { getProfile } from "../api/userInfo";
-import { useToast } from "@chakra-ui/react"; // Added useToast
+import { useToast } from "@chakra-ui/react";
 
 const Login = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const toast = useToast();
-  
-  // Logic to preserve query params from the redirected 'from' location
+
   const stateFrom = location.state?.from;
   let from = "/";
   if (stateFrom) {
@@ -26,14 +25,13 @@ const Login = () => {
   const { token, loginUser, setStatus, status, logoutUser } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false); // State for remember me checkbox
+  const [rememberMe, setRememberMe] = useState(false);
   const { loading, setLoading } = useLoading();
   const [justLoggedInWithGoogle, setJustLoggedInWithGoogle] = useState(false);
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Check for 'activated' in current URL or in the 'from' state
     const currentActivated = searchParams.get("activated");
     const stateActivated = location.state?.from?.search?.includes("activated=true");
 
@@ -57,12 +55,16 @@ const Login = () => {
           return;
         }
 
-        setLoading(true); // Keep loading while we check profile
+        setLoading(true);
         try {
           const profile = await getProfile();
-          // Check if profile is incomplete (Strict check for Name and College)
-          const isNameMissing = !profile?.name || (typeof profile.name === "string" && profile.name.trim() === "");
-          const isCollegeMissing = !profile?.college || (typeof profile.college === "string" && profile.college.trim() === "");
+          const isNameMissing =
+            !profile?.name ||
+            (typeof profile.name === "string" && profile.name.trim() === "");
+          const isCollegeMissing =
+            !profile?.college ||
+            (typeof profile.college === "string" &&
+              profile.college.trim() === "");
 
           if (isNameMissing || isCollegeMissing) {
             navigate("/profile/edit");
@@ -74,7 +76,6 @@ const Login = () => {
           if (error.response?.status === 401) {
             if (logoutUser) logoutUser();
           } else {
-            // Profile not found or incomplete - allow user to fill profile details
             navigate("/profile/edit");
           }
         } finally {
@@ -86,14 +87,10 @@ const Login = () => {
     checkProfileAndRedirect();
   }, [token, justLoggedInWithGoogle]);
 
-  const handleUsernameChange = (e) => setUsername(e.target.value);
-  const handlePasswordChange = (e) => setPassword(e.target.value);
-  const handleRememberMeChange = () => setRememberMe(!rememberMe); // Toggle remember me
-
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setStatus("submitting");
-    const formData = { username, password, rememberMe }; // Include rememberMe in the form data
+    const formData = { username, password, rememberMe };
     await loginUser(formData);
   };
 
@@ -102,97 +99,107 @@ const Login = () => {
   }
 
   return (
-    <>
-      {/* {token && <Navigate to={from} />} */}
-      <div className="flex flex-col items-center justify-center p-6 rounded-lg max-w-lg mx-auto">
-        <form onSubmit={handleFormSubmit} className="w-full">
-          <div className="flex flex-col items-center mb-4 justify-center">
-            {/* Login Icon centered above the Heading */}
-            <img src={loginicon} alt="Login Icon" className="w-28 mb-0" />
+    <div className="min-h-[92vh] mt-[8vh] w-full flex items-center justify-center px-4 py-12">
+      <div className="glass-panel rounded-3xl p-7 sm:p-10 w-full max-w-md relative overflow-hidden">
+        <div className="absolute -top-20 -right-20 w-44 h-44 rounded-full bg-[#58CDFF]/15 blur-3xl pointer-events-none" />
 
-            <h1 className="text-white text-[2em] font-bold mb-8">Log In</h1>
+        <form onSubmit={handleFormSubmit} className="relative z-10 w-full">
+          <div className="flex flex-col items-center mb-7">
+            <img src={loginicon} alt="Login Icon" className="w-20 mb-3" />
+            <h1 className="gradient-heading text-3xl font-extrabold font-head">
+              Welcome Back
+            </h1>
+            <p className="text-slate-400 text-sm mt-1">
+              Sign in to continue to RECursion
+            </p>
+          </div>
 
-            {/* Username Input */}
-            <div className="flex items-center w-full mb-4">
-              <img src={Usericon} alt="User Icon" className="w-11 h-11" />
+          <div className="space-y-4">
+            {/* Username */}
+            <div className="flex items-center glass-input rounded-xl overflow-hidden">
+              <div className="px-3 py-2.5 border-r border-white/10 bg-white/5 flex items-center justify-center">
+                <img src={Usericon} alt="User" className="w-5 h-5" />
+              </div>
               <input
                 placeholder="Username"
                 type="text"
                 value={username}
-                onChange={handleUsernameChange}
+                onChange={(e) => setUsername(e.target.value)}
                 disabled={status === "submitting"}
-                className="w-full bg-[#313131] text-white border border-[#58CDFF] px-4 py-2 focus:outline-none focus:border-[#58CDFF]"
+                className="w-full bg-transparent text-white px-3.5 py-2.5 text-sm focus:outline-none"
               />
             </div>
 
-            {/* Password Input */}
-            <div className="flex items-center w-full mb-4">
-              <img src={passicon} alt="Password Icon" className="w-11 h-11" />
+            {/* Password */}
+            <div className="flex items-center glass-input rounded-xl overflow-hidden">
+              <div className="px-3 py-2.5 border-r border-white/10 bg-white/5 flex items-center justify-center">
+                <img src={passicon} alt="Password" className="w-5 h-5" />
+              </div>
               <input
                 placeholder="Password"
                 type="password"
                 value={password}
-                onChange={handlePasswordChange}
+                onChange={(e) => setPassword(e.target.value)}
                 disabled={status === "submitting"}
-                className="w-full bg-[#313131] text-white border border-[#58CDFF] px-4 py-2 focus:outline-none focus:border-[#58CDFF]"
+                className="w-full bg-transparent text-white px-3.5 py-2.5 text-sm focus:outline-none"
               />
             </div>
 
-            {/* Remember Me and Forgot Password in a Flex Row */}
-            <div className="flex flex-wrap justify-between w-full mb-4 mt-0 gap-2">
-              {/* Remember Me Checkbox */}
-              <div className="flex items-center ml-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pt-1">
+              <label
+                htmlFor="remember-me"
+                className="flex items-center gap-2 text-slate-300 cursor-pointer select-none"
+              >
                 <input
                   type="checkbox"
                   id="remember-me"
                   checked={rememberMe}
-                  onChange={handleRememberMeChange}
+                  onChange={() => setRememberMe((prev) => !prev)}
                   disabled={status === "submitting"}
-                  className="mr-2 accent-[#58CDFF]"
+                  className="accent-[#58CDFF] rounded cursor-pointer"
                 />
-                <label htmlFor="remember-me" className="text-white text-sm">
-                  Remember me
-                </label>
-              </div>
+                Remember me
+              </label>
 
-              {/* Forgot Password Link */}
-              <div className="mr-0">
-                <a
-                  href="/forgot-password"
-                  className="text-[#58CDFF] text-sm hover:underline"
-                >
-                  Forgot your Password?
-                </a>
-              </div>
+              <Link
+                to="/forgot-password"
+                className="text-[#58CDFF] hover:underline font-medium"
+              >
+                Forgot your password?
+              </Link>
             </div>
 
-            {/* Login Button */}
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="w-full bg-[#58CDFF] text-center text-white font-bold py-2 mt-0 rounded-lg mb-4 hover:bg-[#2B8BB5] focus:outline-none focus:ring-2 focus:ring-[#58CDFF] focus:ring-opacity-50"
+              className="glass-btn-primary w-full py-3 rounded-xl text-sm uppercase tracking-wider mt-2 disabled:opacity-60"
             >
-              LOGIN
+              {status === "submitting" ? "Logging in..." : "Log In"}
             </button>
 
-            {/* Google Login */}
-            <Glogin setJustLoggedInWithGoogle={setJustLoggedInWithGoogle} />
-            <div className="mt-2 text-sm ml-0">
-              <p className="text-[#ffffff]">
-                Do not have an account?
-                <a
-                  href="/signup"
-                  className="font-bold text-[#58cdff] hover:underline"
-                >
-                  {" "}
-                  Sign Up
-                </a>
-              </p>
+            <div className="relative flex items-center py-2">
+              <div className="flex-grow border-t border-white/10" />
+              <span className="px-3 text-xs uppercase tracking-wider text-slate-500">
+                or
+              </span>
+              <div className="flex-grow border-t border-white/10" />
             </div>
+
+            <Glogin setJustLoggedInWithGoogle={setJustLoggedInWithGoogle} />
+
+            <p className="text-center text-sm text-slate-300 pt-2">
+              Do not have an account?{" "}
+              <Link
+                to="/signup"
+                className="font-bold text-[#58CDFF] hover:underline"
+              >
+                Sign Up
+              </Link>
+            </p>
           </div>
         </form>
       </div>
-    </>
+    </div>
   );
 };
 

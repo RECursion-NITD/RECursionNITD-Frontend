@@ -2,12 +2,9 @@ import React, { useEffect, useState } from "react";
 import { getUserProfile } from "../../api/userInfo";
 /* eslint-disable */
 import { Link } from "react-router-dom";
-import { Container, Avatar } from "@chakra-ui/react";
-import msLogo from "../../assets/images/ms-logo.png";
+import { Avatar } from "@chakra-ui/react";
 import profile from "../../assets/images/default_profile.png";
-import { type } from "@testing-library/user-event/dist/type";
-
-
+import { FaArrowRight } from "react-icons/fa";
 
 const IECard = ({ interview }) => {
   const [profileImage, setProfileImage] = useState(null);
@@ -26,11 +23,8 @@ const IECard = ({ interview }) => {
     fetchProfileImage();
   }, [interview.user.username]);
 
-
   const getYear = (created_at) => {
-    const date = new Date(created_at);
-    const year = date.getFullYear();
-    return year;
+    return new Date(created_at).getFullYear();
   };
 
   const getDate = (created_at) => {
@@ -49,44 +43,41 @@ const IECard = ({ interview }) => {
       "December",
     ];
     const date = new Date(created_at);
-    const year = date.getFullYear();
-    const month = monthNames[date.getMonth()];
-    const day = date.getDate();
-    const dateString = day + " " + month + ", " + year;
-    return dateString;
+    return `${date.getDate()} ${monthNames[date.getMonth()]}, ${date.getFullYear()}`;
   };
 
   return (
-    <div className="flex flex-col">
-      <Link to={`/experience/detail/${interview.id}`} className="m-0">
-        <div className="justify-center items-start flex font-sub p-4 w-full mt-1 mb-1 h-fit bg-surface hover:border-[#3a3a3a] max-400:w-[300px]">
-          <Avatar 
-            src={profileImage || profile} 
-            name={interview.user.username} 
-            size="md" 
-            className="text-onSurface h-[50px] w-[50px]" 
-            mr={4}
+    <Link to={`/experience/detail/${interview.id}`} className="block group">
+      <div className="glass-card glass-card-hover rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          <Avatar
+            src={profileImage || profile}
+            name={interview.user.username}
+            size="md"
+            border="2px solid rgba(88, 205, 255, 0.4)"
+            className="shrink-0"
           />
-          <div className="w-full text-onSurface font-mulish flex flex-col ps-5 pe-5 text-xl">
-            <div className="font-semibold text-left mt-1 m-0">
-              {interview.company} Interview Experience {getYear(interview.created_at)}
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <h3 className="text-base sm:text-lg font-bold font-head text-white group-hover:text-[#58CDFF] transition-colors truncate">
+                {interview.company} Interview Experience {getYear(interview.created_at)}
+              </h3>
+              {interview.role_Type && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#58CDFF]/15 text-[#58CDFF] border border-[#58CDFF]/30">
+                  {interview.role_Type}
+                </span>
+              )}
             </div>
-            <div className="flex justify-between items-center m-0">
-              <div className="text-sm font-mulish text-left text-[#787777] m-0">
-                Posted By {interview.user.username} {getDate(interview.created_at)}
-              </div>
-              {/* Hide buttons on screens smaller than 570px */}
-              <div className="max-570:hidden m-0">
-              </div>
-            </div>
+            <p className="text-xs sm:text-sm text-slate-400">
+              Posted by <span className="text-slate-200 font-medium">{interview.user.username}</span> ·{" "}
+              {getDate(interview.created_at)}
+            </p>
           </div>
         </div>
-      </Link>
-      
-      {/* Separate div for Like/Dislike buttons on screens smaller than 570px */}
-      <div className="hidden max-570:flex justify-center items-center space-x-4">
+
+        <FaArrowRight className="text-slate-400 group-hover:text-[#58CDFF] group-hover:translate-x-1 transition-all shrink-0" />
       </div>
-    </div>
+    </Link>
   );
 };
 

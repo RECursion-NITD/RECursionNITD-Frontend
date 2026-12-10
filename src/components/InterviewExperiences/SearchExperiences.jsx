@@ -1,14 +1,18 @@
 /* eslint-disable */
 import { Link } from "react-router-dom";
-import React, { useEffect, useState } from "react";
-import useLoading from "../../hooks/useLoading";
-import { SearchExp } from "../../api/experiences";
+import React from "react";
 import { FiSearch } from "react-icons/fi";
-import { Button } from '@chakra-ui/react';
+import { FaPlus } from "react-icons/fa";
 
-const SearchExperiences = ({ search, setInterviewExperiences,setSearch,setCompany,setInterviewType,FilterHandler,Company,InterviewType }) => {
-  const { loading, setLoading } = useLoading();
-
+const SearchExperiences = ({
+  search,
+  setSearch,
+  setCompany,
+  setInterviewType,
+  FilterHandler,
+  Company,
+  InterviewType,
+}) => {
   const companies = [
     "Company",
     "Microsoft",
@@ -20,56 +24,72 @@ const SearchExperiences = ({ search, setInterviewExperiences,setSearch,setCompan
     "JP Morgan",
   ];
   const interviewType = ["All", "Internship", "Full Time"];
+
   return (
-    <div className="mt-4 mb-4 flex flex-col justify-between w-full max-400:w-[300px] m-0">
-      <div className="relative flex w-full justify-start">
-      <input
-        value={search}
-        className="h-12 m-1 w-full outline-none border-outline rounded-3xl ps-12 pe-4 text-white bg-surface font-poppins"
-        onChange={(e) => {
-          setSearch(e.target.value);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            FilterHandler();
-          }
-        }}
-        placeholder="Search..."
-      />
-      <FiSearch 
-        className="absolute left-5 top-1/2 transform -translate-y-1/2 text-white text-2xl cursor-pointer" 
-        onClick={FilterHandler}
-      />
-    </div>
-      <div className="flex max-900:flex-col max-900:justify-center justify-start items-center m-0">
-        <select
-          onChange={(e) => setCompany(e.target.value==="Company" ? null : e.target.value)}
-          value={Company === null ? "Company" : Company}
-          className="h-9 w-full m-1 border-outline rounded-lg ps-3 pe-2 bg-surface text-[#9ca3af] 900px:hidden"
-        >
-          {companies.map((company, idx) => {
-            return (
-              <option key={idx} value={company}>
+    <div className="mt-5 flex flex-col gap-3 w-full">
+      <div className="relative flex w-full">
+        <FiSearch
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg cursor-pointer hover:text-[#58CDFF]"
+          onClick={FilterHandler}
+        />
+        <input
+          value={search}
+          className="glass-input h-11 w-full rounded-xl pl-11 pr-4 text-sm"
+          onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              FilterHandler();
+            }
+          }}
+          placeholder="Search experiences by company, role, or topic..."
+        />
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row gap-3 flex-1">
+          <select
+            onChange={(e) =>
+              setCompany(e.target.value === "Company" ? null : e.target.value)
+            }
+            value={Company === null ? "Company" : Company}
+            className="glass-input h-10 w-full rounded-xl px-3 text-sm 900px:hidden"
+          >
+            {companies.map((company, idx) => (
+              <option
+                key={idx}
+                value={company}
+                style={{ background: "#0B1120", color: "white" }}
+              >
                 {company}
               </option>
-            );
-          })}
-        </select>
-        <select
-          className="h-9 w-full 900px:w-[200px] rounded-lg ps-3 pe-2 m-1 bg-surface text-[#9ca3af]"
-          onChange={(e) => setInterviewType(e.target.value==="All" ? null : e.target.value)}
-          value={InterviewType === null ? "All" : InterviewType}
-        >
-          {interviewType.map((type, idx) => {
-            return (
-              <option key={idx} value={type}>
+            ))}
+          </select>
+
+          <select
+            className="glass-input h-10 w-full sm:w-52 rounded-xl px-3 text-sm"
+            onChange={(e) =>
+              setInterviewType(e.target.value === "All" ? null : e.target.value)
+            }
+            value={InterviewType === null ? "All" : InterviewType}
+          >
+            {interviewType.map((type, idx) => (
+              <option
+                key={idx}
+                value={type}
+                style={{ background: "#0B1120", color: "white" }}
+              >
                 {type}
               </option>
-            );
-          })}
-        </select>
-        <Link to="/experience/add" className="m-0">
-          <button className="w-full h-9 mt-1 mb-2 ml-1 mr-1 bg-secondary text-onSurface font-bold px-4 rounded-lg whitespace-nowrap">
+            ))}
+          </select>
+        </div>
+
+        <Link to="/experience/add" className="shrink-0">
+          <button
+            type="button"
+            className="glass-btn-primary w-full sm:w-auto h-10 px-5 rounded-xl text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            <FaPlus size={12} />
             Post Experience
           </button>
         </Link>

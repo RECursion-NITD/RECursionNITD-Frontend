@@ -5,88 +5,44 @@ import { getEvents, FilterSearchEvents, getNextEvents } from "../../api/events";
 import useLoading from "../../hooks/useLoading";
 import Loader from "../Loader";
 import FilterEvent from "./FilterEvent";
-import { Box, Flex, Heading, useMediaQuery, Text,Button, SimpleGrid } from "@chakra-ui/react";
-import { EditIcon } from '@chakra-ui/icons'
+import { EditIcon } from "@chakra-ui/icons";
 import EventCard from "./EventCard";
 import useAuth from "../../hooks/useAuth";
 import { ROLES } from "../../utils/roles";
-
+import { FaCalendarAlt } from "react-icons/fa";
 
 const Events = () => {
   const [Events, setEvents] = useState([]);
-  const [isMobile] = useMediaQuery("(max-width: 768px)");
   const { loading, setLoading } = useLoading();
   const [SearchQuery, setSearchQuery] = useState("");
   const [EventType, setEventType] = useState("All");
-  const {user} = useAuth();
-
-  const dummyEvents = {
-    count: 3,
-    next: null,
-    previous: null,
-    results: [
-      {
-        id: 1,
-        title: "BIT MANIPULATION",
-        date: "Sep 12, 2024, 6:15 PM",
-        duration: "1 hour 45 minutes",
-      },
-      {
-        id: 2,
-        title: "ALGORITHMS - DYNAMIC PROGRAMMING",
-        date: "Sep 14, 2024, 5:00 PM",
-        duration: "2 hours",
-      },
-      {
-        id: 3,
-        title: "DATA STRUCTURES - TREES",
-        date: "Sep 16, 2024, 3:30 PM",
-        duration: "1 hour 30 minutes",
-      },
-      {
-        id: 2,
-        title: "ALGORITHMS - DYNAMIC PROGRAMMING",
-        date: "Sep 14, 2024, 5:00 PM",
-        duration: "2 hours",
-      },
-      {
-        id: 3,
-        title: "DATA STRUCTURES - TREES",
-        date: "Sep 16, 2024, 3:30 PM",
-        duration: "1 hour 30 minutes",
-      },
-      {
-        id: 2,
-        title: "ALGORITHMS - DYNAMIC PROGRAMMING",
-        date: "Sep 14, 2024, 5:00 PM",
-        duration: "2 hours",
-      }
-    ],
-  };
+  const { user } = useAuth();
 
   const FilterSearchHandler = () => {
-
     setLoading(true);
     FilterSearchEvents(EventType, SearchQuery)
       .then((response) => {
-
         setEvents(response);
         setLoading(false);
         setSearchQuery("");
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
     setLoading(true);
     getEvents()
       .then((response) => {
-
         setEvents(response);
-
         setLoading(false);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -99,160 +55,82 @@ const Events = () => {
   };
 
   return loading ? (
-    <div>
-      <Loader />
-    </div>
+    <Loader />
   ) : (
-    // <div>
-    //   {Events?.results?.map((event, key) => {
-    //     return (
-    //       <Link key={key} to={`detail/${event.id}`}>
-    //         <h1 style={{ margin: "10px" }}>
-    //           <strong>{event.title}</strong>#{event.id}
-    //         </h1>
-    //       </Link>
-    //     );
-    //   })}
-    //   {Events?.previous ? (
-    //     <button
-    //       style={{ margin: "10px", border: "1px solid black" }}
-    //       onClick={async () => {
-    //         const response = await getNextEvents(Events?.previous);
-    //         setEvents(response);
-    //       }}
-    //     >
-    //       Prev
-    //     </button>
-    //   ) : (
-    //     <></>
-    //   )}
-
-    //   {Events?.next ? (
-    //     <button
-    //       style={{ margin: "10px", border: "1px solid black" }}
-    //       onClick={async () => {
-    //         const response = await getNextEvents(Events?.next);
-    //         setEvents(response);
-    //       }}
-    //     >
-    //       Next
-    //     </button>
-    //   ) : (
-    //     <></>
-    //   )}
-    // </div>
-    <>
-    <Flex mt={"30px"} height={"100%"} width={"100%"} flexDirection={"row"} alignItems={"flex-start"} justifyContent={"flex-start"} >
-      <Box
-        // marginTop={"8vh"}
-        // marginLeft={isMobile ? "0vw" : "20vw"}
-        // marginLeft={"0vw"}
-        // width={"100%"}
-        // minHeight={"92vh"}
-        display={"flex"}   //added flex caused the white line to shrink
-        flexDirection={"column"}
-        justifyContent={"flex-start"}
-        alignItems={"left"}
-        height={"100%"} width={"100%"}
-        pl={"4%"}
-        pr={"4%"}
-      >
-        <Box
-          width={"86%"}
-          padding={"12px"}
-          ml={0}
-        >
-          <Box mt="20px" mb="2%" display="flex" justifyContent="space-between" alignItems="center">
-            <Heading
-              as="h1"
-              fontSize="3xl"
-              textAlign="left"
-              color="#34aaff"
-            >
-              Events
-            </Heading>
-            <link
-              href="https://fonts.googleapis.com/css?family=Pacifico&display=swap"
-              rel="stylesheet"
-            />
-          { user?.role<=ROLES.MODERATOR &&
-              <div>
-                <Link to="/events/create">
-                  <Button colorScheme='teal' variant='outline' className="mt-4">
-                      <EditIcon />
-                      Add Event
-                  </Button>
-                </Link>
+    <div className="w-full min-h-[92vh] pt-24 pb-20 px-4 sm:px-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="glass-panel rounded-3xl p-6 sm:p-8 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3.5">
+              <div className="p-3 rounded-2xl bg-[#58CDFF]/15 border border-[#58CDFF]/30 text-[#58CDFF]">
+                <FaCalendarAlt size={22} />
               </div>
-          }
-          </Box>
+              <div>
+                <h1 className="gradient-heading text-3xl sm:text-4xl font-extrabold font-head">
+                  Events &amp; Contests
+                </h1>
+                <p className="text-slate-400 text-sm mt-1">
+                  Classes, coding competitions, workshops, and community sessions.
+                </p>
+              </div>
+            </div>
 
-          {
-            <FilterEvent
-              EventType={EventType}
-              setEventType={setEventType}
-              setSearchQuery={setSearchQuery}
-              FilterSearchHandler={FilterSearchHandler}
-            />
-          }
-        </Box>
+            {user?.role <= ROLES.MODERATOR && (
+              <Link to="/events/create">
+                <button className="glass-btn-outline inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm">
+                  <EditIcon />
+                  Add Event
+                </button>
+              </Link>
+            )}
+          </div>
 
-        {/*The main box with all the event cards */}
-        <SimpleGrid
-          // mt={5}
-          ml={0}
-          spacing={1}
-          minChildWidth={{ base: "300px", md: "400px" }}
-          width={"100%"}
-        >
-          {Events?.results?.map((event, key) => (
-            <EventCard key={key} event={event} />
-          ))}
-        </SimpleGrid>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          {/* For Previous 10 Events. */}
-          {Events?.previous && (
-            <Button
-              margin="1em"
-              backgroundColor="#34aaff"
-              color="white"
-              _hover={{ backgroundColor: "#203f55" }}
-              onClick={() => {
-                NextEvents(Events?.previous);
-              }}
-            >
-              Prev
-            </Button>
-          )}
-
-          {/* For Next 10 Events. */}
-
-          {Events?.next && (
-            <Button
-              margin="1em"
-              backgroundColor="#34aaff"
-              color="white"
-              _hover={{ backgroundColor: "#203f55" }}
-              onClick={() => {
-                NextEvents(Events?.next);
-              }}
-            >
-              Next
-            </Button>
-          )}
+          <FilterEvent
+            EventType={EventType}
+            setEventType={setEventType}
+            SearchQuery={SearchQuery}
+            setSearchQuery={setSearchQuery}
+            FilterSearchHandler={FilterSearchHandler}
+          />
         </div>
-      </Box>
-      
-    </Flex>
-    </>
+
+        {/* Events Grid */}
+        {Events?.results?.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Events.results.map((event, key) => (
+              <EventCard key={event.id ?? key} event={event} />
+            ))}
+          </div>
+        ) : (
+          <div className="glass-panel rounded-2xl p-12 text-center text-slate-400">
+            No events found for the selected filter.
+          </div>
+        )}
+
+        {/* Pagination */}
+        {(Events?.previous || Events?.next) && (
+          <div className="flex items-center justify-center gap-4 mt-10">
+            {Events?.previous && (
+              <button
+                className="glass-btn-outline px-6 py-2.5 rounded-xl text-sm"
+                onClick={() => NextEvents(Events.previous)}
+              >
+                Previous
+              </button>
+            )}
+            {Events?.next && (
+              <button
+                className="glass-btn-primary px-6 py-2.5 rounded-xl text-sm"
+                onClick={() => NextEvents(Events.next)}
+              >
+                Next
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
   );
 };
 

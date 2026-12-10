@@ -179,7 +179,7 @@ const ContentsPage = () => {
               }}
               color="#FFFFFF"
             >
-              Take me to the articles 🚀
+              Take me to the articles 
             </Button>
           </Link>
           <Link to="/practice">

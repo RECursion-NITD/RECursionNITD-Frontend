@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { IconButton, Badge } from "@chakra-ui/react";
+import { IconButton } from "@chakra-ui/react";
 import { useMediaQuery } from "@chakra-ui/react";
 import React, { useEffect } from "react";
 import { getContents } from "../../api/getStarted";
@@ -93,13 +93,13 @@ const Sidebar = ({ subtopicId, isFullScreen, setFullScreen }) => {
       <div className="px-4 mb-4 flex items-center justify-between gap-2">
         <Link
           to="/get_started"
-          className="text-xs font-semibold text-gray-300 hover:text-primary transition"
+          className="text-xs font-semibold text-slate-300 hover:text-[#58CDFF] transition"
         >
           ← All Modules
         </Link>
         <Link
           to="/practice"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded bg-[#149ECA]/20 text-[#58CDFF] hover:bg-[#149ECA]/30 transition"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#58CDFF]/15 text-[#58CDFF] border border-[#58CDFF]/30 hover:bg-[#58CDFF]/25 transition"
         >
           <FaCode /> Practice Arena
         </Link>
@@ -107,22 +107,25 @@ const Sidebar = ({ subtopicId, isFullScreen, setFullScreen }) => {
       {contents?.map((item, idx) => (
         <div key={item.Number ?? idx}>
           <div
-            className="font-head pl-6 rounded-r-xl cursor-pointer flex justify-between items-center pb-3 pt-3 font-semibold text-md text-secondaryText"
+            className="font-head pl-5 pr-3 mx-2 rounded-xl cursor-pointer flex justify-between items-center py-3 font-semibold text-sm transition-all"
             style={{
-              backgroundColor: idx === levelSelected ? "#19486A" : "#23272F",
-              color: idx === levelSelected ? "#149ECA" : "#98A0B2",
+              backgroundColor:
+                idx === levelSelected
+                  ? "rgba(88, 205, 255, 0.16)"
+                  : "rgba(255, 255, 255, 0.03)",
+              border:
+                idx === levelSelected
+                  ? "1px solid rgba(88, 205, 255, 0.35)"
+                  : "1px solid rgba(255, 255, 255, 0.05)",
+              color: idx === levelSelected ? "#58CDFF" : "#94A3B8",
             }}
             onClick={() => handleSelectLevel(idx)}
           >
-            <div className="mx-0 flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <span className="text-xs opacity-75">L{item.Number}</span>
               <span>{item.Level_title}</span>
             </div>
-            {idx === levelSelected ? (
-              <ChevronUpIcon className="ml-0 mr-3" />
-            ) : (
-              <ChevronDownIcon className="ml-0 mr-3" />
-            )}
+            {idx === levelSelected ? <ChevronUpIcon /> : <ChevronDownIcon />}
           </div>
           <Collapsible
             key={`col-${item.Number ?? idx}`}
@@ -130,14 +133,7 @@ const Sidebar = ({ subtopicId, isFullScreen, setFullScreen }) => {
             item={item}
             setFullScreen={setFullScreen}
           />
-          <hr
-            style={{
-              borderColor: "#343a46",
-              width: "80%",
-              margin: "auto",
-              paddingTop: "5px",
-            }}
-          />
+          <div className="my-2 mx-4 border-t border-white/10" />
         </div>
       ))}
     </>
@@ -145,9 +141,16 @@ const Sidebar = ({ subtopicId, isFullScreen, setFullScreen }) => {
 
   return isMobile ? (
     isFullScreen ? (
-      <div className="w-full m-0 h-full fixed inset-0 top-[8vh] z-30 pt-3 pb-24 overflow-y-auto bg-surface">
+      <div
+        className="w-full m-0 h-full fixed inset-0 top-[8vh] z-30 pt-3 pb-24 overflow-y-auto"
+        style={{
+          background: "rgba(8, 13, 25, 0.92)",
+          backdropFilter: "blur(22px)",
+          WebkitBackdropFilter: "blur(22px)",
+        }}
+      >
         <IconButton
-          color={"whitesmoke"}
+          color="whitesmoke"
           display={{ base: "block", md: "none" }}
           icon={<CloseIcon />}
           aria-label="Close Menu"
@@ -160,14 +163,15 @@ const Sidebar = ({ subtopicId, isFullScreen, setFullScreen }) => {
       </div>
     ) : (
       <IconButton
-        p={"10px"}
-        margin={"5px"}
-        color={"whitesmoke"}
-        position={"fixed"}
-        top={"9vh"}
-        left={"8px"}
+        p="10px"
+        color="whitesmoke"
+        position="fixed"
+        top="9vh"
+        left="10px"
         zIndex={25}
-        bg={"#23272F"}
+        bg="rgba(13, 19, 34, 0.8)"
+        backdropFilter="blur(12px)"
+        border="1px solid rgba(255,255,255,0.15)"
         display={{ base: "block", md: "none" }}
         icon={<HamburgerIcon />}
         aria-label="Open Curriculum Menu"
@@ -176,7 +180,14 @@ const Sidebar = ({ subtopicId, isFullScreen, setFullScreen }) => {
       />
     )
   ) : (
-    <div className="w-[290px] lg:w-[320px] shrink-0 m-0 h-[92vh] sticky top-[8vh] pt-6 pb-24 overflow-y-auto border-r border-white/10 bg-[#181B20]">
+    <div
+      className="w-[290px] lg:w-[320px] shrink-0 m-0 h-[92vh] sticky top-[8vh] pt-6 pb-24 overflow-y-auto border-r border-white/10"
+      style={{
+        background: "rgba(10, 15, 28, 0.65)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+      }}
+    >
       {renderSidebarList()}
     </div>
   );

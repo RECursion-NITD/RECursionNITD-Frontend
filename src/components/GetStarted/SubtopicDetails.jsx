@@ -34,13 +34,13 @@ function MarkdownContent({ text }) {
   if (!text) return null;
   return (
     <Box
-      className="leading-relaxed text-gray-200 space-y-3"
+      className="leading-relaxed text-slate-200 space-y-3"
       sx={{
         "& p": { marginBottom: "0.75rem", lineHeight: "1.75" },
         "& ul, & ol": { paddingLeft: "1.5rem", marginBottom: "0.75rem" },
         "& li": { marginBottom: "0.3rem", listStyleType: "disc" },
         "& code": {
-          backgroundColor: "#16181D",
+          backgroundColor: "rgba(10, 15, 28, 0.85)",
           color: "#58CDFF",
           padding: "2px 6px",
           borderRadius: "4px",
@@ -75,7 +75,12 @@ function CodeBlock({ code }) {
   };
 
   return (
-    <Box position="relative" rounded="md" overflow="hidden" border="1px solid rgba(255,255,255,0.08)">
+    <Box
+      position="relative"
+      rounded="xl"
+      overflow="hidden"
+      border="1px solid rgba(255,255,255,0.12)"
+    >
       <Button
         size="xs"
         position="absolute"
@@ -98,7 +103,8 @@ function CodeBlock({ code }) {
           padding: "1rem",
           paddingTop: "2.2rem",
           fontSize: "0.88rem",
-          borderRadius: "6px",
+          borderRadius: "10px",
+          background: "rgba(8, 12, 24, 0.85)",
         }}
       >
         {code}
@@ -115,10 +121,11 @@ function SafeImage({ src }) {
       <Image
         src={src}
         alt=""
-        rounded="5px"
+        rounded="12px"
         maxH="auto"
         maxW="450px"
         width="100%"
+        border="1px solid rgba(255,255,255,0.1)"
         onError={() => setHidden(true)}
       />
     </Center>
@@ -201,8 +208,10 @@ const SubtopicDetails = ({ subtopicId }) => {
             : "text-white flex-1 min-w-0 mt-[5vh] p-8"
         }
       >
-        <Box p={5} bg="red.900" borderRadius="md">
-          <Text fontWeight="bold">{errorMsg}</Text>
+        <Box p={5} className="glass-panel" borderRadius="xl">
+          <Text fontWeight="bold" color="red.300">
+            {errorMsg}
+          </Text>
           <Link to="/get_started">
             <Button mt={4} size="sm" colorScheme="cyan">
               Back to Curriculum
@@ -218,7 +227,7 @@ const SubtopicDetails = ({ subtopicId }) => {
       className={
         isMobile
           ? "coding-scope text-white w-[100vw] mt-[4vh] p-5 pb-16"
-          : "coding-scope sub text-white flex-1 min-w-0 mt-[3vh] p-8 pb-20 max-w-5xl"
+          : "coding-scope sub text-white flex-1 min-w-0 mt-[2vh] p-8 pb-20 max-w-5xl mx-auto"
       }
     >
       {/* Breadcrumb */}
@@ -248,7 +257,7 @@ const SubtopicDetails = ({ subtopicId }) => {
         direction={{ base: "column", md: "row" }}
         gap={3}
       >
-        <div className="text-3xl md:text-5xl font-head font-bold">
+        <div className="gradient-heading text-3xl md:text-5xl font-head font-extrabold">
           {subtopic?.sub_topic}
         </div>
         {subtopic?.problems?.length > 0 && (
@@ -256,9 +265,11 @@ const SubtopicDetails = ({ subtopicId }) => {
             <Button
               size="sm"
               leftIcon={<FaCode />}
-              bg="rgba(88, 205, 255, 0.15)"
+              className="glass-btn-outline"
+              bg="rgba(88, 205, 255, 0.14)"
               color="#58CDFF"
               border="1px solid rgba(88, 205, 255, 0.4)"
+              borderRadius="xl"
               _hover={{ bg: "rgba(88, 205, 255, 0.25)" }}
             >
               {subtopic.problems.length} Coding Challenge
@@ -269,11 +280,11 @@ const SubtopicDetails = ({ subtopicId }) => {
       </Flex>
 
       {/* Notes Content */}
-      <div className="pt-8">
+      <div className="pt-8 space-y-5">
         {subtopic?.note?.map((item, idx) => (
-          <Box key={item.id ?? idx} marginBottom="3.5vh">
+          <Box key={item.id ?? idx}>
             {item?.Description && item?.Image1 && (
-              <div className="flex flex-col lg:flex-row gap-5 rounded bg-surface mb-5 p-5">
+              <div className="glass-card rounded-2xl flex flex-col lg:flex-row gap-5 p-5 sm:p-6">
                 <Box flex="1">
                   <MarkdownContent text={item?.Description} />
                 </Box>
@@ -284,7 +295,7 @@ const SubtopicDetails = ({ subtopicId }) => {
             )}
 
             {item?.Description && item?.Image2 && !item?.Image1 && (
-              <div className="flex flex-col lg:flex-row gap-5 rounded bg-surface mb-5 p-5">
+              <div className="glass-card rounded-2xl flex flex-col lg:flex-row gap-5 p-5 sm:p-6">
                 <Box flex="1">
                   <SafeImage src={item?.Image2} />
                 </Box>
@@ -295,7 +306,7 @@ const SubtopicDetails = ({ subtopicId }) => {
             )}
 
             {item?.Image1 && item?.Image2 && !item?.Description && (
-              <div className="flex flex-col lg:flex-row gap-5 rounded bg-surface mb-5 p-5">
+              <div className="glass-card rounded-2xl flex flex-col lg:flex-row gap-5 p-5 sm:p-6">
                 <Box flex="1">
                   <SafeImage src={item?.Image1} />
                 </Box>
@@ -306,7 +317,7 @@ const SubtopicDetails = ({ subtopicId }) => {
             )}
 
             {item?.Description && item?.Code_snippet && (
-              <div className="flex flex-col lg:flex-row gap-5 rounded bg-surface mb-5 p-5">
+              <div className="glass-card rounded-2xl flex flex-col lg:flex-row gap-5 p-5 sm:p-6">
                 <Box flex="1" minW={0}>
                   <CodeBlock code={item?.Code_snippet} />
                 </Box>
@@ -317,7 +328,7 @@ const SubtopicDetails = ({ subtopicId }) => {
             )}
 
             {item?.Image1 && item?.Code_snippet && !item?.Description && (
-              <div className="flex flex-col lg:flex-row gap-5 rounded bg-surface mb-5 p-5">
+              <div className="glass-card rounded-2xl flex flex-col lg:flex-row gap-5 p-5 sm:p-6">
                 <Box flex="1" minW={0}>
                   <CodeBlock code={item?.Code_snippet} />
                 </Box>
@@ -331,7 +342,7 @@ const SubtopicDetails = ({ subtopicId }) => {
               !item.Image1 &&
               !item.Image2 &&
               item?.Description && (
-                <Box marginBottom="1vh" className="bg-surface/60 rounded p-5">
+                <Box className="glass-card rounded-2xl p-5 sm:p-6">
                   <MarkdownContent text={item?.Description} />
                 </Box>
               )}
@@ -340,7 +351,7 @@ const SubtopicDetails = ({ subtopicId }) => {
               item.Image1 &&
               !item.Image2 &&
               !item?.Description && (
-                <Box marginBottom="3vh">
+                <Box className="glass-card rounded-2xl p-5">
                   <SafeImage src={item?.Image1} />
                 </Box>
               )}
@@ -349,7 +360,7 @@ const SubtopicDetails = ({ subtopicId }) => {
               !item.Image1 &&
               !item.Image2 &&
               !item?.Description && (
-                <Box marginBottom="1vh">
+                <Box>
                   <CodeBlock code={item?.Code_snippet} />
                 </Box>
               )}
@@ -357,15 +368,9 @@ const SubtopicDetails = ({ subtopicId }) => {
         ))}
       </div>
 
-      {/* Resources & Practice Links (from File + Link models) */}
+      {/* Resources & Practice Links */}
       {subtopic?.file?.length > 0 && (
-        <Box
-          mt={8}
-          p={6}
-          borderRadius="12px"
-          bg="#23272F"
-          border="1px solid rgba(255,255,255,0.1)"
-        >
+        <Box mt={8} p={6} borderRadius="20px" className="glass-panel">
           <Flex align="center" gap={2} mb={4}>
             <FaFileAlt color="#58CDFF" />
             <Text fontSize="xl" fontWeight="bold">
@@ -374,7 +379,7 @@ const SubtopicDetails = ({ subtopicId }) => {
           </Flex>
           <Flex direction="column" gap={4}>
             {subtopic.file.map((f, fIdx) => (
-              <Box key={f.id ?? fIdx} pb={3} borderBottom="1px solid rgba(255,255,255,0.06)">
+              <Box key={f.id ?? fIdx} pb={3} borderBottom="1px solid rgba(255,255,255,0.08)">
                 {f.heading && (
                   <Text fontWeight="semibold" color="gray.200" mb={2}>
                     {f.heading}
@@ -402,7 +407,7 @@ const SubtopicDetails = ({ subtopicId }) => {
                           href={url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-[#16181D] text-[#58CDFF] border border-[#58CDFF]/30 hover:bg-[#58CDFF]/15 transition"
+                          className="glass-pill inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg text-[#58CDFF] hover:border-[#58CDFF] transition"
                         >
                           {label || url}
                           <FaExternalLinkAlt size={10} />
@@ -423,9 +428,9 @@ const SubtopicDetails = ({ subtopicId }) => {
           id="module-problems"
           mt={8}
           p={6}
-          borderRadius="12px"
-          bg="linear-gradient(135deg, rgba(25,72,106,0.35) 0%, rgba(35,39,47,0.9) 100%)"
-          border="1px solid rgba(88, 205, 255, 0.3)"
+          borderRadius="20px"
+          className="glass-panel"
+          borderColor="rgba(88, 205, 255, 0.3)"
         >
           <Flex align="center" justify="space-between" wrap="wrap" gap={3} mb={4}>
             <Flex align="center" gap={2.5}>
@@ -448,11 +453,8 @@ const SubtopicDetails = ({ subtopicId }) => {
                 direction={{ base: "column", sm: "row" }}
                 gap={3}
                 p={4}
-                borderRadius="10px"
-                bg="#16181D"
-                border="1px solid rgba(255,255,255,0.08)"
-                _hover={{ borderColor: "#58CDFF" }}
-                transition="all 0.15s"
+                borderRadius="14px"
+                className="glass-card glass-card-hover"
               >
                 <Box>
                   <Flex align="center" gap={2.5} wrap="wrap">
@@ -474,11 +476,13 @@ const SubtopicDetails = ({ subtopicId }) => {
                 <Link to={`/practice/${prob.slug}`}>
                   <Button
                     size="sm"
-                    bg="#58CDFF"
-                    color="black"
+                    className="glass-btn-primary"
+                    bg="linear-gradient(135deg, #58CDFF 0%, #34AAFF 100%)"
+                    color="#04111D"
                     fontWeight="bold"
+                    borderRadius="xl"
                     rightIcon={<FaArrowRight />}
-                    _hover={{ bg: "#34AAFF", color: "white" }}
+                    _hover={{ filter: "brightness(1.08)" }}
                   >
                     {prob.is_solved ? "Solve Again" : "Solve Problem"}
                   </Button>
@@ -491,10 +495,23 @@ const SubtopicDetails = ({ subtopicId }) => {
 
       {/* Prev / Next Navigation */}
       {(prevSub || nextSub) && (
-        <Flex justify="space-between" align="center" mt={10} pt={6} borderTop="1px solid rgba(255,255,255,0.1)" gap={4} wrap="wrap">
+        <Flex
+          justify="space-between"
+          align="center"
+          mt={10}
+          pt={6}
+          borderTop="1px solid rgba(255,255,255,0.1)"
+          gap={4}
+          wrap="wrap"
+        >
           {prevSub ? (
             <Link to={`/get_started/${prevSub.id}`}>
-              <Button leftIcon={<FaArrowLeft />} variant="outline" borderColor="whiteAlpha.300" color="gray.200" _hover={{ borderColor: "#58CDFF", color: "#58CDFF" }}>
+              <Button
+                leftIcon={<FaArrowLeft />}
+                className="glass-btn-outline"
+                variant="outline"
+                borderRadius="xl"
+              >
                 Prev: {prevSub.title}
               </Button>
             </Link>
@@ -503,7 +520,13 @@ const SubtopicDetails = ({ subtopicId }) => {
           )}
           {nextSub && (
             <Link to={`/get_started/${nextSub.id}`}>
-              <Button rightIcon={<FaArrowRight />} bg="#19486A" color="#58CDFF" _hover={{ bg: "#205B85" }}>
+              <Button
+                rightIcon={<FaArrowRight />}
+                className="glass-btn-primary"
+                bg="linear-gradient(135deg, #58CDFF 0%, #34AAFF 100%)"
+                color="#04111D"
+                borderRadius="xl"
+              >
                 Next: {nextSub.title}
               </Button>
             </Link>

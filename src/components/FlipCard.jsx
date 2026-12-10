@@ -1,29 +1,29 @@
 import React, { useEffect, useRef, useState } from "react";
-import logo from "../assets/images/Recursion_logo.svg"; // Ensure correct path to the logo
+import logo from "../assets/images/Recursion_logo.svg";
 
 const FlipCard = () => {
   const cardRef = useRef(null);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [hasFlipped, setHasFlipped] = useState(false); // Track if the card has flipped
+  const [hasFlipped, setHasFlipped] = useState(false);
 
   const handleScroll = () => {
+    if (!cardRef.current) return;
     const cardTop = cardRef.current.getBoundingClientRect().top;
     const windowHeight = window.innerHeight;
 
-    // Trigger flip when card is in the viewport and it hasn't flipped yet
     if (cardTop < windowHeight && cardTop > 0 && !hasFlipped) {
       setIsFlipped(true);
-      setHasFlipped(true); // Mark that the card has flipped
+      setHasFlipped(true);
     }
   };
 
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
-
+    handleScroll();
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [hasFlipped]); // Adding hasFlipped to the dependency array
+  }, [hasFlipped]);
 
   const cardData = [
     {
@@ -47,71 +47,61 @@ const FlipCard = () => {
     <>
       <style>{`
         .perspective {
-          perspective: 1000px;
+          perspective: 1200px;
         }
         .flip-card-inner {
           transform-style: preserve-3d;
-          transition: transform 0.7s ease;
-          transition-delay: 0.5s; /* 500ms delay before the flip animation starts */
+          transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+          transition-delay: 0.2s;
         }
         .flip-card-front,
         .flip-card-back {
           backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
         }
         .rotate-y-180 {
           transform: rotateY(180deg);
         }
-        .backface-hidden {
-          backface-visibility: hidden;
-        }
       `}</style>
 
-      <div className="flex flex-col lg:flex-row justify-center gap-10 lg:gap-5 md:gap-4 mt-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         {cardData.map((card, index) => (
-          <div ref={cardRef} key={index} className="perspective w-80 h-96">
+          <div
+            ref={index === 0 ? cardRef : null}
+            key={index}
+            onClick={() => setIsFlipped((prev) => !prev)}
+            className="perspective h-64 sm:h-72 cursor-pointer group"
+          >
             <div
               className={`flip-card-inner relative w-full h-full ${
                 isFlipped ? "rotate-y-180" : ""
               }`}
             >
-              <div
-                className="flip-card-front absolute lg:w-7/11 w-full h-full flex flex-col items-center justify-center rounded-lg shadow-lg backface-hidden"
-                style={{
-                  backgroundColor:
-                    index < 3 ? "rgba(41, 41, 41, 0.57)" : "white",
-                  color: index < 3 ? "white" : "black",
-                }}
-              >
-                <img src={logo} alt="Logo" className="w-32 h-32" />
-                <h2 className="text-xl font-bold"></h2>
-              </div>
-              <div
-                className="flip-card-back absolute lg:w-7/11 w-full h-full text-white flex flex-col items-center rounded-lg shadow-lg rotate-y-180 backface-hidden"
-                style={{
-                  backgroundColor:
-                    index < 3 ? "rgba(41, 41, 41, 0.57)" : "white",
-                  color: index < 3 ? "white" : "black",
-                }}
-              >
-                <div className="card-top-content mt-10 mb-0">
-                  <h2 className="text-2xl font-bold text-[#8DDDFF]">
-                    {card.backTitle}
-                  </h2>
-                  <svg
-                    width="44"
-                    height="24"
-                    viewBox="0 0 64 34"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="mt-5"
-                  >
-                    <path
-                      d="M16.2303 28.52L0.710313 19.64V15.76L16.2303 6.88L18.8703 11.96L5.27031 19.08V16.32L18.8703 23.48L16.2303 28.52ZM20.4059 33.68L37.0459 -1.90735e-06H43.4059L26.8459 33.68H20.4059ZM48.075 28.52L45.475 23.48L59.035 16.32V19.08L45.475 11.96L48.075 6.88L63.595 15.76V19.64L48.075 28.52Z"
-                      fill="#8DDDFF"
-                    />
-                  </svg>
+              {/* Front Face */}
+              <div className="flip-card-front glass-card absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-6 overflow-hidden">
+                <div className="relative z-10 w-24 h-24 rounded-2xl bg-[#58CDFF]/10 border border-[#58CDFF]/25 flex items-center justify-center p-4 mb-4">
+                  <img
+                    src={logo}
+                    alt="RECursion Logo"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
-                <p className="mt-10 w-9/12 text-l">{card.backContent}</p>
+                <span className="relative z-10 text-xs font-semibold uppercase tracking-widest text-[#58CDFF]">
+                  {card.backTitle}
+                </span>
+              </div>
+
+              {/* Back Face */}
+              <div className="flip-card-back glass-card group-hover:border-[#58CDFF]/45 transition-all duration-300 absolute inset-0 rounded-2xl flex flex-col items-center justify-start text-center p-7 pt-10 rotate-y-180 overflow-hidden">
+                <div className="relative z-10 mb-4 flex flex-col items-center">
+                  <span className="px-3 py-1 rounded-full text-xl font-bold uppercase tracking-widest bg-[#58CDFF]/15 text-[#58CDFF] border border-[#58CDFF]/30 mb-3">
+                    {card.backTitle}
+                  </span>
+                </div>
+
+                <p className="relative z-10 text-slate-200 text-sm sm:text-base leading-relaxed">
+                  {card.backContent}
+                </p>
               </div>
             </div>
           </div>

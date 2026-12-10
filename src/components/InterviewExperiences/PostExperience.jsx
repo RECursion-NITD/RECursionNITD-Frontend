@@ -3,12 +3,9 @@ import React, { useState, useEffect } from "react";
 import {
   FormControl,
   FormLabel,
-  FormErrorMessage,
-  FormHelperText,
   Input,
   Heading,
   Select,
-  VStack,
   Textarea,
   Button,
   NumberInput,
@@ -17,12 +14,14 @@ import {
   NumberIncrementStepper,
   NumberDecrementStepper,
   Box,
+  Flex,
 } from "@chakra-ui/react";
 import { createExperience, updateExperience } from "../../api/experiences";
 import remarkGfm from "remark-gfm";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import { useNavigate, useLocation } from "react-router-dom";
+import { FaPenNib } from "react-icons/fa";
 
 const PostExperience = () => {
   const [experienceData, setExperienceData] = useState({
@@ -59,24 +58,24 @@ const PostExperience = () => {
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
-    setExperienceData({
-      ...experienceData,
+    setExperienceData((prev) => ({
+      ...prev,
       [name]: value,
-    });
+    }));
   };
 
   const handleYearChange = (value) => {
-    setExperienceData({
-      ...experienceData,
+    setExperienceData((prev) => ({
+      ...prev,
       year: Number(value),
-    });
+    }));
   };
 
   const handleRoundChange = (value) => {
-    setExperienceData({
-      ...experienceData,
+    setExperienceData((prev) => ({
+      ...prev,
       rounds: Number(value),
-    });
+    }));
   };
 
   const handleSubmit = async (event) => {
@@ -92,28 +91,38 @@ const PostExperience = () => {
     };
 
     if (isEdit) {
-        await updateExperience(experienceId, data);
+      await updateExperience(experienceId, data);
     } else {
-        await createExperience(data);
+      await createExperience(data);
     }
 
-    navigate('/experience');
+    navigate("/experience");
   };
 
   return (
-    <div className="w-screen text-white" style={{ backgroundColor: "#171923" }}>
+    <div className="min-h-[92vh] mt-[8vh] w-full flex items-center justify-center px-4 py-12">
       <form
         onSubmit={handleSubmit}
-        className="w-[90%] lg:w-3/5 border border-white p-4 rounded-lg mt-12"
-        style={{ boxShadow: "3px 3px #BDE0FF" }}
+        className="glass-panel rounded-3xl p-6 sm:p-10 w-full max-w-4xl text-white"
       >
-        <Heading as="h1" size="lg" marginBottom="4" color="#BDE0FF">
-          Interview Experience Form
-        </Heading>
+        <Flex align="center" gap={3} mb={6}>
+          <Box
+            p={3}
+            rounded="xl"
+            bg="rgba(88, 205, 255, 0.14)"
+            border="1px solid rgba(88, 205, 255, 0.3)"
+            color="#58CDFF"
+          >
+            <FaPenNib size={20} />
+          </Box>
+          <Heading as="h1" size="lg" className="gradient-heading" fontFamily="Montserrat">
+            {isEdit ? "Update Interview Experience" : "Share Interview Experience"}
+          </Heading>
+        </Flex>
 
-        <VStack spacing={4} align="flex-start">
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="company">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="companyName">
               Company
             </FormLabel>
             <Input
@@ -123,73 +132,22 @@ const PostExperience = () => {
               placeholder="Enter Company Name"
               value={experienceData.companyName}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="year">
+
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="year">
               Year
             </FormLabel>
             <NumberInput
+              value={experienceData.year}
               onChange={handleYearChange}
-              defaultValue={2023}
-              className="w-[77%] md:w-[98%]"
+              min={2010}
+              max={2035}
             >
-              <NumberInputField />
-              <NumberInputStepper>
-                <NumberIncrementStepper color="white" />
-                <NumberDecrementStepper color="white" />
-              </NumberInputStepper>
-            </NumberInput>
-          </FormControl>
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="job">
-              Job Profile
-            </FormLabel>
-            <Input
-              type="text"
-              id="jobProfile"
-              name="jobProfile"
-              placeholder="Enter Job Profile"
-              value={experienceData.jobProfile}
-              onChange={handleInputChange}
-            />
-          </FormControl>
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="role">
-              Role
-            </FormLabel>
-            <Select
-              id="roleType"
-              name="roleType"
-              onChange={handleInputChange}
-              value={experienceData.roleType}
-              placeholder="Select role"
-              style={{ backgroundColor: "#171923", color: "white" }}
-            >
-              <option
-                value="Internship"
-                style={{ backgroundColor: "#171923", color: "white" }}
-              >
-                Internship
-              </option>
-              <option
-                value="Full Time"
-                style={{ backgroundColor: "#171923", color: "white" }}
-              >
-                Full Time
-              </option>
-            </Select>
-          </FormControl>
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="rounds">
-              Rounds
-            </FormLabel>
-            <NumberInput
-              onChange={handleRoundChange}
-              defaultValue={1}
-              className="w-[77%] md:w-[98%]"
-            >
-              <NumberInputField />
+              <NumberInputField className="glass-input" borderRadius="xl" />
               <NumberInputStepper>
                 <NumberIncrementStepper color="white" />
                 <NumberDecrementStepper color="white" />
@@ -197,48 +155,107 @@ const PostExperience = () => {
             </NumberInput>
           </FormControl>
 
-          <FormControl className="flex flex-col items-start">
-           
-            <div className="flex justify-start items-center">
-              <FormLabel className="mt-0" htmlFor="details">
-              Details
-              </FormLabel>
-            </div>
-            <div className="w-full flex flex-col md:flex-row items-center justify-center">
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="jobProfile">
+              Job Profile
+            </FormLabel>
+            <Input
+              type="text"
+              id="jobProfile"
+              name="jobProfile"
+              placeholder="e.g. Software Development Engineer"
+              value={experienceData.jobProfile}
+              onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
+            />
+          </FormControl>
+
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="roleType">
+              Role Type
+            </FormLabel>
+            <Select
+              id="roleType"
+              name="roleType"
+              onChange={handleInputChange}
+              value={experienceData.roleType}
+              placeholder="Select role"
+              className="glass-input"
+              borderRadius="xl"
+            >
+              <option value="Internship" style={{ background: "#0B1120", color: "white" }}>
+                Internship
+              </option>
+              <option value="Full Time" style={{ background: "#0B1120", color: "white" }}>
+                Full Time
+              </option>
+            </Select>
+          </FormControl>
+
+          <FormControl className="md:col-span-2">
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="rounds">
+              Number of Rounds
+            </FormLabel>
+            <NumberInput
+              value={experienceData.rounds}
+              onChange={handleRoundChange}
+              min={1}
+              max={20}
+              maxW={{ md: "220px" }}
+            >
+              <NumberInputField className="glass-input" borderRadius="xl" />
+              <NumberInputStepper>
+                <NumberIncrementStepper color="white" />
+                <NumberDecrementStepper color="white" />
+              </NumberInputStepper>
+            </NumberInput>
+          </FormControl>
+
+          <FormControl className="md:col-span-2">
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="details">
+              Experience Details (Markdown Supported)
+            </FormLabel>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Textarea
                 id="details"
                 name="details"
-                placeholder="Enter Details"
+                placeholder="Describe online tests, technical rounds, HR questions, and tips..."
                 value={experienceData.details}
                 onChange={handleInputChange}
-                size="lg"
-                height="150px"
-                width={{ base: "100%", md: "50%" }}
+                h="220px"
+                className="glass-input"
+                borderRadius="xl"
               />
-              <div className="w-full md:w-1/2 flex flex-col items-start justify-center border border-white rounded-lg mx-2 mt-4 md:mt-0">
-                <Box w="100%">
-                  <Heading as="h5" size="sm" textAlign="center" h="100%">
-                    Preview
-                  </Heading>
-                  <Box borderBottom="1px solid white" />
-                </Box>
-                <div className="w-full h-[130px] text-left">
-                  <ReactMarkdown
-                    children={experienceData.details}
-                    className="font-sub text-md lg:text-lg ml-2 mt-2"
-                    remarkPlugins={[remarkGfm]}
-                    rehypePlugins={[rehypeRaw]}
-                  />
+              <div className="glass-card rounded-xl h-[220px] flex flex-col overflow-hidden">
+                <div className="px-4 py-2 border-b border-white/10 text-xs font-bold uppercase tracking-wider text-[#58CDFF]">
+                  Preview
+                </div>
+                <div className="p-3 overflow-y-auto flex-1 text-left markdown-style text-sm">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                    {experienceData.details || "*Markdown preview will appear here...*"}
+                  </ReactMarkdown>
                 </div>
               </div>
             </div>
           </FormControl>
-          <div className="flex w-full justify-center">
-            <Button type="submit" colorScheme="blue">
-              Submit
-            </Button>
-          </div>
-        </VStack>
+        </div>
+
+        <Flex justify="flex-end" mt={8}>
+          <Button
+            type="submit"
+            className="glass-btn-primary"
+            bg="linear-gradient(135deg, #58CDFF 0%, #34AAFF 100%)"
+            color="#04111D"
+            px={8}
+            py={5}
+            borderRadius="xl"
+            fontWeight="bold"
+            _hover={{ filter: "brightness(1.08)" }}
+          >
+            {isEdit ? "Update" : "Submit Experience"}
+          </Button>
+        </Flex>
       </form>
     </div>
   );

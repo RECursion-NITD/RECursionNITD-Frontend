@@ -6,7 +6,7 @@ const Loader = () => {
   return (
     <div className="loader">
       <div className="loading-spinner">
-        <img className="loading-logo" src={logo} />
+        <img className="loading-logo" src={logo} alt="Loading RECursion" />
       </div>
     </div>
   );
