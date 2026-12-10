@@ -14,8 +14,19 @@ import ama from "../assets/images/AMMA.jpg";
 import rechase from "../assets/images/rechase.jpg";
 import recodeImg from "../assets/images/INSTA_RECODE.png";
 import icpcImg from "../assets/images/icpc.jpg";
+import { FilterSearchEvents } from "../api/events";
 
 const AUTOPLAY_DURATION_MS = 6500;
+
+const getLatestEventImage = (response, matchesTitle) => {
+  const events = Array.isArray(response?.results) ? response.results : [];
+  return events
+    .filter((event) => event.image && matchesTitle(event.title || ""))
+    .sort(
+      (left, right) =>
+        new Date(right.start_time).getTime() - new Date(left.start_time).getTime()
+    )[0]?.image;
+};
 
 const ACTIVITIES = [
   {
@@ -31,8 +42,6 @@ const ACTIVITIES = [
     accent: "#58CDFF",
     accentSecondary: "#34AAFF",
     image: Codingclasses,
-    
-    imageClass: "w-full aspect-[16/10] object-cover object-center",
     icon: FaCode,
   },
   {
@@ -239,6 +248,39 @@ function ActivityLogotype({ id, accent, accentSecondary }) {
 const CarouselWithContent = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [eventImages, setEventImages] = useState({});
+
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.all([
+      FilterSearchEvents("All", "RECode"),
+      FilterSearchEvents("All", "AMA"),
+      FilterSearchEvents("All", "ICPC"),
+    ])
+      .then(([recodeEvents, amaEvents, icpcEvents]) => {
+        if (cancelled) return;
+
+        setEventImages({
+          recode: getLatestEventImage(recodeEvents, (title) =>
+            /^recode\b/i.test(title)
+          ),
+          ama: getLatestEventImage(amaEvents, (title) =>
+            /ama|ask me anything/i.test(title)
+          ),
+          icpc: getLatestEventImage(icpcEvents, (title) =>
+            /icpc/i.test(title)
+          ),
+        });
+      })
+      .catch((error) => {
+        console.error("Could not load recent activity images from Events.", error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % ACTIVITIES.length);
@@ -255,6 +297,7 @@ const CarouselWithContent = () => {
   }, [isPaused, handleNext]);
 
   const active = ACTIVITIES[activeIndex];
+  const activeImage = eventImages[active.id] || active.image;
 
   return (
     <div
@@ -343,7 +386,7 @@ const CarouselWithContent = () => {
             </div>
 
             {/* Image Stage aligned to bottom-center so all images share the exact same anchor */}
-            <div className="relative w-full h-[260px] sm:h-[330px] lg:h-[360px] flex items-end justify-center">
+            <div className="relative w-full h-[300px] sm:h-[380px] lg:h-[450px] flex items-end justify-center">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={active.id}
@@ -354,7 +397,7 @@ const CarouselWithContent = () => {
                   className="w-full h-full flex items-end justify-center"
                 >
                   <img
-                    src={active.image}
+                    src={activeImage}
                     alt={active.header}
                     style={{
                       maskImage:
@@ -363,7 +406,7 @@ const CarouselWithContent = () => {
                         "radial-gradient(ellipse 94% 94% at 50% 50%, black 76%, transparent 100%)",
                     }}
                     className={`max-w-full max-h-full transition-transform duration-500 ${
-                      active.imageClass || "w-auto h-auto object-contain object-bottom"
+                      active.imageClass || "w-full h-full object-contain object-bottom"
                     }`}
                   />
                 </motion.div>
@@ -371,9 +414,9 @@ const CarouselWithContent = () => {
             </div>
 
             {/* Curved-Corner Arrow Connector: Writing Panel -> through passage -> Bottom-Center of Image */}
-            <div className="hidden lg:block w-full h-14 relative -mt-1 pointer-events-none">
+            <div className="hidden lg:block w-full h-9 relative -mt-1 pointer-events-none">
               <svg
-                viewBox="0 0 600 56"
+                viewBox="0 0 600 36"
                 preserveAspectRatio="none"
                 className="w-full h-full overflow-visible"
                 fill="none"
@@ -381,7 +424,7 @@ const CarouselWithContent = () => {
               >
                 {/* Rounded-corner path: text box left edge -> down passage -> left under image -> up into bottom-center */}
                 <path
-                  d="M 624 -155 H 618 Q 612 -155 612 -143 V 24 Q 612 40 596 40 H 316 Q 300 40 300 24 V 5"
+                  d="M 624 -155 H 618 Q 612 -155 612 -143 V 16 Q 612 26 596 26 H 316 Q 300 26 300 16 V 5"
                   stroke="rgba(88, 205, 255, 0.55)"
                   strokeWidth="2"
                   strokeLinecap="round"
@@ -412,7 +455,7 @@ const CarouselWithContent = () => {
                   <animateMotion
                     dur="2.6s"
                     repeatCount="indefinite"
-                    path="M 624 -155 H 618 Q 612 -155 612 -143 V 24 Q 612 40 596 40 H 316 Q 300 40 300 24 V 5"
+                    path="M 624 -155 H 618 Q 612 -155 612 -143 V 16 Q 612 26 596 26 H 316 Q 300 26 300 16 V 5"
                   />
                 </circle>
               </svg>
@@ -487,18 +530,7 @@ const CarouselWithContent = () => {
                     {active.description}
                   </p>
 
-                  {/* Highlight Chips */}
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {active.highlights.map((tag) => (
-                      <span
-                        key={tag}
-                        className="glass-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200 border border-white/10"
-                      >
-                        <span className="text-[#58CDFF] mr-1.5">#</span>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                 
                 </div>
 
                 {/* Bottom Coding-Themed Execution Slider */}
@@ -567,16 +599,7 @@ const CarouselWithContent = () => {
                       })}
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-400">
-                      <span>
-                        <span className="text-slate-500">{"//"}</span>{" "}
-                        {isPaused ? "hovering · timer halted" : "auto-stepping pipeline"}
-                      </span>
-                      <span className="text-[#58CDFF] flex items-center gap-1">
-                        <span>[{active.code}/0{ACTIVITIES.length}]</span>
-                        <span className="inline-block w-1.5 h-3 bg-[#58CDFF] animate-pulse" />
-                      </span>
-                    </div>
+                  
                   </div>
                 </div>
               </motion.div>

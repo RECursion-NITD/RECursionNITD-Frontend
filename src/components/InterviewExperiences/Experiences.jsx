@@ -1,6 +1,6 @@
 /* eslint-disable */
 import React, { useEffect, useState } from "react";
-import { GetExperiences, GetNextExperiences, SearchExp } from "../../api/experiences";
+import { GetNextExperiences, SearchExp } from "../../api/experiences";
 import useLoading from "../../hooks/useLoading";
 import Loader from "../Loader";
 import IECard from "./IECard";
@@ -15,29 +15,20 @@ const Experiences = () => {
   const [Company, setCompany] = useState(null);
   const [InterviewType, setInterviewType] = useState(null);
   const [selectedCompany, setSelectedCompany] = useState(null);
-
-  useEffect(() => {
-    setLoading(true);
-    GetExperiences()
-      .then((results) => {
-        setInterviewExperiences(results);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        setLoading(false);
-      });
-  }, []);
+  const [loadError, setLoadError] = useState("");
 
   const FilterHandler = () => {
     setLoading(true);
+    setLoadError("");
     SearchExp(Company, InterviewType, search)
       .then((response) => {
         setInterviewExperiences(response);
         setLoading(false);
       })
       .catch((err) => {
-        console.error(err);
+        console.error("Failed to load interview experiences:", err);
+        setInterviewExperiences(undefined);
+        setLoadError("Unable to load interview experiences. Please try again.");
         setLoading(false);
       });
   };
@@ -47,8 +38,14 @@ const Experiences = () => {
   }, [Company, InterviewType]);
 
   const NextExperiences = async (url) => {
-    const results = await GetNextExperiences(url);
-    setInterviewExperiences(results);
+    try {
+      const results = await GetNextExperiences(url);
+      setInterviewExperiences(results);
+      setLoadError("");
+    } catch (err) {
+      console.error("Failed to load the next page of interview experiences:", err);
+      setLoadError("Unable to load interview experiences. Please try again.");
+    }
   };
 
   const companies = [
@@ -106,7 +103,14 @@ const Experiences = () => {
 
           {/* Cards List */}
           <div className="space-y-4">
-            {InterviewExperiences?.results?.length > 0 ? (
+            {loadError ? (
+              <div
+                role="alert"
+                className="glass-panel rounded-2xl p-10 text-center text-red-300"
+              >
+                {loadError}
+              </div>
+            ) : InterviewExperiences?.results?.length > 0 ? (
               InterviewExperiences.results.map((interview, id) => (
                 <IECard key={interview.id ?? id} interview={interview} />
               ))

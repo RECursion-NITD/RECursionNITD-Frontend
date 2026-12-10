@@ -572,7 +572,6 @@ const Team = () => {
             <Box
               position="relative"
               w="100%"
-              h={{ base: "250px", sm: "340px", md: "440px", lg: "500px" }}
               overflow="hidden"
             >
               <Image
@@ -580,20 +579,8 @@ const Team = () => {
                 fallbackSrc={teamHeaderFallback}
                 alt="RECursion Team"
                 w="100%"
-                h="100%"
-                objectFit="cover"
-                objectPosition="center 22%"
-              />
-
-              {/* Subtle bottom-edge blend only — upper 80% of the photo stays completely untouched */}
-              <Box
-                position="absolute"
-                left="0"
-                right="0"
-                bottom="0"
-                h="32%"
-                pointerEvents="none"
-                bg="linear-gradient(to top, rgba(6, 9, 19, 0.96) 0%, rgba(6, 9, 19, 0.45) 55%, transparent 100%)"
+                h="auto"
+                display="block"
               />
             </Box>
 
@@ -967,6 +954,7 @@ const Team = () => {
                 alumni.map((alumnus, id) => (
                   <Box
                     key={id}
+                    h="100%"
                     animation={`revealUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(
                       id * 50,
                       500

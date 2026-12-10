@@ -19,13 +19,16 @@ import {
   FaBookOpen,
   FaCheckCircle,
   FaCode,
+  FaEdit,
   FaLock,
   FaPlay,
+  FaPlus,
   FaRegCircle,
 } from "react-icons/fa";
 import { getProblems } from "../../api/coding";
 import { getContents } from "../../api/getStarted";
 import useAuth from "../../hooks/useAuth";
+import { ROLES } from "../../utils/roles";
 import "./coding.css";
 
 const DIFFICULTY_STYLES = {
@@ -36,6 +39,7 @@ const DIFFICULTY_STYLES = {
 
 const PracticeArena = () => {
   const { user } = useAuth();
+  const isAdmin = Number(user?.role) === ROLES.ADMIN;
   const [problems, setProblems] = useState([]);
   const [stats, setStats] = useState({ total: 0, easy: 0, medium: 0, hard: 0, solved: 0 });
   const [levels, setLevels] = useState([]);
@@ -44,6 +48,7 @@ const PracticeArena = () => {
 
   const [search, setSearch] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("all");
+  const [selectedTopic, setSelectedTopic] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
 
@@ -70,10 +75,28 @@ const PracticeArena = () => {
     };
   }, [user]);
 
+  const topicOptions = useMemo(() => {
+    const map = new Map();
+    levels.forEach((lvl) => {
+      if (selectedLevel !== "all" && String(lvl.Number) !== String(selectedLevel)) {
+        return;
+      }
+      (lvl.topic || []).forEach((t) => {
+        if (!map.has(String(t.id))) {
+          map.set(String(t.id), t.Topic_title);
+        }
+      });
+    });
+    return Array.from(map.entries()).map(([id, title]) => ({ id, title }));
+  }, [levels, selectedLevel]);
+
   const filteredProblems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return problems.filter((p) => {
       if (selectedLevel !== "all" && String(p.level_number) !== String(selectedLevel)) {
+        return false;
+      }
+      if (selectedTopic !== "all" && String(p.topic_id) !== String(selectedTopic)) {
         return false;
       }
       if (selectedDifficulty !== "all" && p.difficulty !== selectedDifficulty) {
@@ -87,7 +110,7 @@ const PracticeArena = () => {
       }
       return true;
     });
-  }, [problems, search, selectedLevel, selectedDifficulty, selectedStatus]);
+  }, [problems, search, selectedLevel, selectedTopic, selectedDifficulty, selectedStatus]);
 
   const solvedPct = stats.total > 0 ? Math.round((stats.solved / stats.total) * 100) : 0;
 
@@ -154,6 +177,20 @@ const PracticeArena = () => {
                 Test against example cases with <b>Run</b>, and verify against{" "}
                 <b>hidden testcases</b> with <b>Submit</b>.
               </Text>
+              {isAdmin && (
+                <Flex mt={4} gap={3} wrap="wrap">
+                  <Link to="/practice/upload">
+                    <Button
+                      size="sm"
+                      leftIcon={<FaPlus />}
+                      className="glass-btn-primary"
+                      borderRadius="xl"
+                    >
+                      Upload Problem
+                    </Button>
+                  </Link>
+                </Flex>
+              )}
             </Box>
 
             {/* Progress & Stats Card (matches Home stats card glow) */}
@@ -233,7 +270,10 @@ const PracticeArena = () => {
               className="glass-input"
               borderRadius="xl"
               value={selectedLevel}
-              onChange={(e) => setSelectedLevel(e.target.value)}
+              onChange={(e) => {
+                setSelectedLevel(e.target.value);
+                setSelectedTopic("all");
+              }}
             >
               <option value="all" style={{ background: "#0B1120" }}>
                 All Modules / Levels
@@ -245,6 +285,27 @@ const PracticeArena = () => {
                   style={{ background: "#0B1120" }}
                 >
                   Level {lvl.Number}: {lvl.Level_title}
+                </option>
+              ))}
+            </Select>
+
+            <Select
+              w={{ base: "48%", sm: "210px" }}
+              className="glass-input"
+              borderRadius="xl"
+              value={selectedTopic}
+              onChange={(e) => setSelectedTopic(e.target.value)}
+            >
+              <option value="all" style={{ background: "#0B1120" }}>
+                All Categories
+              </option>
+              {topicOptions.map((topic) => (
+                <option
+                  key={topic.id}
+                  value={topic.id}
+                  style={{ background: "#0B1120" }}
+                >
+                  {topic.title}
                 </option>
               ))}
             </Select>
@@ -331,7 +392,7 @@ const PracticeArena = () => {
               <Box w="110px" textAlign="center">
                 Acceptance
               </Box>
-              <Box w="130px" textAlign="right">
+              <Box w="160px" textAlign="right">
                 Action
               </Box>
             </Flex>
@@ -441,7 +502,14 @@ const PracticeArena = () => {
                       : "New"}
                   </Box>
 
-                  <Box w={{ base: "100%", md: "130px" }} textAlign={{ md: "right" }}>
+                  <Flex w={{ base: "100%", md: "160px" }} justify={{ base: "flex-start", md: "flex-end" }} gap={2}>
+                    {isAdmin && (
+                      <Link to={`/practice/edit/${prob.slug}`}>
+                        <Button size="sm" variant="outline" colorScheme="gray" title="Edit problem">
+                          <FaEdit />
+                        </Button>
+                      </Link>
+                    )}
                     <Link to={`/practice/${prob.slug}`}>
                       <Button
                         size="sm"
@@ -463,7 +531,7 @@ const PracticeArena = () => {
                         {prob.is_solved ? "Review" : "Solve"}
                       </Button>
                     </Link>
-                  </Box>
+                  </Flex>
                 </Flex>
               );
             })}

@@ -6,159 +6,154 @@ const codeSnippets = [
   {
     file: "recursion_core.cpp",
     language: "cpp",
-    code: `// RECursion Core Engine - NIT Durgapur
+    code: `// RECursion - Coding Community, NIT Durgapur
 #include <bits/stdc++.h>
 using namespace std;
 
-class RECursionEngine {
-    vector<string> members;
+class RECursionCommunity {
     int contestsHosted = 70;
     int teachingHours = 594;
+    vector<string> events = {
+        "RECode", "RECollect", "RECap", "MindSweeper"
+    };
 
 public:
-    void recruit(string name) {
-        members.push_back(name);
-        cout << "Welcome " << name << " to RECursion!\\n";
-    }
-    
-    void hostContest(string name) {
+    void hostContest(const string& title) {
         contestsHosted++;
-        cout << "Contest: " << name << " live!\\n";
+        cout << "[LIVE] " << title << " started!\\n";
     }
-    
-    int getImpact() const {
-        return teachingHours * members.size();
+
+    void runClass(const string& topic) {
+        teachingHours += 2;
+        cout << "[CLASS] " << topic << " at NITD\\n";
+    }
+
+    void showSummary() const {
+        cout << "Contests: " << contestsHosted
+             << " | Hours: " << teachingHours << "\\n";
     }
 };
 
 int main() {
-    RECursionEngine club;
-    club.recruit("Coder_01");
-    club.recruit("AlgoZenith");
-    club.hostContest("RECode 2024");
-    cout << "Total Impact: " << club.getImpact() << "\\n";
+    RECursionCommunity club;
+    club.runClass("Binary Search & Trees");
+    club.hostContest("RECode");
+    club.hostContest("RECollect");
+    club.showSummary();
     return 0;
 }`,
-    linesToHighlight: [8, 15, 22]
+    linesToHighlight: [8, 14, 26],
+    terminalOutput: [
+      { type: "command", text: "g++ -O2 recursion_core.cpp -o recursion && ./recursion" },
+      { type: "info", text: "Compiling recursion_core.cpp..." },
+      { type: "output", text: "[CLASS] Binary Search & Trees at NITD" },
+      { type: "output", text: "[LIVE] RECode started!" },
+      { type: "output", text: "[LIVE] RECollect started!" },
+      { type: "success", text: "Contests: 72 | Hours: 596" },
+      { type: "success", text: "Process exited with status 0" }
+    ]
   },
   {
-    file: "algo_training.py",
+    file: "dsa_curriculum.py",
     language: "python",
-    code: `# RECursion Algorithmic Training Module
-# From basics to ACM-ICPC level
+    code: `# RECursion DSA & CP Curriculum
+# Structured learning path for problem solvers
 
-class TrainingPath:
+class CurriculumTrack:
     def __init__(self):
-        self.levels = [
-            "Syntax & I/O",
-            "Control Structures", 
-            "Data Structures",
-            "Algorithms",
-            "Graph Theory",
-            "Dynamic Programming",
-            "Advanced Topics"
+        self.modules = [
+            "C++ STL & Complexity",
+            "2 Pointers & Sliding Window",
+            "Bit Manipulation & Number Theory",
+            "Binary Search & Prefix Sums",
+            "Recursion & Backtracking",
+            "Trees, Graphs & Shortest Paths",
+            "DP & Segment Trees"
         ]
-        self.current_level = 0
-        self.students_trained = 2000
-    
-    def advance(self, student):
-        if self.current_level < len(self.levels):
-            topic = self.levels[self.current_level]
-            print(f" {student} mastering: {topic}")
-            self.current_level += 1
-            self.students_trained += 1
-        else:
-            print(f" {student} ready for ICPC!")
-    
-    def get_stats(self):
+        self.completed = 0
+        self.teaching_hours = 594
+
+    def conduct_session(self, batch):
+        topic = self.modules[self.completed]
+        print(f"[{batch}] #{self.completed + 1}: {topic}")
+        self.completed += 1
+        self.teaching_hours += 2
+
+    def community_metrics(self):
         return {
-            "years": 10,
-            "hours": 594,
-            "contests": 69,
-            "community": self.students_trained
+            "teaching_hours": self.teaching_hours,
+            "contests_hosted": 70,
+            "events": ["RECode", "RECollect", "RECap"]
         }
 
-# Initialize training
-recursion = TrainingPath()
-recursion.advance("New Recruit")
-print(f"Club Stats: {recursion.get_stats()}")`,
-    linesToHighlight: [5, 14, 25]
+track = CurriculumTrack()
+track.conduct_session("NITD_Coders")
+print(f"Metrics: {track.community_metrics()}")`,
+    linesToHighlight: [5, 17, 26],
+    terminalOutput: [
+      { type: "command", text: "python3 dsa_curriculum.py" },
+      { type: "info", text: "Loading RECursion syllabus modules..." },
+      { type: "output", text: "[NITD_Coders] #1: C++ STL & Complexity" },
+      { type: "output", text: "Metrics: {'teaching_hours': 596, 'contests_hosted': 70}" },
+      { type: "success", text: "Class notes & practice sheet synced to AskREC" },
+      { type: "success", text: "Completed in 0.04s" }
+    ]
   },
   {
-    file: "contest_engine.js",
+    file: "contest_arena.js",
     language: "javascript",
-    code: `// RECursion Contest Platform
-// Real-time judge system for NIT Durgapur
+    code: `// RECursion Contest Portal (recursionnitd.in)
+// Hosting RECode, RECollect, RECap & MindSweeper
 
-class ContestEngine {
+class ContestArena {
   constructor() {
-    this.activeContests = new Map();
-    this.problems = [
-      "Two Sum II",
-      "Graph Traversal", 
-      "DP Optimization",
-      "Segment Tree Beats",
-      "Flow Networks"
+    this.events = new Map();
+    this.problemSet = [
+      "Prefix Techniques & Hashing",
+      "Tree Rerooting DP",
+      "Flow Networks & Matchings",
+      "Segment Tree Beats"
     ];
-    this.participants = 2000;
+    this.activeCoders = 2000;
   }
-  
-  async startContest(name, duration) {
-    const contest = {
-      name,
-      duration,
+
+  launchRound(title, durationMins = 120) {
+    const round = {
+      title,
+      durationMins,
       startTime: Date.now(),
-      submissions: [],
-      leaderboard: []
+      submissions: 0
     };
-    
-    this.activeContests.set(name, contest);
-    console.log(\` \${name} started! \${this.participants} coders registered\`);
-    
-    // Auto-rank every 30s
-    this.rankLoop(name);
-    return contest;
+
+    this.events.set(title, round);
+    console.log(\`[ARENA] \${title} live!\`);
+    return round;
   }
-  
-  rankLoop(contestName) {
-    const interval = setInterval(() => {
-      const contest = this.activeContests.get(contestName);
-      if (!contest || Date.now() > contest.startTime + contest.duration) {
-        clearInterval(interval);
-        this.finalize(contestName);
-        return;
-      }
-      this.updateLeaderboard(contest);
-    }, 30000);
-  }
-  
-  submit(contestName, user, problem, code) {
-    // Simulated judging...
-    const verdict = Math.random() > 0.3 ? "AC" : "WA";
-    console.log(\` \${user}: \${problem} -> \${verdict}\`);
+
+  evaluate(roundTitle, handle, problem, passed) {
+    const round = this.events.get(roundTitle);
+    if (!round) return "NOT_FOUND";
+
+    round.submissions += 1;
+    const verdict = passed ? "AC" : "WA";
+    console.log(\`[JUDGE] \${handle}: \${verdict}\`);
     return verdict;
   }
 }
 
-const engine = new ContestEngine();
-engine.startContest("CodeSprint 2024", 3 * 60 * 60 * 1000);`,
-    linesToHighlight: [8, 18, 32]
+const arena = new ContestArena();
+arena.launchRound("RECode", 120);
+arena.evaluate("RECode", "nitd_coder", "DP", true);`,
+    linesToHighlight: [8, 17, 29],
+    terminalOutput: [
+      { type: "command", text: "node contest_arena.js" },
+      { type: "info", text: "Initializing RECursion Online Judge..." },
+      { type: "output", text: "[ARENA] RECode live!" },
+      { type: "output", text: "[JUDGE] nitd_coder: AC" },
+      { type: "success", text: "Leaderboard updated & editorials queued" },
+      { type: "success", text: "Active solvers connected: 2000+" }
+    ]
   }
-];
-
-const terminalOutput = [
-  { type: "info", text: "RECursion IDE v2.4.1 initialized" },
-  { type: "info", text: "Loading club configuration..." },
-  { type: "success", text: "Connected to NITD Code Runner" },
-  { type: "success", text: "594+ teaching hours loaded" },
-  { type: "success", text: "70+ contests database ready" },
-  { type: "success", text: "2000+ members synced" },
-  { type: "info", text: "Starting live session..." },
-  { type: "command", text: "./recursion --train --level=advanced" },
-  { type: "output", text: " Target: ACM-ICPC Regionals" },
-  { type: "output", text: " Next topic: Segment Tree " },
-  { type: "output", text: "⚡ Practice problem assigned" },
-  { type: "command", text: "./recursion --contest --upcoming" },
 ];
 
 const KEYWORDS = {
@@ -268,6 +263,7 @@ export default function AnimatedIDE() {
   useEffect(() => {
     const snippet = codeSnippets[activeFile];
     const fullCode = snippet.code;
+    const output = snippet.terminalOutput;
     let cancelled = false;
     let timer = null;
     let charIndex = 0;
@@ -285,8 +281,8 @@ export default function AnimatedIDE() {
     };
 
     const nextTerminalLine = () => {
-      if (termIndex < terminalOutput.length) {
-        const line = terminalOutput[termIndex];
+      if (termIndex < output.length) {
+        const line = output[termIndex];
         termIndex += 1;
         setTerminalLines((prev) => [...prev, line]);
         later(nextTerminalLine, line.type === "command" ? 1000 : line.type === "output" ? 500 : 350);
@@ -389,16 +385,12 @@ export default function AnimatedIDE() {
 
         <div className="flex items-center gap-1 px-2 h-full min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {codeSnippets.map((s, i) => (
-            <motion.button
+            <div
               key={s.file}
-              onClick={() => setActiveFile(i)}
-              className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-t-lg text-xs font-mono text-slate-400 hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-t-lg text-xs font-mono text-slate-400 whitespace-nowrap shrink-0"
               style={{
-                background: activeFile === i ? "rgba(88, 205, 255, 0.12)" : "transparent",
-                // borderBottom: activeFile === i ? "2px solid #58CDFF" : "2px solid transparent"
+                background: activeFile === i ? "rgba(88, 205, 255, 0.12)" : "transparent"
               }}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
             >
               <FaFileCode className="text-[10px]" style={{ color: getLanguageColor(s.language) }} />
               <span>{s.file}</span>
@@ -410,7 +402,7 @@ export default function AnimatedIDE() {
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 />
               )}
-            </motion.button>
+            </div>
           ))}
         </div>
 
@@ -588,3 +580,4 @@ export default function AnimatedIDE() {
     </motion.div>
   );
 }
+

@@ -95,17 +95,13 @@ const EventCard = ({ event }) => {
         className="relative glass-card rounded-2xl overflow-hidden flex flex-col h-full cursor-pointer group border border-white/12 border-b-[3px] border-b-white/10 hover:border-[#58CDFF]/45"
       >
         {/* Image Frame */}
-        <div className="relative h-56 w-full bg-slate-900/70 overflow-hidden flex items-center justify-center border-b border-white/10">
+        <div className="relative h-64 w-full bg-slate-900/70 overflow-hidden flex items-center justify-center border-b border-white/10">
           <Image
             src={event.image || FallbackImage}
             alt={event.title || "RECursion Event Poster"}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
           />
-          {event.event_type && (
-            <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-[#060913]/80 backdrop-blur-md text-[#58CDFF] border border-[#58CDFF]/40">
-              {event.event_type}
-            </span>
-          )}
+          
         </div>
 
         {/* Body */}

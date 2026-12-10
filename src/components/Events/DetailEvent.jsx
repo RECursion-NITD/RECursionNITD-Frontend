@@ -117,7 +117,7 @@ const DetailEvent = () => {
                 <Image
                   src={event.image}
                   alt={event?.title || "Event Image"}
-                  className="w-full max-h-[420px] object-cover"
+                  className="w-full max-h-[420px] object-contain"
                 />
               </div>
             )}

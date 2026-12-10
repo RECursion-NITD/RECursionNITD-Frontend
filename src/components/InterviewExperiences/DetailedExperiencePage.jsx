@@ -14,21 +14,42 @@ const DetailedExperiencePage = () => {
   const { experienceId } = useParams();
   const [experience, setExperience] = useState();
   const [InterviewExperiences, setInterviewExperiences] = useState();
+  const [loadError, setLoadError] = useState("");
   const { user } = useAuth();
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
-    GetExperiences().then((results) => {
-      setInterviewExperiences(results);
-    });
+    setLoadError("");
+    GetExperiences()
+      .then((results) => {
+        if (active) {
+          setInterviewExperiences(results);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load related interview experiences:", error);
+      });
     GetDetailExperience(experienceId)
       .then((res) => {
-        setExperience(res);
-        setLoading(false);
+        if (active) {
+          setExperience(res);
+          setLoading(false);
+        }
       })
-      .catch(() => {
-        setLoading(false);
+      .catch((error) => {
+        console.error("Failed to load interview experience:", error);
+        if (active) {
+          setLoadError(
+            "Unable to load this interview experience. It may have been removed or is not visible."
+          );
+          setLoading(false);
+        }
       });
+
+    return () => {
+      active = false;
+    };
   }, [experienceId, user]);
 
   return loading ? (
@@ -46,23 +67,32 @@ const DetailedExperiencePage = () => {
           </Link>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-6 items-start">
-          <div className="w-full lg:flex-1 min-w-0">
-            <DetailedExperienceCard experience={experience} />
+        {loadError ? (
+          <div
+            role="alert"
+            className="glass-panel rounded-2xl p-8 text-center text-red-300"
+          >
+            {loadError}
           </div>
+        ) : (
+          <div className="flex flex-col lg:flex-row gap-6 items-start">
+            <div className="w-full lg:flex-1 min-w-0">
+              <DetailedExperienceCard experience={experience} />
+            </div>
 
-          <aside className="w-full lg:w-96 shrink-0 glass-panel rounded-3xl p-5 space-y-3">
-            <h2 className="text-base font-bold font-head text-[#58CDFF] pb-2 border-b border-white/10">
-              More Experiences
-            </h2>
-            {InterviewExperiences?.results?.slice(0, 6).map((interview, id) => {
-              if (String(interview.id) !== String(experienceId)) {
-                return <IECardblack key={interview.id ?? id} interview={interview} />;
-              }
-              return null;
-            })}
-          </aside>
-        </div>
+            <aside className="w-full lg:w-96 shrink-0 glass-panel rounded-3xl p-5 space-y-3">
+              <h2 className="text-base font-bold font-head text-[#58CDFF] pb-2 border-b border-white/10">
+                More Experiences
+              </h2>
+              {InterviewExperiences?.results?.slice(0, 6).map((interview, id) => {
+                if (String(interview.id) !== String(experienceId)) {
+                  return <IECardblack key={interview.id ?? id} interview={interview} />;
+                }
+                return null;
+              })}
+            </aside>
+          </div>
+        )}
       </div>
     </div>
   );

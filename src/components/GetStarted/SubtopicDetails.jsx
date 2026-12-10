@@ -25,10 +25,13 @@ import {
   FaCopy,
   FaExternalLinkAlt,
   FaFileAlt,
+  FaFlask,
 } from "react-icons/fa";
 import { getSubTopicDetails } from "../../api/getStarted";
 import useContent from "../../hooks/useContent";
 import "../Coding/coding.css";
+
+const MermaidDiagram = React.lazy(() => import("../Common/MermaidDiagram"));
 
 function MarkdownContent({ text }) {
   if (!text) return null;
@@ -53,9 +56,90 @@ function MarkdownContent({ text }) {
           marginTop: "1rem",
           marginBottom: "0.5rem",
         },
+        "& table": {
+          width: "100%",
+          borderCollapse: "collapse",
+          marginY: "1rem",
+          fontSize: "0.88rem",
+          display: "block",
+          overflowX: "auto",
+        },
+        "& th, & td": {
+          border: "1px solid rgba(255,255,255,0.14)",
+          padding: "8px 12px",
+          textAlign: "left",
+        },
+        "& th": {
+          backgroundColor: "#16181D",
+          color: "#58CDFF",
+          fontWeight: "600",
+        },
+        "& blockquote": {
+          borderLeft: "3px solid #58CDFF",
+          paddingLeft: "0.9rem",
+          color: "#CBD5E1",
+          fontStyle: "italic",
+          marginY: "0.75rem",
+        },
       }}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          code({ inline, className, children, ...props }) {
+            const match = /language-(\w+)/.exec(className || "");
+            const lang = match ? match[1].toLowerCase() : "";
+            const raw = String(children).replace(/\n$/, "");
+
+            if (!inline && lang === "mermaid") {
+              return (
+                <React.Suspense
+                  fallback={
+                    <Box
+                      my={4}
+                      p={4}
+                      rounded="lg"
+                      bg="#16181D"
+                      color="gray.400"
+                      fontSize="sm"
+                    >
+                      Rendering diagram...
+                    </Box>
+                  }
+                >
+                  <MermaidDiagram chart={raw} />
+                </React.Suspense>
+              );
+            }
+
+            if (!inline && lang) {
+              return (
+                <SyntaxHighlighter
+                  language={lang}
+                  style={tomorrowNight}
+                  customStyle={{
+                    margin: "0.75rem 0",
+                    padding: "0.9rem",
+                    fontSize: "0.86rem",
+                    borderRadius: "8px",
+                    border: "1px solid rgba(255,255,255,0.08)",
+                  }}
+                >
+                  {raw}
+                </SyntaxHighlighter>
+              );
+            }
+
+            return (
+              <code className={className} {...props}>
+                {children}
+              </code>
+            );
+          },
+        }}
+      >
+        {text}
+      </ReactMarkdown>
     </Box>
   );
 }
@@ -485,6 +569,78 @@ const SubtopicDetails = ({ subtopicId }) => {
                     _hover={{ filter: "brightness(1.08)" }}
                   >
                     {prob.is_solved ? "Solve Again" : "Solve Problem"}
+                  </Button>
+                </Link>
+              </Flex>
+            ))}
+          </Flex>
+        </Box>
+      )}
+
+      {/* Hands-On Interactive Labs (CS Core) */}
+      {subtopic?.labs?.length > 0 && (
+        <Box
+          id="module-labs"
+          mt={8}
+          p={6}
+          borderRadius="12px"
+          bg="linear-gradient(135deg, rgba(16,85,62,0.28) 0%, rgba(35,39,47,0.92) 100%)"
+          border="1px solid rgba(52, 211, 153, 0.35)"
+        >
+          <Flex align="center" justify="space-between" wrap="wrap" gap={3} mb={4}>
+            <Flex align="center" gap={2.5}>
+              <FaFlask color="#34D399" size={20} />
+              <Text fontSize="xl" fontWeight="bold">
+                Hands-On Interactive Labs
+              </Text>
+            </Flex>
+            <Link to="/labs" className="text-xs text-[#34D399] hover:underline">
+              Explore All CS Labs →
+            </Link>
+          </Flex>
+
+          <Flex direction="column" gap={3}>
+            {subtopic.labs.map((lab) => (
+              <Flex
+                key={lab.id}
+                align={{ base: "flex-start", sm: "center" }}
+                justify="space-between"
+                direction={{ base: "column", sm: "row" }}
+                gap={3}
+                p={4}
+                borderRadius="10px"
+                bg="#16181D"
+                border="1px solid rgba(255,255,255,0.08)"
+                _hover={{ borderColor: "#34D399" }}
+                transition="all 0.15s"
+              >
+                <Box>
+                  <Flex align="center" gap={2.5} wrap="wrap">
+                    <Text fontWeight="bold" fontSize="md" color="white">
+                      {lab.title}
+                    </Text>
+                    <Badge colorScheme={lab.lab_type === "sql" ? "cyan" : "purple"}>
+                      {lab.lab_type === "sql" ? "SQL Sandbox" : "Linux / Git Terminal"}
+                    </Badge>
+                    <Badge colorScheme={difficultyColors[lab.difficulty] || "gray"}>
+                      {lab.difficulty}
+                    </Badge>
+                  </Flex>
+                  <Text fontSize="xs" color="gray.400" mt={1}>
+                    {lab.tasks_count} guided tasks · ~{lab.estimated_minutes} min ·{" "}
+                    {lab.summary}
+                  </Text>
+                </Box>
+                <Link to={`/labs/${lab.slug}`}>
+                  <Button
+                    size="sm"
+                    bg="#34D399"
+                    color="black"
+                    fontWeight="bold"
+                    rightIcon={<FaArrowRight />}
+                    _hover={{ bg: "#10B981", color: "white" }}
+                  >
+                    Launch Lab
                   </Button>
                 </Link>
               </Flex>

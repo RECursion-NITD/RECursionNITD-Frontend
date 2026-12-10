@@ -14,12 +14,14 @@ const AlumniCard = ({ alumni }) => (
     borderRadius="20px"
     overflow="hidden"
     direction={{ base: "column", sm: "row" }}
-    minH={{ sm: "148px" }}
+    w="100%"
+    h={{ base: "340px", sm: "156px" }}
     align="stretch"
   >
-    <Box w={{ base: "100%", sm: "136px" }} h={{ base: "200px", sm: "auto" }} shrink={0}>
+    <Box w={{ base: "100%", sm: "136px" }} h={{ base: "200px", sm: "100%" }} shrink={0}>
       <Image
         objectFit="cover"
+        objectPosition="center top"
         src={alumni.image}
         alt={alumni.name}
         w="100%"
@@ -38,7 +40,7 @@ const AlumniCard = ({ alumni }) => (
         <Heading color="white" size="md" fontFamily="Montserrat" noOfLines={1}>
           {alumni.name}
         </Heading>
-        <Text color="gray.300" fontSize="sm" mt={1}>
+        <Text color="gray.300" fontSize="sm" mt={1} noOfLines={2}>
           B.Tech. in {alumni.branch}
         </Text>
       </Box>

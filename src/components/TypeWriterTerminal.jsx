@@ -116,14 +116,7 @@ const TypeWriterTerminal = () => {
               } animate-pulse`}
             />
 
-            {/* Inline Faded Comment (appears once fully typed, hides immediately when backspacing starts) */}
-            <span
-              className={`hidden md:inline-block ml-3 text-xs text-slate-500 italic truncate transition-opacity duration-200 ${
-                isDone ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              {active.comment}
-            </span>
+            
           </div>
         </div>
       </div>

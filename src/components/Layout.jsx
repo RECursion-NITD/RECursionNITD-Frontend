@@ -32,6 +32,7 @@ const NAV_LINKS = [
   { to: "/leaderboard", label: "Leaderboard" },
   { to: "/get_started", label: "Getting Started" },
   { to: "/practice", label: "Practice" },
+  { to: "/labs", label: "Labs" },
   { to: "/team", label: "Team" },
 ];
 
@@ -44,7 +45,6 @@ const pulseGlow = keyframes`
 const Layout = () => {
   const { user, logoutUser } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
 
   // Sliding pill state for desktop navigation
   const [pillStyle, setPillStyle] = useState({
@@ -137,15 +137,6 @@ const Layout = () => {
     checkProfile();
   }, [user, location.pathname, navigate, toast]);
 
-  // Track scroll depth for dynamic glass compaction
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 24);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
     <>
       {/* Unified Ambient Glass Canvas */}
@@ -153,60 +144,41 @@ const Layout = () => {
       <div className="glass-ambient-grid" />
       <CodingBackground />
 
-      {/* Floating Glassmorphic Command Bar */}
+      {/* Full-Width Glassmorphic Command Bar */}
       <Box
+        as="header"
         position="fixed"
-        top={{ base: "10px", md: isScrolled ? "10px" : "16px" }}
+        top="0"
         left="0"
         right="0"
-        px={{ base: "0.75rem", md: "1.5rem" }}
+        w="100%"
         zIndex="40"
-        pointerEvents="none"
-        transition="top 0.3s cubic-bezier(0.22, 1, 0.36, 1)"
+        bg="rgba(8, 13, 26, 0.56)"
+        backdropFilter="blur(22px) saturate(180%)"
+        sx={{ WebkitBackdropFilter: "blur(22px) saturate(180%)" }}
+        borderBottom="1px solid"
+        borderColor="rgba(255, 255, 255, 0.1)"
+        boxShadow="0 4px 24px rgba(0, 0, 0, 0.28)"
+        _after={{
+          content: "\"\"",
+          position: "absolute",
+          bottom: 0,
+          left: "10%",
+          right: "10%",
+          height: "1px",
+          background:
+            "linear-gradient(90deg, transparent, rgba(88, 205, 255, 0.45), transparent)",
+          opacity: 0.4,
+          pointerEvents: "none",
+        }}
       >
         <Flex
-          as="header"
-          position="relative"
-          maxW={isScrolled ? "1220px" : "1290px"}
-          mx="auto"
-          h={isScrolled ? "58px" : "66px"}
+          w="100%"
+          h="68px"
           alignItems="center"
           justifyContent="space-between"
-          px={{ base: "1rem", md: "1.35rem" }}
-          borderRadius="full"
-          pointerEvents="auto"
-          bg={
-            isScrolled
-              ? "rgba(8, 13, 26, 0.72)"
-              : "rgba(11, 18, 34, 0.36)"
-          }
-          backdropFilter="blur(22px) saturate(180%)"
-          sx={{ WebkitBackdropFilter: "blur(22px) saturate(180%)" }}
-          border="1px solid"
-          borderColor={
-            isScrolled
-              ? "rgba(88, 205, 255, 0.28)"
-              : "rgba(255, 255, 255, 0.12)"
-          }
-          boxShadow={
-            isScrolled
-              ? "0 18px 40px -10px rgba(0, 0, 0, 0.65), 0 0 24px rgba(88, 205, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.12)"
-              : "0 10px 30px -5px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1)"
-          }
-          transition="all 0.35s cubic-bezier(0.22, 1, 0.36, 1)"
-          overflow="hidden"
-          _before={{
-            content: "\"\"",
-            position: "absolute",
-            top: 0,
-            left: "15%",
-            right: "15%",
-            height: "1px",
-            background:
-              "linear-gradient(90deg, transparent, rgba(88, 205, 255, 0.55), transparent)",
-            opacity: isScrolled ? 0.9 : 0.45,
-            transition: "opacity 0.3s ease",
-          }}
+          px={{ base: 4, md: 8, xl: 10 }}
+          gap={4}
         >
           {/* Left: Brand Identity */}
           <Link
@@ -216,6 +188,7 @@ const Layout = () => {
               display: "flex",
               alignItems: "center",
               gap: "11px",
+              flexShrink: 0,
             }}
           >
             <Box
@@ -230,21 +203,19 @@ const Layout = () => {
                 src={logo}
                 alt="RECursion Logo"
                 style={{
-                  height: isScrolled ? "32px" : "36px",
+                  height: "36px",
                   width: "auto",
                   filter: "drop-shadow(0 0 12px rgba(88, 205, 255, 0.45))",
-                  transition: "height 0.3s ease",
                 }}
               />
             </Box>
             <Flex alignItems="baseline" gap="1px">
               <Text
-                fontSize={{ base: "xl", md: isScrolled ? "xl" : "2xl" }}
+                fontSize={{ base: "xl", md: "2xl" }}
                 fontWeight="800"
                 color="#F8FAFC"
                 letterSpacing="-0.03em"
                 fontFamily="Montserrat, sans-serif"
-                transition="font-size 0.3s ease"
               >
                 <Box
                   as="span"
@@ -266,10 +237,11 @@ const Layout = () => {
             ref={navContainerRef}
             position="relative"
             display="none"
-            sx={{ "@media (min-width: 1150px)": { display: "flex" } }}
+            sx={{ "@media (min-width: 1120px)": { display: "flex" } }}
             alignItems="center"
-            bg="rgba(4, 9, 20, 0.42)"
-            border="1px solid rgba(255, 255, 255, 0.07)"
+            gap="2px"
+            bg="rgba(4, 9, 20, 0.45)"
+            border="1px solid rgba(255, 255, 255, 0.08)"
             borderRadius="full"
             p="4px"
             boxShadow="inset 0 2px 6px rgba(0, 0, 0, 0.35)"
@@ -307,9 +279,10 @@ const Layout = () => {
           {/* Right: Desktop Auth Actions */}
           <Flex
             display="none"
-            sx={{ "@media (min-width: 1150px)": { display: "flex" } }}
+            sx={{ "@media (min-width: 1120px)": { display: "flex" } }}
             alignItems="center"
             gap="10px"
+            flexShrink={0}
           >
             {!user ? (
               <Link to="/login">
@@ -397,7 +370,7 @@ const Layout = () => {
           <IconButton
             color="#F8FAFC"
             display="flex"
-            sx={{ "@media (min-width: 1150px)": { display: "none" } }}
+            sx={{ "@media (min-width: 1120px)": { display: "none" } }}
             icon={isOpen ? <CloseIcon boxSize={3.5} /> : <HamburgerIcon boxSize={5} />}
             aria-label="Toggle Menu"
             variant="ghost"
@@ -425,7 +398,7 @@ const Layout = () => {
           sx={{ WebkitBackdropFilter: "blur(28px) saturate(180%)" }}
           border="1px solid rgba(88, 205, 255, 0.22)"
           borderRadius="3xl"
-          top={{ base: "76px", md: "86px" }}
+          top="76px"
           left={{ base: "12px", md: "24px" }}
           right={{ base: "12px", md: "24px" }}
           maxH="calc(100vh - 96px)"
@@ -548,9 +521,9 @@ const MenuItem = ({ to, children }) => {
       style={({ isActive }) => ({
         display: "block",
         textDecoration: "none",
-        padding: "7px 15px",
+        padding: "7px 13px",
         borderRadius: "9999px",
-        fontSize: "0.88rem",
+        fontSize: "0.84rem",
         fontWeight: isActive ? 700 : 500,
         letterSpacing: "0.01em",
         color: isActive ? "#58CDFF" : "#CBD5E1",

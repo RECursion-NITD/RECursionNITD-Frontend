@@ -7,6 +7,7 @@ import Loader from "./components/Loader";
 import { AuthProvider } from "./context/AuthContext";
 import { LoadingProvider } from "./context/LoadingContext";
 import RequireAuth from "./components/RequireAuth";
+import RequireAdmin from "./components/RequireAdmin";
 import RequireMember from "./components/RequireMember";
 
 const Login = lazy(() => import("./components/Login"));
@@ -40,6 +41,11 @@ const GetStarted = lazy(() => import("./components/GetStarted/GetStarted"));
 const ContentsPage = lazy(() => import("./components/GetStarted/ContentsPage"));
 const PracticeArena = lazy(() => import("./components/Coding/PracticeArena"));
 const CodeWorkspace = lazy(() => import("./components/Coding/CodeWorkspace"));
+const AdminProblemUpload = lazy(() =>
+  import("./components/Coding/AdminProblemUpload")
+);
+const LabsHub = lazy(() => import("./components/Labs/LabsHub"));
+const LabWorkspace = lazy(() => import("./components/Labs/LabWorkspace"));
 const Leaderboard = lazy(() => import("./components/Leaderboard/Leaderboard"));
 const NotFound = lazy(() => import("./components/NotFound"));
 
@@ -65,6 +71,13 @@ function App() {
               <Route path="get_started/:subtopicId" element={<GetStarted />} />
               <Route path="practice" element={<PracticeArena />} />
               <Route path="practice/:slug" element={<CodeWorkspace />} />
+              <Route path="labs" element={<LabsHub />} />
+              <Route path="labs/:slug" element={<LabWorkspace />} />
+              <Route path="experience" element={<Experiences />} />
+              <Route
+                path="experience/detail/:experienceId"
+                element={<DetailedExperiencePage />}
+              />
               <Route
                 path="profile/reset/:uidb64/:newtoken"
                 element={<ResetPasswordForm />}
@@ -76,14 +89,13 @@ function App() {
                 <Route path="forum" element={<AskREC />} />
                 <Route path="blog" element={<Blog />} />
                 <Route path="profile/edit" element={<EditProfile />} />
-                <Route path="experience" element={<Experiences />} />
-                <Route
-                  path="experience/detail/:experienceId"
-                  element={<DetailedExperiencePage />}
-                />
                 <Route path="experience/add" element={<PostExperience />} />
                 <Route element={<RequireMember />}>
                   <Route path="events/create" element={<CreateEvent />} />
+                </Route>
+                <Route element={<RequireAdmin />}>
+                  <Route path="practice/upload" element={<AdminProblemUpload />} />
+                  <Route path="practice/edit/:slug" element={<AdminProblemUpload />} />
                 </Route>
               </Route>
               <Route path="events/detail/:eventId" element={<DetailEvent />} />

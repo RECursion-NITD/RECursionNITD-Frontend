@@ -119,6 +119,7 @@ const DetailedExperienceCard = ({ experience }) => {
           <span className="text-slate-400">No. of Rounds: </span>
           <span className="font-semibold text-white">{experience?.no_of_Rounds}</span>
         </div>
+
         <div>
           <span className="text-slate-400">Role: </span>
           <span className="font-semibold text-white">{experience?.job_Profile}</span>
@@ -141,18 +142,18 @@ const DetailedExperienceCard = ({ experience }) => {
         </ReactMarkdown>
       </div>
 
-      <div className="flex flex-wrap justify-end pt-6 mt-6 border-t border-white/10 gap-3">
-        {user?.role != 3 && experience?.verification_Status !== "Approved" && (
+      <div className="flex justify-end p-4 gap-4">
+        {user && user.role != 3 && experience?.verification_Status !== "Approved" && (
           <>
-            <Button colorScheme="green" borderRadius="xl" onClick={handleApprove}>
+            <Button colorScheme="green" onClick={handleApprove}>
               Accept
             </Button>
-            <Button colorScheme="red" variant="outline" borderRadius="xl" onClick={onOpen}>
+            <Button colorScheme="red" onClick={onOpen}>
               Reject
             </Button>
           </>
         )}
-        {user?.username === experience?.user?.username && (
+        {user && user.username === experience?.user?.username && (
           <Button
             className="glass-btn-primary"
             bg="linear-gradient(135deg, #58CDFF 0%, #34AAFF 100%)"
