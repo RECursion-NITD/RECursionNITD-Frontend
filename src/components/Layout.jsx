@@ -63,6 +63,9 @@ const Layout = () => {
           }
         } catch (error) {
           console.error("Profile check failed", error);
+          if (error.response?.status === 404) {
+            navigate("/profile/edit", { replace: true });
+          }
         }
       }
     };
@@ -163,6 +166,20 @@ const Layout = () => {
             onClick={() => setActiveLink("/get_started")}
           >
             Getting Started
+          </MenuItem>
+          <MenuItem
+            to="/practice"
+            isActive={activeLink === "/practice"}
+            onClick={() => setActiveLink("/practice")}
+          >
+            Practice
+          </MenuItem>
+          <MenuItem
+            to="/labs"
+            isActive={activeLink === "/labs"}
+            onClick={() => setActiveLink("/labs")}
+          >
+            Labs
           </MenuItem>
           <MenuItem
             to="/team"
@@ -270,6 +287,8 @@ const Layout = () => {
             <MenuItem to="/events">Events</MenuItem>
             <MenuItem to="/leaderboard">Leaderboard</MenuItem>
             <MenuItem to="/get_started">Getting Started</MenuItem>
+            <MenuItem to="/practice">Practice</MenuItem>
+            <MenuItem to="/labs">Labs</MenuItem>
             <MenuItem to="/team">Team</MenuItem>
             {!user ? (
               <MenuItem to="/login" noHoverEffect>

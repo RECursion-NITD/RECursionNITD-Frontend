@@ -18,10 +18,15 @@ const Experiences = () => {
 
   useEffect(() => {
     setLoading(true);
-    GetExperiences().then((results) => {
-      setInterviewExperiences(results);
-      setLoading(false);
-    });
+    GetExperiences()
+      .then((results) => {
+        setInterviewExperiences(results);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   }, []);
 
   const FilterHandler = () => {
@@ -31,7 +36,10 @@ const Experiences = () => {
         setInterviewExperiences(response);
         setLoading(false);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {

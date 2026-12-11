@@ -108,7 +108,7 @@ const DetailedExperienceCard = ({ experience }) => {
         </div>
 
         <div className="flex justify-between items-center m-0 mb-2">
-          <p className="m-0">Posted by {experience?.user.username} on {getDate(experience?.created_at)}{" "}</p>
+          <p className="m-0">Posted by {experience?.user?.username} on {getDate(experience?.created_at)}{" "}</p>
           <div class={`font-semibold m-0 ${experience?.verification_Status === "Approved" ? "text-green-500" : "text-yellow-500"}`}>
             {experience?.verification_Status === "Approved" ? "✔️ Verified" : "⏳ Admin Verification Pending"}
           </div>
@@ -127,7 +127,7 @@ const DetailedExperienceCard = ({ experience }) => {
       />
 
       <div className="flex justify-end p-4 gap-4">
-          {user?.role != 3 && experience?.verification_Status !== "Approved" && (
+          {user && user.role != 3 && experience?.verification_Status !== "Approved" && (
               <>
               <Button colorScheme="green" onClick={handleApprove}>
                   Accept
@@ -137,7 +137,7 @@ const DetailedExperienceCard = ({ experience }) => {
               </Button>
               </>
           )}
-          {user?.username === experience?.user?.username && (
+          {user && user.username === experience?.user?.username && (
           <Button
               variant="solid"
               bg="#58CDFF"
