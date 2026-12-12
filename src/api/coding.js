@@ -27,7 +27,9 @@ export const getProblems = async (params = {}) => {
     }
   });
   const query = searchParams.toString();
-  const url = query ? `${CODING_URL}/problems/?${query}` : `${CODING_URL}/problems/`;
+  const url = query
+    ? `${CODING_URL}/problems/?${query}`
+    : `${CODING_URL}/problems/`;
   const response = await axios.get(url, { headers: getAuthHeaders() });
   return response.data;
 };
@@ -45,9 +47,13 @@ export const runProblemCode = async (slug, { language, code, customInput }) => {
   if (customInput !== undefined && customInput !== null) {
     payload.custom_input = customInput;
   }
-  const response = await axios.post(`${CODING_URL}/problems/${slug}/run/`, payload, {
-    headers: getAuthHeaders(),
-  });
+  const response = await axios.post(
+    `${CODING_URL}/problems/${slug}/run/`,
+    payload,
+    {
+      headers: getAuthHeaders(),
+    }
+  );
   return response.data;
 };
 /* eslint-enable camelcase */
@@ -62,9 +68,12 @@ export const submitProblemCode = async (slug, { language, code }) => {
 };
 
 export const getProblemSubmissions = async (slug) => {
-  const response = await axios.get(`${CODING_URL}/problems/${slug}/submissions/`, {
-    headers: getAuthHeaders(),
-  });
+  const response = await axios.get(
+    `${CODING_URL}/problems/${slug}/submissions/`,
+    {
+      headers: getAuthHeaders(),
+    }
+  );
   return response.data;
 };
 
@@ -90,9 +99,13 @@ export const adminCreateProblem = async (payload) => {
 };
 
 export const adminUpdateProblem = async (slug, payload) => {
-  const response = await axios.patch(`${CODING_URL}/admin/problems/${slug}/`, payload, {
-    headers: getAuthHeaders(),
-  });
+  const response = await axios.patch(
+    `${CODING_URL}/admin/problems/${slug}/`,
+    payload,
+    {
+      headers: getAuthHeaders(),
+    }
+  );
   return response.data;
 };
 
@@ -100,5 +113,16 @@ export const adminDeleteProblem = async (slug) => {
   const response = await axios.delete(`${CODING_URL}/admin/problems/${slug}/`, {
     headers: getAuthHeaders(),
   });
+  return response.data;
+};
+
+export const adminGenerateTestcases = async (payload) => {
+  const response = await axios.post(
+    `${CODING_URL}/admin/generate-testcases/`,
+    payload,
+    {
+      headers: getAuthHeaders(),
+    }
+  );
   return response.data;
 };

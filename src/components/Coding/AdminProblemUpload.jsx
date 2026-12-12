@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Badge,
   Box,
+  Badge,
   Button,
   Flex,
   FormControl,
@@ -12,11 +12,6 @@ import {
   SimpleGrid,
   Spinner,
   Switch,
-  Tab,
-  TabList,
-  TabPanel,
-  TabPanels,
-  Tabs,
   Text,
   Textarea,
   useToast,
@@ -31,6 +26,7 @@ import {
   FaEye,
   FaFileUpload,
   FaLock,
+  FaMagic,
   FaPlus,
   FaSave,
   FaTrash,
@@ -38,6 +34,7 @@ import {
 import {
   adminCreateProblem,
   adminDeleteProblem,
+  adminGenerateTestcases,
   adminGetProblem,
   adminListProblems,
   adminUpdateProblem,
@@ -45,44 +42,27 @@ import {
 import { getApiError } from "../../utils/getApiError";
 import "./coding.css";
 
-const DEFAULT_STARTER_CODE = {
-  cpp: `#include <bits/stdc++.h>
-using namespace std;
+const DEFAULT_GENERATOR_TEMPLATE = `import random
 
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+def generate(case_index):
+    # Print one complete test case to stdout for each case_index (1..N)
+    n = random.randint(2, min(20, 4 + case_index * 2))
+    arr = [random.randint(1, 100) for _ in range(n)]
+    print(n)
+    print(*arr)
+`;
 
-    // Write your solution here
-
-    return 0;
-}
-`,
-  python: `import sys
-
-def solve():
-    data = sys.stdin.read().split()
-    if not data:
-        return
-    # Write your solution here
-
-if __name__ == '__main__':
-    solve()
-`,
-  java: `import java.util.*;
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        // Write your solution here
-    }
-}
-`,
-  javascript: `const fs = require('fs');
-const input = fs.readFileSync(0, 'utf8').trim().split(/\\s+/);
-// Write your solution here
-`,
+const stopEnterPropagation = (e) => {
+  if (e.key === "Enter") {
+    e.stopPropagation();
+  }
 };
+
+const parseBatchInputs = (rawText) =>
+  (rawText || "")
+    .split(/^\s*(?:---|===)\s*$/m)
+    .map((block) => block.replace(/^\n+|\n+$/g, ""))
+    .filter((block) => block.trim() !== "");
 
 const slugifyTitle = (text) =>
   (text || "")
@@ -93,7 +73,11 @@ const slugifyTitle = (text) =>
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
 
-const emptySample = () => ({ inputData: "", expectedOutput: "", explanation: "" });
+const emptySample = () => ({
+  inputData: "",
+  expectedOutput: "",
+  explanation: "",
+});
 const emptyHidden = () => ({ inputData: "", expectedOutput: "" });
 
 const AdminProblemUpload = () => {
@@ -136,10 +120,17 @@ const AdminProblemUpload = () => {
   const [sampleCases, setSampleCases] = useState([emptySample()]);
   const [hiddenCases, setHiddenCases] = useState([emptyHidden()]);
 
-  const [starterCpp, setStarterCpp] = useState(DEFAULT_STARTER_CODE.cpp);
-  const [starterPython, setStarterPython] = useState(DEFAULT_STARTER_CODE.python);
-  const [starterJava, setStarterJava] = useState(DEFAULT_STARTER_CODE.java);
-  const [starterJs, setStarterJs] = useState(DEFAULT_STARTER_CODE.javascript);
+  const [generatorMode, setGeneratorMode] = useState("script"); // script | batch
+  const [generatorCode, setGeneratorCode] = useState(
+    DEFAULT_GENERATOR_TEMPLATE
+  );
+  const [generateCount, setGenerateCount] = useState(5);
+  const [batchInputsText, setBatchInputsText] = useState("");
+  const [solutionLanguage, setSolutionLanguage] = useState("python");
+  const [solutionCode, setSolutionCode] = useState("");
+  const [replaceHiddenOnGenerate, setReplaceHiddenOnGenerate] = useState(false);
+  const [generatingCases, setGeneratingCases] = useState(false);
+  const [generatorErrorMsg, setGeneratorErrorMsg] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -167,12 +158,15 @@ const AdminProblemUpload = () => {
           setTimeLimitMs(detailData.time_limit_ms || 2000);
           setMemoryLimitMb(detailData.memory_limit_mb || 256);
           setLevelId(
-            detailData.level_number !== null && detailData.level_number !== undefined
+            detailData.level_number !== null &&
+              detailData.level_number !== undefined
               ? String(detailData.level_number)
               : ""
           );
           setTopicId(detailData.topic_id ? String(detailData.topic_id) : "");
-          setSubtopicId(detailData.subtopic_id ? String(detailData.subtopic_id) : "");
+          setSubtopicId(
+            detailData.subtopic_id ? String(detailData.subtopic_id) : ""
+          );
           setDescription(detailData.description || "");
           setInputFormat(detailData.input_format || "");
           setOutputFormat(detailData.output_format || "");
@@ -195,10 +189,6 @@ const AdminProblemUpload = () => {
                 }))
               : []
           );
-          setStarterCpp(detailData.starter_code?.cpp || DEFAULT_STARTER_CODE.cpp);
-          setStarterPython(detailData.starter_code?.python || DEFAULT_STARTER_CODE.python);
-          setStarterJava(detailData.starter_code?.java || DEFAULT_STARTER_CODE.java);
-          setStarterJs(detailData.starter_code?.javascript || DEFAULT_STARTER_CODE.javascript);
         } else if (cats.length > 0 && !levelId) {
           setLevelId(String(cats[0].Number));
         }
@@ -266,7 +256,9 @@ const AdminProblemUpload = () => {
   };
 
   const updateCase = (setter, idx, field, value) => {
-    setter((prev) => prev.map((item, i) => (i === idx ? { ...item, [field]: value } : item)));
+    setter((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, [field]: value } : item))
+    );
   };
 
   const handleBulkTestcaseFiles = async (e) => {
@@ -305,14 +297,17 @@ const AdminProblemUpload = () => {
     if (!imported.length) {
       toast({
         title: "No valid testcase pairs found",
-        description: "Select matching .in / .out (or .ans) files such as 1.in and 1.out.",
+        description:
+          "Select matching .in / .out (or .ans) files such as 1.in and 1.out.",
         status: "warning",
         duration: 4000,
         isClosable: true,
       });
     } else {
       setHiddenCases((prev) => {
-        const nonEmpty = prev.filter((tc) => tc.inputData.trim() || tc.expectedOutput.trim());
+        const nonEmpty = prev.filter(
+          (tc) => tc.inputData.trim() || tc.expectedOutput.trim()
+        );
         return [...nonEmpty, ...imported];
       });
       toast({
@@ -323,6 +318,133 @@ const AdminProblemUpload = () => {
       });
     }
     e.target.value = "";
+  };
+
+  const batchInputsList = useMemo(
+    () => parseBatchInputs(batchInputsText),
+    [batchInputsText]
+  );
+
+  const handleGenerateHiddenTestcases = async () => {
+    setGeneratorErrorMsg("");
+    if (!solutionCode.trim()) {
+      toast({
+        title: "Reference solution required",
+        description:
+          "Paste your working solution code in the selected language to generate expected outputs.",
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    if (generatorMode === "script" && !generatorCode.trim()) {
+      toast({
+        title: "Generator script required",
+        description:
+          "Provide a Python generator script or switch to Batch Inputs mode.",
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    if (generatorMode === "batch" && batchInputsList.length === 0) {
+      toast({
+        title: "Batch inputs required",
+        description:
+          "Enter at least one test input (separate multiple cases with --- on its own line).",
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    /* eslint-disable camelcase */
+    const payload = {
+      solution_language: solutionLanguage,
+      solution_code: solutionCode,
+      time_limit_ms: Number(timeLimitMs) || 2000,
+      ...(generatorMode === "script"
+        ? {
+            generator_code: generatorCode,
+            count: Math.max(1, Math.min(30, Number(generateCount) || 5)),
+          }
+        : {
+            inputs: batchInputsList.slice(0, 30),
+          }),
+    };
+    /* eslint-enable camelcase */
+
+    setGeneratingCases(true);
+    try {
+      const res = await adminGenerateTestcases(payload);
+      if (res.generator_error) {
+        setGeneratorErrorMsg(`Generator Error:\n${res.generator_error}`);
+        return;
+      }
+      if (res.compile_error) {
+        setGeneratorErrorMsg(
+          `Solution Compilation Error:\n${res.compile_error}`
+        );
+        return;
+      }
+
+      const results = res.results || [];
+      const failed = results.filter((r) => r.status !== "OK");
+      const validGenerated = results
+        .filter((r) => r.status === "OK")
+        .map((r) => ({
+          inputData: r.input_data || "",
+          expectedOutput: r.expected_output || "",
+        }));
+
+      if (failed.length > 0) {
+        const firstFail = failed[0];
+        setGeneratorErrorMsg(
+          `Solution failed on generated case #${firstFail.testcase_number} (${
+            firstFail.status
+          }): ${firstFail.stderr || "No stderr"}`
+        );
+      }
+
+      if (validGenerated.length > 0) {
+        setHiddenCases((prev) => {
+          if (replaceHiddenOnGenerate) {
+            return validGenerated;
+          }
+          const nonEmpty = prev.filter(
+            (tc) => tc.inputData.trim() || tc.expectedOutput.trim()
+          );
+          return [...nonEmpty, ...validGenerated];
+        });
+        toast({
+          title: `Generated ${validGenerated.length} hidden testcase(s)`,
+          description:
+            failed.length > 0
+              ? `${failed.length} case(s) failed during solution execution and were skipped.`
+              : `Max solution runtime: ${res.runtime_ms ?? 0} ms`,
+          status: failed.length > 0 ? "warning" : "success",
+          duration: 3500,
+          isClosable: true,
+        });
+      }
+    } catch (err) {
+      const msg = getApiError(err);
+      setGeneratorErrorMsg(msg);
+      toast({
+        title: "Testcase generation failed",
+        description: msg,
+        status: "error",
+        duration: 4000,
+        isClosable: true,
+      });
+    } finally {
+      setGeneratingCases(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -340,7 +462,9 @@ const AdminProblemUpload = () => {
 
     /* eslint-disable camelcase */
     const cleanedSamples = sampleCases
-      .filter((tc) => tc.inputData.trim() !== "" || tc.expectedOutput.trim() !== "")
+      .filter(
+        (tc) => tc.inputData.trim() !== "" || tc.expectedOutput.trim() !== ""
+      )
       .map((tc) => ({
         input_data: tc.inputData,
         expected_output: tc.expectedOutput,
@@ -349,7 +473,8 @@ const AdminProblemUpload = () => {
     if (!cleanedSamples.length) {
       toast({
         title: "Example testcase required",
-        description: "Add at least one example testcase (like Codeforces samples).",
+        description:
+          "Add at least one example testcase (like Codeforces samples).",
         status: "warning",
         duration: 3000,
         isClosable: true,
@@ -358,7 +483,9 @@ const AdminProblemUpload = () => {
     }
 
     const cleanedHidden = hiddenCases
-      .filter((tc) => tc.inputData.trim() !== "" || tc.expectedOutput.trim() !== "")
+      .filter(
+        (tc) => tc.inputData.trim() !== "" || tc.expectedOutput.trim() !== ""
+      )
       .map((tc) => ({
         input_data: tc.inputData,
         expected_output: tc.expectedOutput,
@@ -374,7 +501,8 @@ const AdminProblemUpload = () => {
       memory_limit_mb: Number(memoryLimitMb) || 256,
       level_id: levelId !== "" ? Number(levelId) : null,
       topic_id: !creatingTopic && topicId !== "" ? Number(topicId) : null,
-      subtopic_id: !creatingSubtopic && subtopicId !== "" ? Number(subtopicId) : null,
+      subtopic_id:
+        !creatingSubtopic && subtopicId !== "" ? Number(subtopicId) : null,
       new_topic_title: creatingTopic ? newTopicTitle.trim() : "",
       new_subtopic_title: creatingSubtopic ? newSubtopicTitle.trim() : "",
       description,
@@ -382,10 +510,6 @@ const AdminProblemUpload = () => {
       output_format: outputFormat,
       constraints,
       hints,
-      starter_code_cpp: starterCpp,
-      starter_code_python: starterPython,
-      starter_code_java: starterJava,
-      starter_code_js: starterJs,
       sample_testcases: cleanedSamples,
       hidden_testcases: cleanedHidden,
     };
@@ -399,7 +523,9 @@ const AdminProblemUpload = () => {
 
       toast({
         title: isEditMode ? "Problem updated!" : "Problem uploaded!",
-        description: `${saved.title} is now ${saved.is_published ? "live under its category" : "saved as draft"}.`,
+        description: `${saved.title} is now ${
+          saved.is_published ? "live under its category" : "saved as draft"
+        }.`,
         status: "success",
         duration: 3500,
         isClosable: true,
@@ -419,7 +545,8 @@ const AdminProblemUpload = () => {
   };
 
   const handleDelete = async () => {
-    if (!isEditMode || !window.confirm(`Delete "${title}" permanently?`)) return;
+    if (!isEditMode || !window.confirm(`Delete "${title}" permanently?`))
+      return;
     setDeleting(true);
     try {
       await adminDeleteProblem(editSlug);
@@ -444,11 +571,14 @@ const AdminProblemUpload = () => {
   };
 
   const categoryLabel = [
-    selectedLevel ? `Level ${selectedLevel.Number}: ${selectedLevel.Level_title}` : null,
+    selectedLevel
+      ? `Level ${selectedLevel.Number}: ${selectedLevel.Level_title}`
+      : null,
     creatingTopic ? newTopicTitle.trim() : selectedTopic?.Topic_title,
     creatingSubtopic
       ? newSubtopicTitle.trim()
-      : availableSubtopics.find((s) => String(s.id) === String(subtopicId))?.sub_topic,
+      : availableSubtopics.find((s) => String(s.id) === String(subtopicId))
+          ?.sub_topic,
   ]
     .filter(Boolean)
     .join(" / ");
@@ -483,19 +613,31 @@ const AdminProblemUpload = () => {
           mb={6}
         >
           <Box>
-            <Link to="/practice" className="inline-flex items-center gap-2 text-sm text-[#58CDFF] hover:underline mb-2">
+            <Link
+              to="/practice"
+              className="inline-flex items-center gap-2 text-sm text-[#58CDFF] hover:underline mb-2"
+            >
               <FaArrowLeft size={12} /> Back to Coding Arena
             </Link>
             <Flex align="center" gap={3}>
               <Heading fontSize={{ base: "xl", md: "2xl" }}>
-                {isEditMode ? `Edit Problem: ${title}` : "Admin Problem Setter Studio"}
+                {isEditMode
+                  ? `Edit Problem: ${title}`
+                  : "Admin Problem Setter Studio"}
               </Heading>
-              <Badge colorScheme="cyan" variant="subtle" px={2.5} py={0.5} borderRadius="full">
+              <Badge
+                colorScheme="cyan"
+                variant="subtle"
+                px={2.5}
+                py={0.5}
+                borderRadius="full"
+              >
                 Admin Only
               </Badge>
             </Flex>
             <Text color="gray.400" fontSize="sm" mt={1}>
-              Author Codeforces-style statements, assign a curriculum category, and attach example + hidden judge testcases.
+              Author Codeforces-style statements, assign a curriculum category,
+              and attach example + hidden judge testcases.
             </Text>
           </Box>
 
@@ -530,7 +672,12 @@ const AdminProblemUpload = () => {
         </Flex>
 
         {activeView === "manage" ? (
-          <Box bg="#1D2026" borderRadius="12px" border="1px solid rgba(255,255,255,0.08)" overflow="hidden">
+          <Box
+            bg="#1D2026"
+            borderRadius="12px"
+            border="1px solid rgba(255,255,255,0.08)"
+            overflow="hidden"
+          >
             {existingProblems.map((prob, idx) => (
               <Flex
                 key={prob.id}
@@ -538,7 +685,11 @@ const AdminProblemUpload = () => {
                 align="center"
                 px={6}
                 py={4}
-                borderBottom={idx < existingProblems.length - 1 ? "1px solid rgba(255,255,255,0.06)" : "none"}
+                borderBottom={
+                  idx < existingProblems.length - 1
+                    ? "1px solid rgba(255,255,255,0.06)"
+                    : "none"
+                }
                 _hover={{ bg: "rgba(255,255,255,0.03)" }}
                 gap={4}
                 wrap="wrap"
@@ -546,13 +697,19 @@ const AdminProblemUpload = () => {
                 <Box>
                   <Flex align="center" gap={2}>
                     <Text fontWeight="bold">{prob.title}</Text>
-                    <Badge colorScheme={prob.is_published === false ? "yellow" : "green"}>
+                    <Badge
+                      colorScheme={
+                        prob.is_published === false ? "yellow" : "green"
+                      }
+                    >
                       {prob.is_published === false ? "Draft" : "Published"}
                     </Badge>
                     <Badge colorScheme="purple">{prob.difficulty}</Badge>
                   </Flex>
                   <Text fontSize="xs" color="gray.400" mt={1}>
-                    {prob.level_title || "No Level"} · {prob.topic_title || "No Category"} · {prob.sample_count} sample / {prob.hidden_count} hidden
+                    {prob.level_title || "No Level"} ·{" "}
+                    {prob.topic_title || "No Category"} · {prob.sample_count}{" "}
+                    sample / {prob.hidden_count} hidden
                   </Text>
                 </Box>
                 <Flex gap={2}>
@@ -562,7 +719,11 @@ const AdminProblemUpload = () => {
                     </Button>
                   </Link>
                   <Link to={`/practice/edit/${prob.slug}`}>
-                    <Button size="xs" colorScheme="cyan" onClick={() => setActiveView("editor")}>
+                    <Button
+                      size="xs"
+                      colorScheme="cyan"
+                      onClick={() => setActiveView("editor")}
+                    >
                       Edit
                     </Button>
                   </Link>
@@ -572,73 +733,154 @@ const AdminProblemUpload = () => {
           </Box>
         ) : activeView === "preview" ? (
           /* Codeforces-Style Live Preview */
-          <Box bg="#1D2026" borderRadius="12px" border="1px solid rgba(255,255,255,0.1)" p={{ base: 5, md: 8 }}>
-            <Box textAlign="center" borderBottom="1px solid rgba(255,255,255,0.1)" pb={5} mb={6}>
+          <Box
+            bg="#1D2026"
+            borderRadius="12px"
+            border="1px solid rgba(255,255,255,0.1)"
+            p={{ base: 5, md: 8 }}
+          >
+            <Box
+              textAlign="center"
+              borderBottom="1px solid rgba(255,255,255,0.1)"
+              pb={5}
+              mb={6}
+            >
               <Heading fontSize="2xl" mb={2}>
                 {title || "Untitled Problem"}
               </Heading>
               <Text fontSize="sm" color="gray.300">
-                time limit per test: {(Number(timeLimitMs) / 1000).toFixed(1)} seconds · memory limit per test: {memoryLimitMb} megabytes
+                time limit per test: {(Number(timeLimitMs) / 1000).toFixed(1)}{" "}
+                seconds · memory limit per test: {memoryLimitMb} megabytes
               </Text>
               <Flex justify="center" gap={2} mt={3} wrap="wrap">
-                <Badge colorScheme={difficulty === "Easy" ? "green" : difficulty === "Medium" ? "yellow" : "red"}>
+                <Badge
+                  colorScheme={
+                    difficulty === "Easy"
+                      ? "green"
+                      : difficulty === "Medium"
+                      ? "yellow"
+                      : "red"
+                  }
+                >
                   {difficulty}
                 </Badge>
-                {categoryLabel && <Badge colorScheme="cyan">{categoryLabel}</Badge>}
-                <Badge colorScheme="purple">{hiddenCases.length} Hidden Testcase(s)</Badge>
+                {categoryLabel && (
+                  <Badge colorScheme="cyan">{categoryLabel}</Badge>
+                )}
+                <Badge colorScheme="purple">
+                  {hiddenCases.length} Hidden Testcase(s)
+                </Badge>
               </Flex>
             </Box>
 
             <Box className="coding-markdown" mb={6}>
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {description || "_Problem statement preview will appear here..._"}
+                {description ||
+                  "_Problem statement preview will appear here..._"}
               </ReactMarkdown>
             </Box>
 
             {inputFormat && (
               <Box mb={5}>
-                <Heading size="sm" color="#58CDFF" mb={2}>Input</Heading>
+                <Heading size="sm" color="#58CDFF" mb={2}>
+                  Input
+                </Heading>
                 <Box className="coding-markdown">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{inputFormat}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {inputFormat}
+                  </ReactMarkdown>
                 </Box>
               </Box>
             )}
 
             {outputFormat && (
               <Box mb={5}>
-                <Heading size="sm" color="#58CDFF" mb={2}>Output</Heading>
+                <Heading size="sm" color="#58CDFF" mb={2}>
+                  Output
+                </Heading>
                 <Box className="coding-markdown">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{outputFormat}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {outputFormat}
+                  </ReactMarkdown>
                 </Box>
               </Box>
             )}
 
             {constraints && (
               <Box mb={6}>
-                <Heading size="sm" color="#58CDFF" mb={2}>Constraints</Heading>
+                <Heading size="sm" color="#58CDFF" mb={2}>
+                  Constraints
+                </Heading>
                 <Box className="coding-markdown">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{constraints}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {constraints}
+                  </ReactMarkdown>
                 </Box>
               </Box>
             )}
 
             <Box>
-              <Heading size="sm" color="#58CDFF" mb={3}>Examples</Heading>
+              <Heading size="sm" color="#58CDFF" mb={3}>
+                Examples
+              </Heading>
               {sampleCases.map((tc, i) => (
-                <Box key={i} bg="#14161A" border="1px solid rgba(255,255,255,0.12)" borderRadius="8px" mb={4} overflow="hidden">
+                <Box
+                  key={i}
+                  bg="#14161A"
+                  border="1px solid rgba(255,255,255,0.12)"
+                  borderRadius="8px"
+                  mb={4}
+                  overflow="hidden"
+                >
                   <SimpleGrid columns={{ base: 1, md: 2 }}>
-                    <Box p={3} borderRight={{ md: "1px solid rgba(255,255,255,0.1)" }} borderBottom={{ base: "1px solid rgba(255,255,255,0.1)", md: "none" }}>
-                      <Text fontSize="xs" fontWeight="bold" color="gray.400" mb={1}>Input #{i + 1}</Text>
-                      <pre className="text-xs text-gray-100 whitespace-pre-wrap font-mono">{tc.inputData || "(empty)"}</pre>
+                    <Box
+                      p={3}
+                      borderRight={{ md: "1px solid rgba(255,255,255,0.1)" }}
+                      borderBottom={{
+                        base: "1px solid rgba(255,255,255,0.1)",
+                        md: "none",
+                      }}
+                    >
+                      <Text
+                        fontSize="xs"
+                        fontWeight="bold"
+                        color="gray.400"
+                        mb={1}
+                      >
+                        Input #{i + 1}
+                      </Text>
+                      <pre className="text-xs text-gray-100 whitespace-pre-wrap font-mono">
+                        {tc.inputData || "(empty)"}
+                      </pre>
                     </Box>
                     <Box p={3}>
-                      <Text fontSize="xs" fontWeight="bold" color="gray.400" mb={1}>Output #{i + 1}</Text>
-                      <pre className="text-xs text-gray-100 whitespace-pre-wrap font-mono">{tc.expectedOutput || "(empty)"}</pre>
+                      <Text
+                        fontSize="xs"
+                        fontWeight="bold"
+                        color="gray.400"
+                        mb={1}
+                      >
+                        Output #{i + 1}
+                      </Text>
+                      <pre className="text-xs text-gray-100 whitespace-pre-wrap font-mono">
+                        {tc.expectedOutput || "(empty)"}
+                      </pre>
                     </Box>
                   </SimpleGrid>
                   {tc.explanation && (
-                    <Box px={3} py={2} bg="rgba(255,255,255,0.03)" borderTop="1px solid rgba(255,255,255,0.08)">
-                      <Text fontSize="xs" color="gray.300"><b>Note:</b> {tc.explanation}</Text>
+                    <Box
+                      px={3}
+                      py={2}
+                      bg="rgba(255,255,255,0.03)"
+                      borderTop="1px solid rgba(255,255,255,0.08)"
+                    >
+                      <Text
+                        fontSize="xs"
+                        color="gray.300"
+                        whiteSpace="pre-wrap"
+                      >
+                        <b>Note:</b> {tc.explanation}
+                      </Text>
                     </Box>
                   )}
                 </Box>
@@ -649,8 +891,16 @@ const AdminProblemUpload = () => {
           /* Editor Form */
           <form onSubmit={handleSubmit}>
             {/* Section 1: Problem Identity & Category */}
-            <Box bg="#1D2026" p={6} borderRadius="12px" border="1px solid rgba(255,255,255,0.08)" mb={6}>
-              <Heading size="md" mb={4} color="#58CDFF">1. Problem Details &amp; Category</Heading>
+            <Box
+              bg="#1D2026"
+              p={6}
+              borderRadius="12px"
+              border="1px solid rgba(255,255,255,0.08)"
+              mb={6}
+            >
+              <Heading size="md" mb={4} color="#58CDFF">
+                1. Problem Details &amp; Category
+              </Heading>
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} mb={4}>
                 <FormControl isRequired>
                   <FormLabel fontSize="sm">Problem Title</FormLabel>
@@ -688,9 +938,15 @@ const AdminProblemUpload = () => {
                     bg="#14161A"
                     borderColor="whiteAlpha.200"
                   >
-                    <option value="" style={{ background: "#1D2026" }}>-- No Level --</option>
+                    <option value="" style={{ background: "#1D2026" }}>
+                      -- No Level --
+                    </option>
                     {categories.map((lvl) => (
-                      <option key={lvl.Number} value={lvl.Number} style={{ background: "#1D2026" }}>
+                      <option
+                        key={lvl.Number}
+                        value={lvl.Number}
+                        style={{ background: "#1D2026" }}
+                      >
                         Level {lvl.Number}: {lvl.Level_title}
                       </option>
                     ))}
@@ -700,9 +956,12 @@ const AdminProblemUpload = () => {
                 {/* Topic / Category */}
                 <FormControl>
                   <Flex justify="space-between" align="center" mb={1}>
-                    <FormLabel fontSize="sm" mb={0}>Category (Topic)</FormLabel>
+                    <FormLabel fontSize="sm" mb={0}>
+                      Category (Topic)
+                    </FormLabel>
                     {levelId !== "" && (
                       <Button
+                        type="button"
                         size="xs"
                         variant="link"
                         color="#58CDFF"
@@ -731,9 +990,15 @@ const AdminProblemUpload = () => {
                       borderColor="whiteAlpha.200"
                       isDisabled={levelId === ""}
                     >
-                      <option value="" style={{ background: "#1D2026" }}>-- Select Category --</option>
+                      <option value="" style={{ background: "#1D2026" }}>
+                        -- Select Category --
+                      </option>
                       {availableTopics.map((t) => (
-                        <option key={t.id} value={t.id} style={{ background: "#1D2026" }}>
+                        <option
+                          key={t.id}
+                          value={t.id}
+                          style={{ background: "#1D2026" }}
+                        >
                           {t.Topic_title}
                         </option>
                       ))}
@@ -744,9 +1009,13 @@ const AdminProblemUpload = () => {
                 {/* SubTopic */}
                 <FormControl>
                   <Flex justify="space-between" align="center" mb={1}>
-                    <FormLabel fontSize="sm" mb={0}>SubTopic (Optional)</FormLabel>
-                    {(topicId !== "" || (creatingTopic && newTopicTitle.trim() !== "")) && (
+                    <FormLabel fontSize="sm" mb={0}>
+                      SubTopic (Optional)
+                    </FormLabel>
+                    {(topicId !== "" ||
+                      (creatingTopic && newTopicTitle.trim() !== "")) && (
                       <Button
+                        type="button"
                         size="xs"
                         variant="link"
                         color="#58CDFF"
@@ -772,9 +1041,15 @@ const AdminProblemUpload = () => {
                       borderColor="whiteAlpha.200"
                       isDisabled={topicId === "" || creatingTopic}
                     >
-                      <option value="" style={{ background: "#1D2026" }}>-- Any / None --</option>
+                      <option value="" style={{ background: "#1D2026" }}>
+                        -- Any / None --
+                      </option>
                       {availableSubtopics.map((s) => (
-                        <option key={s.id} value={s.id} style={{ background: "#1D2026" }}>
+                        <option
+                          key={s.id}
+                          value={s.id}
+                          style={{ background: "#1D2026" }}
+                        >
                           {s.sub_topic}
                         </option>
                       ))}
@@ -783,13 +1058,28 @@ const AdminProblemUpload = () => {
                 </FormControl>
               </SimpleGrid>
 
-              <SimpleGrid columns={{ base: 2, md: 5 }} spacing={4} alignItems="end">
+              <SimpleGrid
+                columns={{ base: 2, md: 5 }}
+                spacing={4}
+                alignItems="end"
+              >
                 <FormControl>
                   <FormLabel fontSize="sm">Difficulty</FormLabel>
-                  <Select value={difficulty} onChange={(e) => setDifficulty(e.target.value)} bg="#14161A" borderColor="whiteAlpha.200">
-                    <option value="Easy" style={{ background: "#1D2026" }}>Easy</option>
-                    <option value="Medium" style={{ background: "#1D2026" }}>Medium</option>
-                    <option value="Hard" style={{ background: "#1D2026" }}>Hard</option>
+                  <Select
+                    value={difficulty}
+                    onChange={(e) => setDifficulty(e.target.value)}
+                    bg="#14161A"
+                    borderColor="whiteAlpha.200"
+                  >
+                    <option value="Easy" style={{ background: "#1D2026" }}>
+                      Easy
+                    </option>
+                    <option value="Medium" style={{ background: "#1D2026" }}>
+                      Medium
+                    </option>
+                    <option value="Hard" style={{ background: "#1D2026" }}>
+                      Hard
+                    </option>
                   </Select>
                 </FormControl>
 
@@ -847,8 +1137,16 @@ const AdminProblemUpload = () => {
             </Box>
 
             {/* Section 2: Problem Statement */}
-            <Box bg="#1D2026" p={6} borderRadius="12px" border="1px solid rgba(255,255,255,0.08)" mb={6}>
-              <Heading size="md" mb={4} color="#58CDFF">2. Problem Statement (Markdown supported)</Heading>
+            <Box
+              bg="#1D2026"
+              p={6}
+              borderRadius="12px"
+              border="1px solid rgba(255,255,255,0.08)"
+              mb={6}
+            >
+              <Heading size="md" mb={4} color="#58CDFF">
+                2. Problem Statement (Markdown supported)
+              </Heading>
 
               <FormControl isRequired mb={4}>
                 <FormLabel fontSize="sm">Statement / Description</FormLabel>
@@ -914,34 +1212,62 @@ const AdminProblemUpload = () => {
             </Box>
 
             {/* Section 3: Example Testcases */}
-            <Box bg="#1D2026" p={6} borderRadius="12px" border="1px solid rgba(255,255,255,0.08)" mb={6}>
+            <Box
+              bg="#1D2026"
+              p={6}
+              borderRadius="12px"
+              border="1px solid rgba(255,255,255,0.08)"
+              mb={6}
+            >
               <Flex justify="space-between" align="center" mb={4}>
                 <Box>
-                  <Heading size="md" color="#58CDFF">3. Example Testcases (Visible to Users)</Heading>
-                  <Text fontSize="xs" color="gray.400">Shown under Examples on the problem page and used by the Run button.</Text>
+                  <Heading size="md" color="#58CDFF">
+                    3. Example Testcases (Handwritten · Visible to Users)
+                  </Heading>
+                  <Text fontSize="xs" color="gray.400">
+                    Shown under Examples on the problem page and used by the Run
+                    button. Press Enter to add multiple lines.
+                  </Text>
                 </Box>
                 <Button
+                  type="button"
                   size="sm"
                   leftIcon={<FaPlus />}
                   colorScheme="cyan"
                   variant="outline"
-                  onClick={() => setSampleCases((prev) => [...prev, emptySample()])}
+                  onClick={() =>
+                    setSampleCases((prev) => [...prev, emptySample()])
+                  }
                 >
                   Add Example
                 </Button>
               </Flex>
 
               {sampleCases.map((tc, idx) => (
-                <Box key={idx} p={4} bg="#14161A" borderRadius="10px" border="1px solid rgba(255,255,255,0.1)" mb={3}>
+                <Box
+                  key={idx}
+                  p={4}
+                  bg="#14161A"
+                  borderRadius="10px"
+                  border="1px solid rgba(255,255,255,0.1)"
+                  mb={3}
+                >
                   <Flex justify="space-between" align="center" mb={2}>
-                    <Text fontSize="sm" fontWeight="bold" color="gray.200">Example #{idx + 1}</Text>
+                    <Text fontSize="sm" fontWeight="bold" color="gray.200">
+                      Example #{idx + 1}
+                    </Text>
                     {sampleCases.length > 1 && (
                       <Button
+                        type="button"
                         size="xs"
                         colorScheme="red"
                         variant="ghost"
                         leftIcon={<FaTrash />}
-                        onClick={() => setSampleCases((prev) => prev.filter((_, i) => i !== idx))}
+                        onClick={() =>
+                          setSampleCases((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
                       >
                         Remove
                       </Button>
@@ -949,31 +1275,69 @@ const AdminProblemUpload = () => {
                   </Flex>
                   <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3} mb={2}>
                     <Textarea
-                      rows={3}
+                      className="tc-multiline"
+                      rows={4}
+                      h="auto"
+                      minH="96px"
+                      resize="vertical"
                       fontFamily="monospace"
                       fontSize="sm"
-                      placeholder="Example Input (stdin)"
+                      placeholder={
+                        "Example Input (stdin)\ne.g.\n5 3\n1 2 8 4 9"
+                      }
                       value={tc.inputData}
-                      onChange={(e) => updateCase(setSampleCases, idx, "inputData", e.target.value)}
+                      onChange={(e) =>
+                        updateCase(
+                          setSampleCases,
+                          idx,
+                          "inputData",
+                          e.target.value
+                        )
+                      }
+                      onKeyDown={stopEnterPropagation}
                       bg="#1D2026"
                       borderColor="whiteAlpha.200"
                     />
                     <Textarea
-                      rows={3}
+                      className="tc-multiline"
+                      rows={4}
+                      h="auto"
+                      minH="96px"
+                      resize="vertical"
                       fontFamily="monospace"
                       fontSize="sm"
                       placeholder="Expected Output (stdout)"
                       value={tc.expectedOutput}
-                      onChange={(e) => updateCase(setSampleCases, idx, "expectedOutput", e.target.value)}
+                      onChange={(e) =>
+                        updateCase(
+                          setSampleCases,
+                          idx,
+                          "expectedOutput",
+                          e.target.value
+                        )
+                      }
+                      onKeyDown={stopEnterPropagation}
                       bg="#1D2026"
                       borderColor="whiteAlpha.200"
                     />
                   </SimpleGrid>
-                  <Input
+                  <Textarea
+                    rows={2}
+                    h="auto"
+                    minH="64px"
+                    resize="vertical"
                     size="sm"
-                    placeholder="Explanation (optional)"
+                    placeholder="Explanation (optional, supports multiple lines)"
                     value={tc.explanation}
-                    onChange={(e) => updateCase(setSampleCases, idx, "explanation", e.target.value)}
+                    onChange={(e) =>
+                      updateCase(
+                        setSampleCases,
+                        idx,
+                        "explanation",
+                        e.target.value
+                      )
+                    }
+                    onKeyDown={stopEnterPropagation}
                     bg="#1D2026"
                     borderColor="whiteAlpha.200"
                   />
@@ -982,15 +1346,31 @@ const AdminProblemUpload = () => {
             </Box>
 
             {/* Section 4: Hidden Testcases */}
-            <Box bg="#1D2026" p={6} borderRadius="12px" border="1px solid rgba(255,255,255,0.08)" mb={6}>
-              <Flex justify="space-between" align={{ base: "flex-start", md: "center" }} direction={{ base: "column", md: "row" }} gap={3} mb={4}>
+            <Box
+              bg="#1D2026"
+              p={6}
+              borderRadius="12px"
+              border="1px solid rgba(255,255,255,0.08)"
+              mb={6}
+            >
+              <Flex
+                justify="space-between"
+                align={{ base: "flex-start", md: "center" }}
+                direction={{ base: "column", md: "row" }}
+                gap={3}
+                mb={4}
+              >
                 <Box>
                   <Flex align="center" gap={2}>
                     <FaLock color="#F59E0B" />
-                    <Heading size="md" color="#58CDFF">4. Hidden Testcases (Judge Only)</Heading>
+                    <Heading size="md" color="#58CDFF">
+                      4. Hidden Testcases (Judge Only)
+                    </Heading>
                   </Flex>
                   <Text fontSize="xs" color="gray.400">
-                    Never exposed to students. Add manually or bulk-import paired <code>1.in</code> / <code>1.out</code> files like Codeforces Polygon.
+                    Never exposed to students. Generate with a script + solution
+                    code, bulk-import paired <code>1.in</code> /{" "}
+                    <code>1.out</code> files, or add manually.
                   </Text>
                 </Box>
                 <Flex gap={2}>
@@ -1003,6 +1383,7 @@ const AdminProblemUpload = () => {
                     onChange={handleBulkTestcaseFiles}
                   />
                   <Button
+                    type="button"
                     size="sm"
                     leftIcon={<FaFileUpload />}
                     colorScheme="yellow"
@@ -1012,54 +1393,344 @@ const AdminProblemUpload = () => {
                     Import .in / .out Files
                   </Button>
                   <Button
+                    type="button"
                     size="sm"
                     leftIcon={<FaPlus />}
                     colorScheme="cyan"
                     variant="outline"
-                    onClick={() => setHiddenCases((prev) => [...prev, emptyHidden()])}
+                    onClick={() =>
+                      setHiddenCases((prev) => [...prev, emptyHidden()])
+                    }
                   >
                     Add Hidden Case
                   </Button>
                 </Flex>
               </Flex>
 
+              {/* Auto-Generate Hidden Testcases Panel */}
+              <Box
+                p={4}
+                mb={5}
+                bg="#14161A"
+                borderRadius="10px"
+                border="1px solid rgba(88, 205, 255, 0.25)"
+              >
+                <Flex
+                  justify="space-between"
+                  align={{ base: "flex-start", md: "center" }}
+                  direction={{ base: "column", md: "row" }}
+                  gap={3}
+                  mb={3}
+                >
+                  <Box>
+                    <Flex align="center" gap={2}>
+                      <FaMagic color="#58CDFF" />
+                      <Text fontSize="sm" fontWeight="bold" color="white">
+                        Auto-Generate Hidden Testcases from Solution Code
+                      </Text>
+                    </Flex>
+                    <Text fontSize="xs" color="gray.400">
+                      Generate varied inputs via Python script (or batch custom
+                      inputs) and automatically compute expected outputs using
+                      your reference solution.
+                    </Text>
+                  </Box>
+                  <Flex gap={2}>
+                    <Button
+                      type="button"
+                      size="xs"
+                      bg={generatorMode === "script" ? "#58CDFF" : "#1D2026"}
+                      color={generatorMode === "script" ? "black" : "gray.200"}
+                      onClick={() => setGeneratorMode("script")}
+                    >
+                      Generator Script
+                    </Button>
+                    <Button
+                      type="button"
+                      size="xs"
+                      bg={generatorMode === "batch" ? "#58CDFF" : "#1D2026"}
+                      color={generatorMode === "batch" ? "black" : "gray.200"}
+                      onClick={() => setGeneratorMode("batch")}
+                    >
+                      Batch Inputs ({batchInputsList.length})
+                    </Button>
+                  </Flex>
+                </Flex>
+
+                <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={4} mb={3}>
+                  {generatorMode === "script" ? (
+                    <Box>
+                      <Flex
+                        justify="space-between"
+                        align="center"
+                        mb={1.5}
+                        gap={2}
+                      >
+                        <Text
+                          fontSize="xs"
+                          fontWeight="semibold"
+                          color="gray.300"
+                        >
+                          Python 3 Generator Script (
+                          <code>generate(case_index)</code> or{" "}
+                          <code>print()</code>)
+                        </Text>
+                        <Flex align="center" gap={2}>
+                          <Text fontSize="xs" color="gray.400">
+                            Cases:
+                          </Text>
+                          <Input
+                            type="number"
+                            size="xs"
+                            w="64px"
+                            min={1}
+                            max={30}
+                            value={generateCount}
+                            onChange={(e) => setGenerateCount(e.target.value)}
+                            bg="#1D2026"
+                            borderColor="whiteAlpha.200"
+                          />
+                        </Flex>
+                      </Flex>
+                      <Textarea
+                        className="tc-multiline"
+                        rows={8}
+                        h="auto"
+                        minH="175px"
+                        resize="vertical"
+                        fontFamily="monospace"
+                        fontSize="xs"
+                        value={generatorCode}
+                        onChange={(e) => setGeneratorCode(e.target.value)}
+                        onKeyDown={stopEnterPropagation}
+                        bg="#1D2026"
+                        borderColor="whiteAlpha.200"
+                      />
+                    </Box>
+                  ) : (
+                    <Box>
+                      <Text
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        color="gray.300"
+                        mb={1.5}
+                      >
+                        Batch Test Inputs (separate each testcase with{" "}
+                        <code>---</code> on its own line)
+                      </Text>
+                      <Textarea
+                        className="tc-multiline"
+                        rows={8}
+                        h="auto"
+                        minH="175px"
+                        resize="vertical"
+                        fontFamily="monospace"
+                        fontSize="xs"
+                        placeholder={"5 3\n1 2 8 4 9\n---\n6 4\n0 3 4 7 10 9"}
+                        value={batchInputsText}
+                        onChange={(e) => setBatchInputsText(e.target.value)}
+                        onKeyDown={stopEnterPropagation}
+                        bg="#1D2026"
+                        borderColor="whiteAlpha.200"
+                      />
+                    </Box>
+                  )}
+
+                  <Box>
+                    <Flex
+                      justify="space-between"
+                      align="center"
+                      mb={1.5}
+                      gap={2}
+                    >
+                      <Text
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        color="gray.300"
+                      >
+                        Reference Solution Code (auto-computes Expected Outputs)
+                      </Text>
+                      <Select
+                        size="xs"
+                        w="175px"
+                        bg="#1D2026"
+                        borderColor="whiteAlpha.200"
+                        value={solutionLanguage}
+                        onChange={(e) => setSolutionLanguage(e.target.value)}
+                      >
+                        <option
+                          value="python"
+                          style={{ background: "#1D2026" }}
+                        >
+                          Python 3
+                        </option>
+                        <option value="cpp" style={{ background: "#1D2026" }}>
+                          C++ (G++ 17)
+                        </option>
+                        <option value="java" style={{ background: "#1D2026" }}>
+                          Java
+                        </option>
+                        <option
+                          value="javascript"
+                          style={{ background: "#1D2026" }}
+                        >
+                          JavaScript (Node.js)
+                        </option>
+                      </Select>
+                    </Flex>
+                    <Textarea
+                      className="tc-multiline"
+                      rows={8}
+                      h="auto"
+                      minH="175px"
+                      resize="vertical"
+                      fontFamily="monospace"
+                      fontSize="xs"
+                      placeholder="Paste your accepted reference solution here..."
+                      value={solutionCode}
+                      onChange={(e) => setSolutionCode(e.target.value)}
+                      onKeyDown={stopEnterPropagation}
+                      bg="#1D2026"
+                      borderColor="whiteAlpha.200"
+                    />
+                  </Box>
+                </SimpleGrid>
+
+                {generatorErrorMsg && (
+                  <Box
+                    mb={3}
+                    p={3}
+                    borderRadius="8px"
+                    bg="rgba(239, 68, 68, 0.14)"
+                    border="1px solid rgba(239, 68, 68, 0.4)"
+                  >
+                    <pre className="text-xs text-red-200 whitespace-pre-wrap font-mono">
+                      {generatorErrorMsg}
+                    </pre>
+                  </Box>
+                )}
+
+                <Flex
+                  justify="space-between"
+                  align="center"
+                  wrap="wrap"
+                  gap={3}
+                >
+                  <FormControl display="flex" alignItems="center" w="auto">
+                    <Switch
+                      id="replace-hidden-toggle"
+                      size="sm"
+                      colorScheme="cyan"
+                      isChecked={replaceHiddenOnGenerate}
+                      onChange={(e) =>
+                        setReplaceHiddenOnGenerate(e.target.checked)
+                      }
+                      mr={2}
+                    />
+                    <FormLabel
+                      htmlFor="replace-hidden-toggle"
+                      mb={0}
+                      fontSize="xs"
+                      color="gray.300"
+                    >
+                      Replace existing hidden cases on generate
+                    </FormLabel>
+                  </FormControl>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    leftIcon={<FaMagic />}
+                    bg="#58CDFF"
+                    color="black"
+                    fontWeight="bold"
+                    _hover={{ bg: "#34AAFF", color: "white" }}
+                    isLoading={generatingCases}
+                    loadingText="Generating..."
+                    onClick={handleGenerateHiddenTestcases}
+                  >
+                    Generate Inputs &amp; Outputs
+                  </Button>
+                </Flex>
+              </Box>
+
               {hiddenCases.length === 0 ? (
                 <Text fontSize="sm" color="gray.400">
-                  No hidden testcases added yet. Click &ldquo;Add Hidden Case&rdquo; or import <code>.in</code> / <code>.out</code> pairs.
+                  No hidden testcases added yet. Use the generator above, import{" "}
+                  <code>.in</code> / <code>.out</code> pairs, or click
+                  &ldquo;Add Hidden Case&rdquo;.
                 </Text>
               ) : (
                 hiddenCases.map((tc, idx) => (
-                  <Box key={idx} p={4} bg="#14161A" borderRadius="10px" border="1px solid rgba(255,255,255,0.1)" mb={3}>
+                  <Box
+                    key={idx}
+                    p={4}
+                    bg="#14161A"
+                    borderRadius="10px"
+                    border="1px solid rgba(255,255,255,0.1)"
+                    mb={3}
+                  >
                     <Flex justify="space-between" align="center" mb={2}>
-                      <Text fontSize="sm" fontWeight="bold" color="gray.200">Hidden Test #{idx + 1}</Text>
+                      <Text fontSize="sm" fontWeight="bold" color="gray.200">
+                        Hidden Test #{idx + 1}
+                      </Text>
                       <Button
+                        type="button"
                         size="xs"
                         colorScheme="red"
                         variant="ghost"
                         leftIcon={<FaTrash />}
-                        onClick={() => setHiddenCases((prev) => prev.filter((_, i) => i !== idx))}
+                        onClick={() =>
+                          setHiddenCases((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
                       >
                         Remove
                       </Button>
                     </Flex>
                     <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3}>
                       <Textarea
-                        rows={3}
+                        className="tc-multiline"
+                        rows={4}
+                        h="auto"
+                        minH="96px"
+                        resize="vertical"
                         fontFamily="monospace"
                         fontSize="sm"
                         placeholder="Hidden Input (stdin)"
                         value={tc.inputData}
-                        onChange={(e) => updateCase(setHiddenCases, idx, "inputData", e.target.value)}
+                        onChange={(e) =>
+                          updateCase(
+                            setHiddenCases,
+                            idx,
+                            "inputData",
+                            e.target.value
+                          )
+                        }
+                        onKeyDown={stopEnterPropagation}
                         bg="#1D2026"
                         borderColor="whiteAlpha.200"
                       />
                       <Textarea
-                        rows={3}
+                        className="tc-multiline"
+                        rows={4}
+                        h="auto"
+                        minH="96px"
+                        resize="vertical"
                         fontFamily="monospace"
                         fontSize="sm"
                         placeholder="Expected Output (stdout)"
                         value={tc.expectedOutput}
-                        onChange={(e) => updateCase(setHiddenCases, idx, "expectedOutput", e.target.value)}
+                        onChange={(e) =>
+                          updateCase(
+                            setHiddenCases,
+                            idx,
+                            "expectedOutput",
+                            e.target.value
+                          )
+                        }
+                        onKeyDown={stopEnterPropagation}
                         bg="#1D2026"
                         borderColor="whiteAlpha.200"
                       />
@@ -1069,40 +1740,17 @@ const AdminProblemUpload = () => {
               )}
             </Box>
 
-            {/* Section 5: Starter Code Templates */}
-            <Box bg="#1D2026" p={6} borderRadius="12px" border="1px solid rgba(255,255,255,0.08)" mb={6}>
-              <Heading size="md" mb={2} color="#58CDFF">5. Starter Code Templates</Heading>
-              <Text fontSize="xs" color="gray.400" mb={4}>
-                Pre-loaded into the editor when a user opens this problem.
-              </Text>
-              <Tabs colorScheme="cyan" variant="enclosed">
-                <TabList borderColor="whiteAlpha.200">
-                  <Tab>C++ 17</Tab>
-                  <Tab>Python 3</Tab>
-                  <Tab>Java</Tab>
-                  <Tab>JavaScript</Tab>
-                </TabList>
-                <TabPanels>
-                  <TabPanel px={0}>
-                    <Textarea rows={8} fontFamily="monospace" fontSize="sm" bg="#14161A" borderColor="whiteAlpha.200" value={starterCpp} onChange={(e) => setStarterCpp(e.target.value)} />
-                  </TabPanel>
-                  <TabPanel px={0}>
-                    <Textarea rows={8} fontFamily="monospace" fontSize="sm" bg="#14161A" borderColor="whiteAlpha.200" value={starterPython} onChange={(e) => setStarterPython(e.target.value)} />
-                  </TabPanel>
-                  <TabPanel px={0}>
-                    <Textarea rows={8} fontFamily="monospace" fontSize="sm" bg="#14161A" borderColor="whiteAlpha.200" value={starterJava} onChange={(e) => setStarterJava(e.target.value)} />
-                  </TabPanel>
-                  <TabPanel px={0}>
-                    <Textarea rows={8} fontFamily="monospace" fontSize="sm" bg="#14161A" borderColor="whiteAlpha.200" value={starterJs} onChange={(e) => setStarterJs(e.target.value)} />
-                  </TabPanel>
-                </TabPanels>
-              </Tabs>
-            </Box>
-
             {/* Submit Bar */}
             <Flex justify="space-between" align="center" wrap="wrap" gap={4}>
               {isEditMode ? (
-                <Button colorScheme="red" variant="outline" leftIcon={<FaTrash />} isLoading={deleting} onClick={handleDelete}>
+                <Button
+                  type="button"
+                  colorScheme="red"
+                  variant="outline"
+                  leftIcon={<FaTrash />}
+                  isLoading={deleting}
+                  onClick={handleDelete}
+                >
                   Delete Problem
                 </Button>
               ) : (
@@ -1110,7 +1758,13 @@ const AdminProblemUpload = () => {
               )}
 
               <Flex gap={3}>
-                <Button variant="outline" colorScheme="gray" leftIcon={<FaEye />} onClick={() => setActiveView("preview")}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  colorScheme="gray"
+                  leftIcon={<FaEye />}
+                  onClick={() => setActiveView("preview")}
+                >
                   Preview Statement
                 </Button>
                 <Button
