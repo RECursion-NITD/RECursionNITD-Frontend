@@ -114,8 +114,7 @@ const CodeWorkspace = () => {
         setLanguage(defaultLang);
 
         const saved = localStorage.getItem(draftStorageKey(slug, defaultLang));
-        const starter = data.starter_code?.[defaultLang] || "";
-        setCode(saved !== null ? saved : starter);
+        setCode(saved !== null ? saved : "");
         setCustomInput(data.sample_testcases?.[0]?.input_data || "");
         setErrorMsg("");
       })
@@ -154,8 +153,7 @@ const CodeWorkspace = () => {
     if (problem) {
       localStorage.setItem(draftStorageKey(slug, language), code);
       const saved = localStorage.getItem(draftStorageKey(slug, newLang));
-      const starter = problem.starter_code?.[newLang] || "";
-      setCode(saved !== null ? saved : starter);
+      setCode(saved !== null ? saved : "");
     }
     setLanguage(newLang);
   };
@@ -167,11 +165,10 @@ const CodeWorkspace = () => {
 
   const handleResetCode = () => {
     if (!problem) return;
-    const starter = problem.starter_code?.[language] || "";
-    setCode(starter);
-    localStorage.setItem(draftStorageKey(slug, language), starter);
+    setCode("");
+    localStorage.removeItem(draftStorageKey(slug, language));
     toast({
-      title: "Code reset to starter template",
+      title: "Code editor cleared",
       status: "info",
       duration: 1500,
       isClosable: true,
@@ -180,7 +177,11 @@ const CodeWorkspace = () => {
 
   const handleRun = async () => {
     if (!code.trim()) {
-      toast({ title: "Code cannot be empty", status: "warning", duration: 2000 });
+      toast({
+        title: "Code cannot be empty",
+        status: "warning",
+        duration: 2000,
+      });
       return;
     }
     setRunning(true);
@@ -195,7 +196,12 @@ const CodeWorkspace = () => {
       setSelectedResultIdx(0);
     } catch (err) {
       const msg = err?.response?.data?.detail || "Execution failed.";
-      toast({ title: "Run Error", description: msg, status: "error", duration: 3000 });
+      toast({
+        title: "Run Error",
+        description: msg,
+        status: "error",
+        duration: 3000,
+      });
     } finally {
       setRunning(false);
     }
@@ -203,7 +209,11 @@ const CodeWorkspace = () => {
 
   const handleSubmit = async () => {
     if (!code.trim()) {
-      toast({ title: "Code cannot be empty", status: "warning", duration: 2000 });
+      toast({
+        title: "Code cannot be empty",
+        status: "warning",
+        duration: 2000,
+      });
       return;
     }
     setSubmitting(true);
@@ -236,7 +246,12 @@ const CodeWorkspace = () => {
       }
     } catch (err) {
       const msg = err?.response?.data?.detail || "Submission failed.";
-      toast({ title: "Submit Error", description: msg, status: "error", duration: 3000 });
+      toast({
+        title: "Submit Error",
+        description: msg,
+        status: "error",
+        duration: 3000,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -272,7 +287,8 @@ const CodeWorkspace = () => {
     );
   }
 
-  const diffStyle = DIFFICULTY_STYLES[problem.difficulty] || DIFFICULTY_STYLES.Easy;
+  const diffStyle =
+    DIFFICULTY_STYLES[problem.difficulty] || DIFFICULTY_STYLES.Easy;
   const samples = problem.sample_testcases || [];
   const activeSample = selectedCaseIdx >= 0 ? samples[selectedCaseIdx] : null;
   const activeResult = execResult?.results?.[selectedResultIdx] || null;
@@ -330,7 +346,12 @@ const CodeWorkspace = () => {
             {problem.difficulty}
           </Box>
           {problem.is_solved && (
-            <Badge colorScheme="green" display="inline-flex" alignItems="center" gap={1}>
+            <Badge
+              colorScheme="green"
+              display="inline-flex"
+              alignItems="center"
+              gap={1}
+            >
               <FaCheckCircle /> Solved
             </Badge>
           )}
@@ -408,7 +429,11 @@ const CodeWorkspace = () => {
               fontSize="sm"
               fontWeight="bold"
               borderRadius={0}
-              borderBottom={leftTab === "description" ? "2px solid #58CDFF" : "2px solid transparent"}
+              borderBottom={
+                leftTab === "description"
+                  ? "2px solid #58CDFF"
+                  : "2px solid transparent"
+              }
               color={leftTab === "description" ? "#58CDFF" : "gray.400"}
               onClick={() => setLeftTab("description")}
             >
@@ -420,7 +445,11 @@ const CodeWorkspace = () => {
               fontSize="sm"
               fontWeight="bold"
               borderRadius={0}
-              borderBottom={leftTab === "submissions" ? "2px solid #58CDFF" : "2px solid transparent"}
+              borderBottom={
+                leftTab === "submissions"
+                  ? "2px solid #58CDFF"
+                  : "2px solid transparent"
+              }
               color={leftTab === "submissions" ? "#58CDFF" : "gray.400"}
               onClick={() => setLeftTab("submissions")}
               display="inline-flex"
@@ -483,7 +512,12 @@ const CodeWorkspace = () => {
                     sx={{
                       "& ul": { pl: 5 },
                       "& li": { listStyleType: "disc", mb: 1 },
-                      "& code": { bg: "#23272F", color: "#58CDFF", px: 1.5, borderRadius: "4px" },
+                      "& code": {
+                        bg: "#23272F",
+                        color: "#58CDFF",
+                        px: 1.5,
+                        borderRadius: "4px",
+                      },
                     }}
                   >
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -502,7 +536,12 @@ const CodeWorkspace = () => {
                     fontSize="sm"
                     color="gray.300"
                     sx={{
-                      "& code": { bg: "#23272F", color: "#58CDFF", px: 1.5, borderRadius: "4px" },
+                      "& code": {
+                        bg: "#23272F",
+                        color: "#58CDFF",
+                        px: 1.5,
+                        borderRadius: "4px",
+                      },
                     }}
                   >
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -526,7 +565,12 @@ const CodeWorkspace = () => {
                       bg="#1D2026"
                       border="1px solid rgba(255,255,255,0.08)"
                     >
-                      <Text fontSize="xs" fontWeight="bold" color="#58CDFF" mb={2}>
+                      <Text
+                        fontSize="xs"
+                        fontWeight="bold"
+                        color="#58CDFF"
+                        mb={2}
+                      >
                         Example {i + 1}
                       </Text>
                       <Box mb={2}>
@@ -546,7 +590,12 @@ const CodeWorkspace = () => {
                         </pre>
                       </Box>
                       {tc.explanation && (
-                        <Text fontSize="xs" color="gray.300" mt={2}>
+                        <Text
+                          fontSize="xs"
+                          color="gray.300"
+                          mt={2}
+                          whiteSpace="pre-wrap"
+                        >
                           <b>Explanation:</b> {tc.explanation}
                         </Text>
                       )}
@@ -570,7 +619,12 @@ const CodeWorkspace = () => {
                     sx={{
                       "& ul": { pl: 4 },
                       "& li": { listStyleType: "disc", mb: 1 },
-                      "& code": { bg: "#111317", color: "#58CDFF", px: 1.5, borderRadius: "4px" },
+                      "& code": {
+                        bg: "#111317",
+                        color: "#58CDFF",
+                        px: 1.5,
+                        borderRadius: "4px",
+                      },
                     }}
                   >
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -583,9 +637,21 @@ const CodeWorkspace = () => {
               {/* Hints */}
               {problem.hints && (
                 <Accordion allowToggle>
-                  <AccordionItem border="1px solid rgba(255,255,255,0.08)" borderRadius="8px" bg="#1D2026">
+                  <AccordionItem
+                    border="1px solid rgba(255,255,255,0.08)"
+                    borderRadius="8px"
+                    bg="#1D2026"
+                  >
                     <AccordionButton _hover={{ bg: "whiteAlpha.50" }}>
-                      <Flex flex="1" textAlign="left" align="center" gap={2} fontSize="sm" fontWeight="bold" color="yellow.300">
+                      <Flex
+                        flex="1"
+                        textAlign="left"
+                        align="center"
+                        gap={2}
+                        fontSize="sm"
+                        fontWeight="bold"
+                        color="yellow.300"
+                      >
                         <FaLightbulb /> Hint
                       </Flex>
                       <AccordionIcon />
@@ -611,7 +677,8 @@ const CodeWorkspace = () => {
                   <FaClock /> Time Limit: {problem.time_limit_ms} ms
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <FaLock /> {problem.sample_count} Example + {problem.hidden_testcase_count} Hidden Testcases
+                  <FaLock /> {problem.sample_count} Example +{" "}
+                  {problem.hidden_testcase_count} Hidden Testcases
                 </span>
               </Flex>
             </Box>
@@ -621,10 +688,16 @@ const CodeWorkspace = () => {
               {!user ? (
                 <Box p={5} bg="#1D2026" borderRadius="8px" textAlign="center">
                   <Text fontSize="sm" color="gray.300" mb={3}>
-                    Log in to view your submission history and track your solved problems.
+                    Log in to view your submission history and track your solved
+                    problems.
                   </Text>
                   <Link to="/login">
-                    <Button size="sm" bg="#58CDFF" color="black" fontWeight="bold">
+                    <Button
+                      size="sm"
+                      bg="#58CDFF"
+                      color="black"
+                      fontWeight="bold"
+                    >
                       Go to Login
                     </Button>
                   </Link>
@@ -635,7 +708,8 @@ const CodeWorkspace = () => {
                 </Flex>
               ) : submissions.length === 0 ? (
                 <Text fontSize="sm" color="gray.400">
-                  No submissions yet. Click Submit to grade your solution against all testcases!
+                  No submissions yet. Click Submit to grade your solution
+                  against all testcases!
                 </Text>
               ) : (
                 <Flex direction="column" gap={3}>
@@ -647,7 +721,12 @@ const CodeWorkspace = () => {
                       bg="#1D2026"
                       border="1px solid rgba(255,255,255,0.08)"
                     >
-                      <Flex justify="space-between" align="center" wrap="wrap" gap={2}>
+                      <Flex
+                        justify="space-between"
+                        align="center"
+                        wrap="wrap"
+                        gap={2}
+                      >
                         <Text
                           fontWeight="bold"
                           fontSize="sm"
@@ -659,11 +738,19 @@ const CodeWorkspace = () => {
                           {new Date(sub.created_at).toLocaleString()}
                         </Text>
                       </Flex>
-                      <Flex justify="space-between" align="center" mt={2} fontSize="xs" color="gray.300">
+                      <Flex
+                        justify="space-between"
+                        align="center"
+                        mt={2}
+                        fontSize="xs"
+                        color="gray.300"
+                      >
                         <span>
-                          {sub.passed_testcases}/{sub.total_testcases} testcases ·{" "}
-                          <b>{sub.language.toUpperCase()}</b> ·{" "}
-                          {sub.runtime_ms !== null ? `${sub.runtime_ms} ms` : "-"}
+                          {sub.passed_testcases}/{sub.total_testcases} testcases
+                          · <b>{sub.language.toUpperCase()}</b> ·{" "}
+                          {sub.runtime_ms !== null
+                            ? `${sub.runtime_ms} ms`
+                            : "-"}
                         </span>
                         <Button
                           size="xs"
@@ -720,13 +807,19 @@ const CodeWorkspace = () => {
               value={language}
               onChange={(e) => handleLanguageChange(e.target.value)}
             >
-              {(problem.supported_languages || [
-                { id: "cpp", label: "C++ (G++ 17)" },
-                { id: "python", label: "Python 3" },
-                { id: "java", label: "Java" },
-                { id: "javascript", label: "JavaScript (Node.js)" },
-              ]).map((lang) => (
-                <option key={lang.id} value={lang.id} style={{ background: "#1D2026" }}>
+              {(
+                problem.supported_languages || [
+                  { id: "cpp", label: "C++ (G++ 17)" },
+                  { id: "python", label: "Python 3" },
+                  { id: "java", label: "Java" },
+                  { id: "javascript", label: "JavaScript (Node.js)" },
+                ]
+              ).map((lang) => (
+                <option
+                  key={lang.id}
+                  value={lang.id}
+                  style={{ background: "#1D2026" }}
+                >
                   {lang.label}
                 </option>
               ))}
@@ -740,7 +833,7 @@ const CodeWorkspace = () => {
               onClick={handleResetCode}
               _hover={{ color: "white", bg: "whiteAlpha.100" }}
             >
-              Reset Code
+              Clear Code
             </Button>
           </Flex>
 
@@ -757,6 +850,7 @@ const CodeWorkspace = () => {
               value={code}
               height="100%"
               minHeight="320px"
+              placeholder="Write your solution here..."
               theme={oneDark}
               extensions={extensions}
               onChange={handleCodeChange}
@@ -775,7 +869,13 @@ const CodeWorkspace = () => {
           </Box>
 
           {/* Bottom Console: Testcases & Results */}
-          <Box w="100%" m={0} h={{ base: "320px", lg: "285px" }} overflowY="auto" bg="#16181D">
+          <Box
+            w="100%"
+            m={0}
+            h={{ base: "320px", lg: "285px" }}
+            overflowY="auto"
+            bg="#16181D"
+          >
             <Flex
               px={4}
               bg="#1A1D23"
@@ -789,7 +889,11 @@ const CodeWorkspace = () => {
                 fontSize="xs"
                 fontWeight="bold"
                 borderRadius={0}
-                borderBottom={bottomTab === "testcase" ? "2px solid #58CDFF" : "2px solid transparent"}
+                borderBottom={
+                  bottomTab === "testcase"
+                    ? "2px solid #58CDFF"
+                    : "2px solid transparent"
+                }
                 color={bottomTab === "testcase" ? "#58CDFF" : "gray.400"}
                 onClick={() => setBottomTab("testcase")}
               >
@@ -801,7 +905,11 @@ const CodeWorkspace = () => {
                 fontSize="xs"
                 fontWeight="bold"
                 borderRadius={0}
-                borderBottom={bottomTab === "result" ? "2px solid #58CDFF" : "2px solid transparent"}
+                borderBottom={
+                  bottomTab === "result"
+                    ? "2px solid #58CDFF"
+                    : "2px solid transparent"
+                }
                 color={bottomTab === "result" ? "#58CDFF" : "gray.400"}
                 onClick={() => setBottomTab("result")}
               >
@@ -882,12 +990,18 @@ const CodeWorkspace = () => {
                   </Flex>
                 ) : !execResult ? (
                   <Text fontSize="xs" color="gray.400">
-                    Click <b>Run</b> to test against example testcases, or <b>Submit</b> to judge against all hidden testcases.
+                    Click <b>Run</b> to test against example testcases, or{" "}
+                    <b>Submit</b> to judge against all hidden testcases.
                   </Text>
                 ) : (
                   <Box className="space-y-3">
                     {/* Verdict Summary */}
-                    <Flex align="center" justify="space-between" wrap="wrap" gap={2}>
+                    <Flex
+                      align="center"
+                      justify="space-between"
+                      wrap="wrap"
+                      gap={2}
+                    >
                       <Flex align="center" gap={2.5}>
                         <Text
                           fontSize="md"
@@ -902,7 +1016,8 @@ const CodeWorkspace = () => {
                               execResult.status === "Accepted" ? "green" : "red"
                             }
                           >
-                            {execResult.passed_testcases} / {execResult.total_testcases} passed
+                            {execResult.passed_testcases} /{" "}
+                            {execResult.total_testcases} passed
                           </Badge>
                         )}
                         {execResult.runtime_ms !== undefined && (
@@ -943,7 +1058,11 @@ const CodeWorkspace = () => {
                               py={1.5}
                               h="auto"
                               borderRadius="md"
-                              bg={selectedResultIdx === idx ? "#263244" : "#1D2026"}
+                              bg={
+                                selectedResultIdx === idx
+                                  ? "#263244"
+                                  : "#1D2026"
+                              }
                               border={
                                 selectedResultIdx === idx
                                   ? "1px solid #58CDFF"
@@ -966,7 +1085,9 @@ const CodeWorkspace = () => {
                                   ? `Case ${r.testcase_number}`
                                   : `Hidden #${r.testcase_number}`}
                               </span>
-                              {!r.is_sample && <FaLock size={9} color="#9CA3AF" />}
+                              {!r.is_sample && (
+                                <FaLock size={9} color="#9CA3AF" />
+                              )}
                             </Button>
                           ))}
                         </Flex>
@@ -980,13 +1101,18 @@ const CodeWorkspace = () => {
                           >
                             {activeResult.is_sample ? (
                               <Box className="space-y-2">
-                                <Flex justify="space-between" fontSize="xs" color="gray.400">
+                                <Flex
+                                  justify="space-between"
+                                  fontSize="xs"
+                                  color="gray.400"
+                                >
                                   <span>
                                     Status:{" "}
                                     <b
                                       style={{
                                         color:
-                                          STATUS_COLORS[activeResult.status] || "white",
+                                          STATUS_COLORS[activeResult.status] ||
+                                          "white",
                                       }}
                                     >
                                       {activeResult.status}
@@ -1002,7 +1128,10 @@ const CodeWorkspace = () => {
                                     {activeResult.input}
                                   </pre>
                                 </Box>
-                                <Flex direction={{ base: "column", sm: "row" }} gap={2}>
+                                <Flex
+                                  direction={{ base: "column", sm: "row" }}
+                                  gap={2}
+                                >
                                   <Box flex="1">
                                     <Text fontSize="xs" color="gray.400">
                                       Your Output:
@@ -1012,7 +1141,8 @@ const CodeWorkspace = () => {
                                     </pre>
                                   </Box>
                                   {activeResult.expected_output !== null &&
-                                    activeResult.expected_output !== undefined && (
+                                    activeResult.expected_output !==
+                                      undefined && (
                                       <Box flex="1">
                                         <Text fontSize="xs" color="gray.400">
                                           Expected Output:
@@ -1035,22 +1165,30 @@ const CodeWorkspace = () => {
                                 )}
                               </Box>
                             ) : (
-                              <Flex align="center" justify="space-between" fontSize="xs">
+                              <Flex
+                                align="center"
+                                justify="space-between"
+                                fontSize="xs"
+                              >
                                 <Flex align="center" gap={2}>
                                   <FaLock color="#9CA3AF" />
                                   <span>
-                                    Hidden Testcase #{activeResult.testcase_number}:{" "}
+                                    Hidden Testcase #
+                                    {activeResult.testcase_number}:{" "}
                                     <b
                                       style={{
                                         color:
-                                          STATUS_COLORS[activeResult.status] || "white",
+                                          STATUS_COLORS[activeResult.status] ||
+                                          "white",
                                       }}
                                     >
                                       {activeResult.status}
                                     </b>
                                   </span>
                                 </Flex>
-                                <Text color="gray.400">{activeResult.runtime_ms} ms</Text>
+                                <Text color="gray.400">
+                                  {activeResult.runtime_ms} ms
+                                </Text>
                               </Flex>
                             )}
                           </Box>
