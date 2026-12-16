@@ -13,4 +13,5 @@ export const API_ROUTES = {
   LEADERBOARD: "/leaderboard",
   CODING: "/coding",
   LABS: "/labs",
+  BLOG: "/blog",
 };

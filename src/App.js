@@ -27,7 +27,9 @@ const Events = lazy(() => import("./components/Events/Events"));
 const DetailEvent = lazy(() => import("./components/Events/DetailEvent"));
 const CreateEvent = lazy(() => import("./components/Events/CreateEvent"));
 const AskREC = lazy(() => import("./components/AskREC"));
-const Blog = lazy(() => import("./components/Blog"));
+const BlogList = lazy(() => import("./components/Blog/BlogList"));
+const BlogDetail = lazy(() => import("./components/Blog/BlogDetail"));
+const BlogEditor = lazy(() => import("./components/Blog/BlogEditor"));
 const Experiences = lazy(() =>
   import("./components/InterviewExperiences/Experiences")
 );
@@ -66,6 +68,8 @@ function App() {
               <Route path="forgot-password" element={<ResetPassword />} />
               <Route path="alumni" element={<Alumni />} />
               <Route path="events" element={<Events />} />
+              <Route path="blog" element={<BlogList />} />
+              <Route path="blog/detail/:blogId" element={<BlogDetail />} />
               <Route path="leaderboard" element={<Leaderboard />} />
               <Route path="get_started" element={<ContentsPage />} />
               <Route path="get_started/:subtopicId" element={<GetStarted />} />
@@ -87,7 +91,8 @@ function App() {
               {/* private routes */}
               <Route element={<RequireAuth />}>
                 <Route path="forum" element={<AskREC />} />
-                <Route path="blog" element={<Blog />} />
+                <Route path="blog/add" element={<BlogEditor />} />
+                <Route path="blog/edit/:blogId" element={<BlogEditor />} />
                 <Route path="profile/edit" element={<EditProfile />} />
                 <Route path="experience/add" element={<PostExperience />} />
                 <Route element={<RequireMember />}>

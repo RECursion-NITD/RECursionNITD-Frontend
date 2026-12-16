@@ -135,6 +135,7 @@ const Layout = () => {
           alignItems="center"
           listStyleType="none"
           margin="0"
+          ml={6}
           padding="0"
           fontWeight="bold"
         >
@@ -152,6 +153,13 @@ const Layout = () => {
             onClick={() => setActiveLink("/events")}
           >
             Events
+          </MenuItem>
+          <MenuItem
+            to="/blog"
+            isActive={activeLink.startsWith("/blog")}
+            onClick={() => setActiveLink("/blog")}
+          >
+            Blog
           </MenuItem>
           <MenuItem
             to="/leaderboard"
@@ -213,7 +221,7 @@ const Layout = () => {
                 border="2px solid"
                 borderColor="#58CDFF"
                 _hover={{ bg: "#58CDFF", color: "black" }}
-                marginRight="60px"
+                marginRight={{ base: "16px", xl: "40px" }}
                 fontFamily="Open Sans"
               >
                 Login
@@ -285,6 +293,7 @@ const Layout = () => {
             {/* Same links as above */}
             <MenuItem to="/experience">Interview Experiences</MenuItem>
             <MenuItem to="/events">Events</MenuItem>
+            <MenuItem to="/blog">Blog</MenuItem>
             <MenuItem to="/leaderboard">Leaderboard</MenuItem>
             <MenuItem to="/get_started">Getting Started</MenuItem>
             <MenuItem to="/practice">Practice</MenuItem>
@@ -355,9 +364,10 @@ const Layout = () => {
 const MenuItem = ({ to, children, isActive, onClick, noHoverEffect }) => {
   return (
     <Text
-      mr="20px"
+      mr={{ base: "12px", xl: "18px" }}
       fontFamily="Open Sans"
       position="relative"
+      whiteSpace="nowrap"
       onClick={onClick}
     >
       <NavLink
@@ -369,14 +379,14 @@ const MenuItem = ({ to, children, isActive, onClick, noHoverEffect }) => {
       >
         <Text
           as="span"
-          className={`relative text-xl w-fit block ${
+          className={`relative w-fit block ${
             !noHoverEffect
               ? isActive
                 ? "after:block after:content-[''] after:absolute after:h-[3px] after:bg-[#58CDFF] after:w-full after:scale-x-100"
                 : "after:block after:content-[''] after:absolute after:h-[3px] after:bg-[#ffffff] after:w-full after:scale-x-0 hover:after:scale-x-100"
               : ""
           } after:transition after:duration-300 after:origin-center`}
-          fontSize="18px"
+          fontSize={{ base: "15px", xl: "16px" }}
           transition="color 0.3s"
           _hover={{
             color: isActive ? "#58CDFF" : "#ffffff",
