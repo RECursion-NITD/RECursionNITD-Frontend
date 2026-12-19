@@ -1,8 +1,8 @@
-import { useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import { FaFacebook, FaLinkedin, FaPhoneAlt } from "react-icons/fa";
 import { motion, useReducedMotion } from "framer-motion";
 
-// Measure the stationary grid cell so the card's tilt never feeds back into the pointer position.
+// Measure the stationary node, independent of the portrait's parallax.
 function trackPointer(event) {
   if (event.pointerType === "touch") return;
   const cell = event.currentTarget;
@@ -13,8 +13,13 @@ function trackPointer(event) {
   cell.style.setProperty("--member-y", y);
 }
 
-export default function MemberCard({ member, index }) {
-  const [open, setOpen] = useState(false);
+export default function MemberCard({
+  member,
+  index,
+  open,
+  setOpen,
+  connected,
+}) {
   const button = useRef(null);
   const detailsId = useId();
   const reduceMotion = useReducedMotion();
@@ -40,6 +45,8 @@ export default function MemberCard({ member, index }) {
     <motion.li
       className="member-slot"
       data-open={open}
+      data-connected={connected}
+      data-node={index}
       onPointerEnter={(event) => {
         if (hasDetails && event.pointerType === "mouse") setOpen(true);
       }}
@@ -60,8 +67,8 @@ export default function MemberCard({ member, index }) {
         }
       }}
       onPointerMove={reduceMotion ? undefined : trackPointer}
-      initial={reduceMotion ? false : { opacity: 0.65, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={reduceMotion ? false : { opacity: 0.45 }}
+      whileInView={{ opacity: 1 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{
         duration: 0.36,
@@ -85,7 +92,7 @@ export default function MemberCard({ member, index }) {
               }}
               onClick={(event) => {
                 event.currentTarget.focus();
-                setOpen((current) => !current);
+                setOpen(!open);
               }}
             />
           )}

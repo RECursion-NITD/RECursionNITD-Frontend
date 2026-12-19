@@ -3,8 +3,7 @@ import { getTeam, getAlumni } from "../../api/team";
 import useLoading from "../../hooks/useLoading";
 import Loader from "../Loader";
 import AlumniCard from "./AlumniCard";
-import MemberCard from "./MemberCard";
-import "./member-grid.css";
+import BatchConstellation from "./BatchConstellation";
 import { getCurrentSessionBatch } from "../../utils/batch";
 import teamHeaderFallback from "../../assets/images/team.jpeg";
 import {
@@ -195,25 +194,7 @@ const Team = () => {
           </Box>
 
           {activeBatches.map((year) => (
-            <Box
-              as="section"
-              aria-labelledby={`batch-${year}`}
-              key={year}
-              mt={{ base: 10, md: 16 }}
-            >
-              <header className="member-batch">
-                <h2 id={`batch-${year}`}>Batch of {year}</h2>
-              </header>
-              <ul className="member-grid">
-                {team[year].map((member, index) => (
-                  <MemberCard
-                    key={member.id ?? index}
-                    member={member}
-                    index={index}
-                  />
-                ))}
-              </ul>
-            </Box>
+            <BatchConstellation key={year} year={year} members={team[year]} />
           ))}
         </Box>
       </Box>
