@@ -46,7 +46,7 @@ const Events = () => {
 
   return (
     <div className="w-full min-h-[92vh] pt-24 pb-20 px-4 sm:px-8">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="glass-panel rounded-3xl p-6 sm:p-8 mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -107,7 +107,7 @@ const Events = () => {
               </button>
             </div>
           ) : data?.results?.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="mx-auto grid max-w-[17rem] grid-cols-1 gap-5 sm:max-w-xl sm:grid-cols-2 md:max-w-3xl md:grid-cols-3 lg:max-w-none lg:grid-cols-[repeat(4,minmax(0,15rem))] lg:justify-between">
               {data.results.map((event, key) => (
                 <EventCard key={event.id ?? key} event={event} />
               ))}
