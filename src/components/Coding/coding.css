@@ -46,3 +46,15 @@
 .coding-scope button {
   margin-top: 0;
 }
+
+.coding-scope textarea {
+  height: auto;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+
+.coding-scope textarea.tc-multiline {
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
