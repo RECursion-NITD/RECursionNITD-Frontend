@@ -153,8 +153,8 @@ const Footer = () => {
 
       {/* Footer Bottom */}
       <div className="max-w-7xl mx-auto mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-        <p>Developed &amp; designed with ❤️ by Web Team 24-25</p>
-        <p>© {new Date().getFullYear()} RECursion. All Rights Reserved.</p>
+        <p>Developed &amp; designed with ❤️ by WebD Team 27-28</p>
+        <p>© 2027 RECursion. All rights reserved.</p>
       </div>
     </footer>
   );
