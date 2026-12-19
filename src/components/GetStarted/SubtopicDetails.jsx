@@ -29,6 +29,7 @@ import {
 } from "react-icons/fa";
 import { getSubTopicDetails } from "../../api/getStarted";
 import useContent from "../../hooks/useContent";
+import { useProgress } from "./LessonProgress";
 import "../Coding/coding.css";
 
 const MermaidDiagram = React.lazy(() => import("../Common/MermaidDiagram"));
@@ -224,6 +225,7 @@ const difficultyColors = {
 
 const SubtopicDetails = ({ subtopicId }) => {
   const { contents, subTopicSelected } = useContent();
+  const { completed, toggle, pending, failed, retry } = useProgress();
   const activeId = subtopicId || subTopicSelected;
   const [subtopic, setSubtopic] = useState(null);
   const [loadingSub, setLoadingSub] = useState(true);
@@ -306,6 +308,25 @@ const SubtopicDetails = ({ subtopicId }) => {
     );
   }
 
+  const done = completed?.has(subtopic.id);
+  const completionButton = (
+    <Button
+      size="sm"
+      minH="40px"
+      borderRadius="xl"
+      variant="outline"
+      color={done ? "#52e0bc" : "#87dcff"}
+      bg={done ? "rgba(82,224,188,0.12)" : "rgba(88,205,255,0.08)"}
+      _hover={{ bg: "whiteAlpha.200" }}
+      leftIcon={<FaCheckCircle />}
+      aria-pressed={failed ? undefined : !!done}
+      isDisabled={!failed && (!completed || pending.has(subtopic.id))}
+      onClick={failed ? retry : () => toggle(subtopic.id)}
+    >
+      {failed ? "Retry loading progress" : done ? "Completed · Undo" : "Mark as complete"}
+    </Button>
+  );
+
   return (
     <div
       className={
@@ -362,6 +383,8 @@ const SubtopicDetails = ({ subtopicId }) => {
           </a>
         )}
       </Flex>
+
+      <Box mt={4}>{completionButton}</Box>
 
       {/* Notes Content */}
       <div className="pt-8 space-y-5">
@@ -648,6 +671,8 @@ const SubtopicDetails = ({ subtopicId }) => {
           </Flex>
         </Box>
       )}
+
+      <Box mt={8}>{completionButton}</Box>
 
       {/* Prev / Next Navigation */}
       {(prevSub || nextSub) && (

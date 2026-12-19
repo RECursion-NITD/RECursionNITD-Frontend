@@ -1,8 +1,7 @@
-/* eslint-disable */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { getEvents, FilterSearchEvents, getNextEvents } from "../../api/events";
-import useLoading from "../../hooks/useLoading";
+import { FilterSearchEvents } from "../../api/events";
+import Pagination, { apiPageCount } from "../Pagination";
 import Loader from "../Loader";
 import FilterEvent from "./FilterEvent";
 import { EditIcon } from "@chakra-ui/icons";
@@ -12,53 +11,42 @@ import { ROLES } from "../../utils/roles";
 import { FaCalendarAlt } from "react-icons/fa";
 
 const Events = () => {
-  const [Events, setEvents] = useState([]);
-  const { loading, setLoading } = useLoading();
-  const [SearchQuery, setSearchQuery] = useState("");
-  const [EventType, setEventType] = useState("All");
+  const [data, setData] = useState(null);
+  const [draft, setDraft] = useState("");
+  const [query, setQuery] = useState({ type: "All", search: "", page: 1 });
+  const [status, setStatus] = useState("loading");
+  const resultsRef = useRef(null);
   const { user } = useAuth();
 
-  const FilterSearchHandler = () => {
-    setLoading(true);
-    FilterSearchEvents(EventType, SearchQuery)
+  useEffect(() => {
+    let active = true;
+    setStatus("loading");
+    FilterSearchEvents(query.type, query.search, query.page)
       .then((response) => {
-        setEvents(response);
-        setLoading(false);
-        setSearchQuery("");
+        if (active) {
+          setData(response);
+          setStatus("ready");
+        }
       })
-      .catch((err) => {
-        console.error(err);
-        setLoading(false);
+      .catch(() => {
+        if (active) setStatus("error");
       });
+    return () => {
+      active = false;
+    };
+  }, [query]);
+
+  const applyFilters = (type) =>
+    setQuery({ type, search: draft.trim(), page: 1 });
+  const turnPage = (page) => {
+    setQuery({ ...query, page });
+    resultsRef.current.focus({ preventScroll: true });
+    resultsRef.current.scrollIntoView({ block: "start" });
   };
 
-  useEffect(() => {
-    setLoading(true);
-    getEvents()
-      .then((response) => {
-        setEvents(response);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        setLoading(false);
-      });
-  }, []);
-
-  useEffect(() => {
-    FilterSearchHandler();
-  }, [EventType]);
-
-  const NextEvents = async (url) => {
-    const results = await getNextEvents(url);
-    setEvents(results);
-  };
-
-  return loading ? (
-    <Loader />
-  ) : (
+  return (
     <div className="w-full min-h-[92vh] pt-24 pb-20 px-4 sm:px-8">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="glass-panel rounded-3xl p-6 sm:p-8 mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -68,10 +56,11 @@ const Events = () => {
               </div>
               <div>
                 <h1 className="gradient-heading text-3xl sm:text-4xl font-extrabold font-head">
-                  Events &amp; Contests
+                  Events
                 </h1>
                 <p className="text-slate-400 text-sm mt-1">
-                  Classes, coding competitions, workshops, and community sessions.
+                  Classes, coding competitions, workshops, and community
+                  sessions.
                 </p>
               </div>
             </div>
@@ -87,48 +76,59 @@ const Events = () => {
           </div>
 
           <FilterEvent
-            EventType={EventType}
-            setEventType={setEventType}
-            SearchQuery={SearchQuery}
-            setSearchQuery={setSearchQuery}
-            FilterSearchHandler={FilterSearchHandler}
+            EventType={query.type}
+            setEventType={applyFilters}
+            SearchQuery={draft}
+            setSearchQuery={setDraft}
+            FilterSearchHandler={() => applyFilters(query.type)}
           />
         </div>
 
         {/* Events Grid */}
-        {Events?.results?.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Events.results.map((event, key) => (
-              <EventCard key={event.id ?? key} event={event} />
-            ))}
-          </div>
-        ) : (
-          <div className="glass-panel rounded-2xl p-12 text-center text-slate-400">
-            No events found for the selected filter.
-          </div>
-        )}
+        <section
+          aria-label="Event results"
+          ref={resultsRef}
+          tabIndex={-1}
+          className="scroll-mt-24"
+        >
+          {status === "loading" ? (
+            <Loader />
+          ) : status === "error" ? (
+            <div
+              role="alert"
+              className="glass-panel rounded-2xl p-8 text-center"
+            >
+              <p>Couldn’t load these events.</p>
+              <button
+                className="glass-btn-outline mt-3 rounded-xl px-4 py-2"
+                onClick={() => setQuery({ ...query })}
+              >
+                Try again
+              </button>
+            </div>
+          ) : data?.results?.length > 0 ? (
+            <div className="mx-auto grid max-w-[17rem] grid-cols-1 gap-5 sm:max-w-xl sm:grid-cols-2 md:max-w-3xl md:grid-cols-3 lg:max-w-none lg:grid-cols-[repeat(4,minmax(0,15rem))] lg:justify-between">
+              {data.results.map((event, key) => (
+                <EventCard key={event.id ?? key} event={event} />
+              ))}
+            </div>
+          ) : (
+            <div className="glass-panel rounded-2xl p-12 text-center text-slate-400">
+              No events found for the selected filter.
+            </div>
+          )}
 
-        {/* Pagination */}
-        {(Events?.previous || Events?.next) && (
-          <div className="flex items-center justify-center gap-4 mt-10">
-            {Events?.previous && (
-              <button
-                className="glass-btn-outline px-6 py-2.5 rounded-xl text-sm"
-                onClick={() => NextEvents(Events.previous)}
-              >
-                Previous
-              </button>
-            )}
-            {Events?.next && (
-              <button
-                className="glass-btn-primary px-6 py-2.5 rounded-xl text-sm"
-                onClick={() => NextEvents(Events.next)}
-              >
-                Next
-              </button>
-            )}
-          </div>
-        )}
+          {status === "ready" && (data?.previous || data?.next) && (
+            <div className="mt-8">
+              <Pagination
+                label="Event pages"
+                page={query.page}
+                totalPages={apiPageCount(data, query.page)}
+                onPageChange={turnPage}
+              />
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

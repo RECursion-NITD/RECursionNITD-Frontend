@@ -1,83 +1,70 @@
-import React, { useEffect, useState } from "react";
-import { getUserProfile } from "../../api/userInfo";
-/* eslint-disable */
+import React from "react";
 import { Link } from "react-router-dom";
-import { Avatar } from "@chakra-ui/react";
-import profile from "../../assets/images/default_profile.png";
-import { FaArrowRight } from "react-icons/fa";
+import { FiArrowUpRight, FiLayers } from "react-icons/fi";
+import { FaAmazon, FaMicrosoft, FaGoogle } from "react-icons/fa";
+
+const companyMarks = {
+  amazon: FaAmazon,
+  microsoft: FaMicrosoft,
+  google: FaGoogle,
+};
+const postedDate = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
 
 const IECard = ({ interview }) => {
-  const [profileImage, setProfileImage] = useState(null);
-
-  useEffect(() => {
-    const fetchProfileImage = async () => {
-      try {
-        if (interview.user.username) {
-          const data = await getUserProfile(interview.user.username);
-          setProfileImage(data.image);
-        }
-      } catch (error) {
-        console.error("Error fetching profile image:", error);
-      }
-    };
-    fetchProfileImage();
-  }, [interview.user.username]);
-
-  const getYear = (created_at) => {
-    return new Date(created_at).getFullYear();
-  };
-
-  const getDate = (created_at) => {
-    const monthNames = [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ];
-    const date = new Date(created_at);
-    return `${date.getDate()} ${monthNames[date.getMonth()]}, ${date.getFullYear()}`;
-  };
+  const company = interview.company?.trim() || "Company unspecified";
+  const Mark = companyMarks[company.toLowerCase()];
+  const initials = company
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+  const created = interview.created_at && new Date(interview.created_at);
+  const rounds = interview.no_of_Rounds;
+  const author = interview.user?.username;
 
   return (
-    <Link to={`/experience/detail/${interview.id}`} className="block group">
-      <div className="glass-card glass-card-hover rounded-2xl p-5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4 min-w-0">
-          <Avatar
-            src={profileImage || profile}
-            name={interview.user.username}
-            size="md"
-            border="2px solid rgba(88, 205, 255, 0.4)"
-            className="shrink-0"
-          />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h3 className="text-base sm:text-lg font-bold font-head text-white group-hover:text-[#58CDFF] transition-colors truncate">
-                {interview.company} Interview Experience {getYear(interview.created_at)}
-              </h3>
-              {interview.role_Type && (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#58CDFF]/15 text-[#58CDFF] border border-[#58CDFF]/30">
-                  {interview.role_Type}
-                </span>
-              )}
-            </div>
-            <p className="text-xs sm:text-sm text-slate-400">
-              Posted by <span className="text-slate-200 font-medium">{interview.user.username}</span> ·{" "}
-              {getDate(interview.created_at)}
-            </p>
-          </div>
+    <li>
+      <Link className="archive-entry" to={`/experience/detail/${interview.id}`}>
+        <span className="archive-monogram" aria-hidden="true">
+          {Mark ? <Mark /> : initials}
+        </span>
+        <div className="archive-position">
+          <h3>{company}</h3>
+          <p>{interview.job_Profile}</p>
         </div>
-
-        <FaArrowRight className="text-slate-400 group-hover:text-[#58CDFF] group-hover:translate-x-1 transition-all shrink-0" />
-      </div>
-    </Link>
+        <div className="archive-format">
+          {interview.role_Type && (
+            <span
+              className="archive-role"
+              data-intern={interview.role_Type === "Internship"}
+            >
+              {interview.role_Type}
+            </span>
+          )}
+          {rounds > 0 && (
+            <span className="archive-rounds">
+              <FiLayers aria-hidden="true" /> {rounds}{" "}
+              {Number(rounds) === 1 ? "round" : "rounds"}
+            </span>
+          )}
+        </div>
+        <div className="archive-byline">
+          {author && <span>By {author}</span>}
+          {created && !Number.isNaN(created.getTime()) && (
+            <time dateTime={interview.created_at}>
+              Posted {postedDate.format(created)}
+            </time>
+          )}
+        </div>
+        <span className="archive-year">{interview.year}</span>
+        <FiArrowUpRight className="archive-row-arrow" aria-hidden="true" />
+      </Link>
+    </li>
   );
 };
 

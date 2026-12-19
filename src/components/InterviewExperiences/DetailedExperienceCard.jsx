@@ -16,8 +16,9 @@ import {
   Textarea,
   useToast,
 } from "@chakra-ui/react";
+import { FiArrowLeft, FiCheckCircle } from "react-icons/fi";
 import useAuth from "../../hooks/useAuth";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { approveExperience, rejectExperience } from "../../api/experiences";
 import { getApiError } from "../../utils/getApiError";
 
@@ -71,92 +72,81 @@ const DetailedExperienceCard = ({ experience }) => {
     }
   };
 
-  const getDate = (created_at) => {
-    const monthNames = [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ];
-    const date = new Date(created_at);
-    return `${date.getDate()} ${monthNames[date.getMonth()]}, ${date.getFullYear()}`;
-  };
-
+  const posted = experience.created_at && new Date(experience.created_at);
   return (
-    <div className="glass-panel rounded-3xl p-6 sm:p-8 text-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 className="gradient-heading font-head font-extrabold text-2xl sm:text-3xl">
-          {experience?.company} Interview Experience
+    <article className="story-article">
+      <header className="story-title">
+        <Link className="story-back" to="/experience">
+          <FiArrowLeft /> Interview experiences
+        </Link>
+        <h1>
+          {experience.company}{" "}
+          <em>{experience.job_Profile || "Interview experience"}</em>
         </h1>
-        <span
-          className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-            experience?.verification_Status === "Approved"
-              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
-              : "bg-amber-500/15 text-amber-300 border-amber-500/35"
-          }`}
-        >
-          {experience?.verification_Status === "Approved"
-            ? "✔️ Verified"
-            : "⏳ Admin Verification Pending"}
-        </span>
-      </div>
-
-      {/* Metadata Card */}
-      <div className="glass-card rounded-2xl p-5 mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-        <div>
-          <span className="text-slate-400">Company: </span>
-          <span className="font-semibold text-white">{experience?.company}</span>
+        <div className="story-facts">
+          {experience.role_Type && (
+            <span
+              className="archive-role"
+              data-intern={experience.role_Type === "Internship"}
+            >
+              {experience.role_Type}
+            </span>
+          )}
+          {experience.year && <span>{experience.year}</span>}
+          {experience.no_of_Rounds > 0 && (
+            <span>
+              {experience.no_of_Rounds}{" "}
+              {Number(experience.no_of_Rounds) === 1 ? "round" : "rounds"}
+            </span>
+          )}
         </div>
-        <div>
-          <span className="text-slate-400">No. of Rounds: </span>
-          <span className="font-semibold text-white">{experience?.no_of_Rounds}</span>
+        <div className="story-byline">
+          <span>
+            By <strong>{experience.user?.username}</strong>
+          </span>
+          {posted && !Number.isNaN(posted.getTime()) && (
+            <time dateTime={experience.created_at}>
+              {posted.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </time>
+          )}
+          <span className="story-status">
+            {experience.verification_Status === "Approved" ? (
+              <>
+                <FiCheckCircle /> Verified
+              </>
+            ) : (
+              experience.verification_Status
+            )}
+          </span>
         </div>
-
-        <div>
-          <span className="text-slate-400">Role: </span>
-          <span className="font-semibold text-white">{experience?.job_Profile}</span>
-        </div>
-        <div>
-          <span className="text-slate-400">Type: </span>
-          <span className="font-semibold text-[#58CDFF]">{experience?.role_Type}</span>
-        </div>
-      </div>
-
-      <p className="text-xs sm:text-sm text-slate-400 pb-4 mb-5 border-b border-white/10">
-        Posted by{" "}
-        <span className="text-white font-medium">{experience?.user?.username}</span> on{" "}
-        {experience?.created_at ? getDate(experience.created_at) : ""}
-      </p>
-
-      <div className="markdown-style">
+      </header>
+      <div className="story-copy markdown-style">
         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
           {experience?.interview_Questions}
         </ReactMarkdown>
       </div>
 
-      <div className="flex justify-end p-4 gap-4">
-        {user && user.role != 3 && experience?.verification_Status !== "Approved" && (
-          <>
-            <Button colorScheme="green" onClick={handleApprove}>
-              Accept
-            </Button>
-            <Button colorScheme="red" onClick={onOpen}>
-              Reject
-            </Button>
-          </>
-        )}
+      <div className="story-actions">
+        {user &&
+          user.role != 3 &&
+          experience?.verification_Status !== "Approved" && (
+            <>
+              <Button colorScheme="green" onClick={handleApprove}>
+                Accept
+              </Button>
+              <Button colorScheme="red" onClick={onOpen}>
+                Reject
+              </Button>
+            </>
+          )}
         {user && user.username === experience?.user?.username && (
           <Button
-            className="glass-btn-primary"
-            bg="linear-gradient(135deg, #58CDFF 0%, #34AAFF 100%)"
+            className="archive-share"
+            bg="var(--archive-blue)"
             color="#04111D"
             fontWeight="bold"
             borderRadius="xl"
@@ -197,7 +187,7 @@ const DetailedExperienceCard = ({ experience }) => {
           </ModalFooter>
         </ModalContent>
       </Modal>
-    </div>
+    </article>
   );
 };
 

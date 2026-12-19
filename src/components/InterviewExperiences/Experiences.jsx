@@ -1,189 +1,146 @@
-/* eslint-disable */
-import React, { useEffect, useState } from "react";
-import { GetNextExperiences, SearchExp } from "../../api/experiences";
-import useLoading from "../../hooks/useLoading";
-import Loader from "../Loader";
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { FiEdit3, FiSearch } from "react-icons/fi";
+import { SearchExp } from "../../api/experiences";
+import classroom from "../../assets/images/Codingclasses.jpg";
+import Pagination, { apiPageCount } from "../Pagination";
 import IECard from "./IECard";
 import SearchExperiences from "./SearchExperiences";
-import { FaBriefcase } from "react-icons/fa";
+import "./experiences.css";
 
 const Experiences = () => {
-  const [InterviewExperiences, setInterviewExperiences] = useState();
-  const { loading, setLoading } = useLoading();
-
+  const [company, setCompany] = useState("");
+  const [role, setRole] = useState("");
   const [search, setSearch] = useState("");
-  const [Company, setCompany] = useState(null);
-  const [InterviewType, setInterviewType] = useState(null);
-  const [selectedCompany, setSelectedCompany] = useState(null);
-  const [loadError, setLoadError] = useState("");
-
-  const FilterHandler = () => {
-    setLoading(true);
-    setLoadError("");
-    SearchExp(Company, InterviewType, search)
-      .then((response) => {
-        setInterviewExperiences(response);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Failed to load interview experiences:", err);
-        setInterviewExperiences(undefined);
-        setLoadError("Unable to load interview experiences. Please try again.");
-        setLoading(false);
-      });
-  };
+  const [page, setPage] = useState(1);
+  const [draft, setDraft] = useState(search);
+  const [data, setData] = useState(null);
+  const [status, setStatus] = useState("loading");
+  const [attempt, setAttempt] = useState(0);
+  const resultsRef = useRef(null);
+  const filtered = Boolean(company || role || search);
 
   useEffect(() => {
-    FilterHandler();
-  }, [Company, InterviewType]);
+    let active = true;
+    setStatus("loading");
+    const terms = [company, search].filter(Boolean).join(" ");
+    SearchExp(null, role, terms, page)
+      .then((response) => {
+        if (!Array.isArray(response?.results)) throw new Error("Invalid page");
+        if (active) {
+          setData(response);
+          setStatus("ready");
+        }
+      })
+      .catch(() => {
+        if (active) setStatus("error");
+      });
+    return () => {
+      active = false;
+    };
+  }, [company, role, search, page, attempt]);
 
-  const NextExperiences = async (url) => {
-    try {
-      const results = await GetNextExperiences(url);
-      setInterviewExperiences(results);
-      setLoadError("");
-    } catch (err) {
-      console.error("Failed to load the next page of interview experiences:", err);
-      setLoadError("Unable to load interview experiences. Please try again.");
-    }
+  const changeFilters = (changes) => {
+    setSearch(draft.trim());
+    setCompany(changes.company ?? company);
+    setRole(changes.type ?? role);
+    setPage(1);
   };
 
-  const companies = [
-    "Microsoft",
-    "Adobe",
-    "Wells Fargo",
-    "BNY",
-    "Texas Instruments",
-    "Oracle",
-    "JP Morgan",
-  ];
-
-  const handleCompanyClick = (company) => {
-    setSelectedCompany(company);
-    setCompany(company);
-    if (company === null) {
-      setSearch("");
-    }
+  const reset = () => {
+    setDraft("");
+    setCompany("");
+    setRole("");
+    setSearch("");
+    setPage(1);
   };
 
-  return loading ? (
-    <Loader />
-  ) : (
-    <div className="w-full min-h-[92vh] pt-24 pb-20 px-4 sm:px-8">
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 items-start">
-        {/* Main Feed */}
-        <div className="w-full lg:flex-1 min-w-0">
-          {/* Header */}
-          <div className="glass-panel rounded-3xl p-6 sm:p-8 mb-6">
-            <div className="flex items-center gap-3.5 mb-3">
-              <div className="p-3 rounded-2xl bg-[#58CDFF]/15 border border-[#58CDFF]/30 text-[#58CDFF]">
-                <FaBriefcase size={22} />
-              </div>
-              <div>
-                <h1 className="gradient-heading font-head font-extrabold text-3xl sm:text-4xl">
-                  Interview Experiences
-                </h1>
-                <p className="text-slate-400 font-sub italic text-sm mt-1">
-                  Nothing ever becomes real&apos;til it is experienced — John Keats
-                </p>
-              </div>
-            </div>
+  const turnPage = (number) => {
+    setPage(number);
+    resultsRef.current?.focus({ preventScroll: true });
+    resultsRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  };
 
-            <SearchExperiences
-              search={search}
-              setInterviewExperiences={setInterviewExperiences}
-              setSearch={setSearch}
-              setCompany={setCompany}
-              setInterviewType={setInterviewType}
-              FilterHandler={FilterHandler}
-              Company={Company}
-              InterviewType={InterviewType}
-            />
-          </div>
+  return (
+    <main className="experience-archive">
+      <header className="archive-hero">
+        <div className="archive-photo" aria-hidden="true">
+          <img src={classroom} alt="" />
+        </div>
+        <div className="archive-width archive-intro">
+          <h1>
+            Interview <em>Experiences</em>
+          </h1>
+          <p>
+            Explore the roles, questions and interview rounds shared by the NIT
+            Durgapur community.
+          </p>
+          <Link className="archive-share" to="/experience/add">
+            <FiEdit3 aria-hidden="true" /> Share an experience
+          </Link>
+        </div>
+      </header>
 
-          {/* Cards List */}
-          <div className="space-y-4">
-            {loadError ? (
-              <div
-                role="alert"
-                className="glass-panel rounded-2xl p-10 text-center text-red-300"
-              >
-                {loadError}
-              </div>
-            ) : InterviewExperiences?.results?.length > 0 ? (
-              InterviewExperiences.results.map((interview, id) => (
-                <IECard key={interview.id ?? id} interview={interview} />
-              ))
-            ) : (
-              <div className="glass-panel rounded-2xl p-10 text-center text-slate-400">
-                No interview experiences matched your search.
-              </div>
-            )}
-          </div>
-
-          {/* Pagination */}
-          {(InterviewExperiences?.previous || InterviewExperiences?.next) && (
-            <div className="flex justify-center items-center gap-4 mt-8">
-              {InterviewExperiences?.previous && (
-                <button
-                  className="glass-btn-outline px-6 py-2.5 rounded-xl text-sm"
-                  onClick={() => NextExperiences(InterviewExperiences.previous)}
-                >
-                  Previous
-                </button>
-              )}
-              {InterviewExperiences?.next && (
-                <button
-                  className="glass-btn-primary px-6 py-2.5 rounded-xl text-sm"
-                  onClick={() => NextExperiences(InterviewExperiences.next)}
-                >
-                  Next
-                </button>
-              )}
-            </div>
+      <section
+        className="archive-width archive-library"
+        aria-labelledby="archive-heading"
+      >
+        <div className="archive-section-heading">
+          <h2 id="archive-heading" ref={resultsRef} tabIndex={-1}>
+            Browse experiences
+          </h2>
+          {status === "ready" && (
+            <span role="status">
+              {data.count.toLocaleString()}{" "}
+              {data.count === 1 ? "experience" : "experiences"}
+            </span>
           )}
         </div>
+        <SearchExperiences
+          {...{ draft, setDraft, company, role, changeFilters }}
+        />
 
-        {/* Desktop Sidebar: Companies */}
-        <aside className="hidden 900px:block w-full lg:w-80 shrink-0 sticky top-24">
-          <div className="glass-panel rounded-3xl p-6">
-            <h2 className="text-white font-head font-bold text-base mb-1">
-              Filter by Company
-            </h2>
-            <p className="text-xs text-slate-400 mb-4">
-              Quickly explore experiences from top recruiters
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
-                  selectedCompany === null
-                    ? "glass-btn-primary"
-                    : "glass-pill text-slate-300 hover:text-white hover:border-[#58CDFF]/40"
-                }`}
-                onClick={() => handleCompanyClick(null)}
-              >
-                All
-              </button>
-              {companies.map((company, idx) => (
-                <button
-                  type="button"
-                  key={idx}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
-                    selectedCompany === company
-                      ? "glass-btn-primary"
-                      : "glass-pill text-slate-300 hover:text-white hover:border-[#58CDFF]/40"
-                  }`}
-                  onClick={() => handleCompanyClick(company)}
-                >
-                  {company}
-                </button>
-              ))}
-            </div>
+        {status === "loading" ? (
+          <div className="archive-message" role="status">
+            Loading experiences…
           </div>
-        </aside>
-      </div>
-    </div>
+        ) : status === "error" ? (
+          <div className="archive-message" role="alert">
+            <h3>Couldn’t load these experiences</h3>
+            <button onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+            {(filtered || page > 1) && (
+              <button onClick={reset}>View all experiences</button>
+            )}
+          </div>
+        ) : data.results.length ? (
+          <>
+            <ul className="archive-list">
+              {data.results.map((interview) => (
+                <IECard key={interview.id} interview={interview} />
+              ))}
+            </ul>
+            {(data.previous || data.next) && (
+              <div className="mt-8">
+                <Pagination label="Interview experience pages" page={page}
+                  totalPages={apiPageCount(data, page)} onPageChange={turnPage} />
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="archive-message" role="status">
+            <FiSearch aria-hidden="true" />
+            <h3>
+              {filtered ? "No matching experiences" : "No experiences yet"}
+            </h3>
+            {filtered ? (
+              <button onClick={reset}>Clear filters</button>
+            ) : (
+              <Link to="/experience/add">Share the first experience</Link>
+            )}
+          </div>
+        )}
+      </section>
+    </main>
   );
 };
 

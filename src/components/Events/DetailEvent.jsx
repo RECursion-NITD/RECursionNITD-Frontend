@@ -6,7 +6,7 @@ import Loader from "../Loader";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
-import { format } from "date-fns";
+import { formatEventDuration, formatEventTime } from "./eventTime";
 import { Box, Image } from "@chakra-ui/react";
 import {
   FaArrowLeft,
@@ -17,11 +17,6 @@ import {
   FaClock,
   FaMapMarkerAlt,
 } from "react-icons/fa";
-
-function formatDate(inputDate) {
-  const date = new Date(inputDate);
-  return format(date, "MMM. dd, yy, h a");
-}
 
 const DetailEvent = () => {
   const { loading, setLoading } = useLoading();
@@ -50,14 +45,18 @@ const DetailEvent = () => {
     {
       icon: FaCalendarCheck,
       label: "Start Time",
-      value: event?.start_time ? formatDate(event.start_time) : null,
+      value: event?.start_time ? formatEventTime(event.start_time) : null,
     },
     {
       icon: FaCalendarMinus,
       label: "End Time",
-      value: event?.end_time ? formatDate(event.end_time) : null,
+      value: event?.end_time ? formatEventTime(event.end_time) : null,
     },
-    { icon: FaClock, label: "Duration", value: event?.duration },
+    {
+      icon: FaClock,
+      label: "Duration",
+      value: formatEventDuration(event?.start_time, event?.end_time),
+    },
     { icon: FaMapMarkerAlt, label: "Venue", value: event?.venue },
   ];
 

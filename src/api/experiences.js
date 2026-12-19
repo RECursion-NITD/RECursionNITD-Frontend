@@ -30,17 +30,6 @@ export const GetExperiences = async () => {
   return data;
 };
 
-// Not written in axios because next is having the whole link. Should try to think of an approach.
-
-export const GetNextExperiences = async (next) => {
-  const response = await fetch(next, {
-    method: "GET",
-    headers: getAuthHeaders(false),
-  });
-  const data = await response.json();
-  return data;
-};
-
 export const GetDetailExperience = async (experienceId) => {
   const response = await axios.get(
     `${API_ROUTES.EXPERIENCES}/${experienceId}`,
@@ -52,8 +41,8 @@ export const GetDetailExperience = async (experienceId) => {
 
   return data;
 };
-export const SearchExp = async (Company, RoleType, search) => {
-  const params = new URLSearchParams();
+export const SearchExp = async (Company, RoleType, search, page = 1) => {
+  const params = new URLSearchParams({ page });
   
   if (search && search.trim() !== "") {
     params.append("search", search);

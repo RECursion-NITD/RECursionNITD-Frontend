@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
 }
 
@@ -46,7 +46,7 @@
 .leaderboard-platform-switch {
   display: flex;
   background: rgba(6, 9, 19, 0.6);
-  padding: 4px;
+  padding: 3px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   gap: 4px;
@@ -57,8 +57,8 @@
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  flex-shrink: 0;
-  flex-wrap: nowrap;
+  flex: 1;
+  min-width: 0;
 }
 
 .custom-toggle-container {
@@ -115,8 +115,8 @@
 }
 
 .leaderboard-search-group {
-  max-width: 220px;
-  flex-shrink: 0;
+  max-width: 240px;
+  min-width: 0;
 }
 
 .leaderboard-sync-btn {
@@ -199,7 +199,7 @@
   .leaderboard-controls-flex {
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
+    gap: 8px;
   }
 
   .leaderboard-controls-left {
@@ -216,26 +216,11 @@
 
   .leaderboard-search-group {
     flex: 1 1 auto;
-    max-width: none !important;
+    max-width: none;
   }
 }
 
 @media (max-width: 767px) {
-  .leaderboard-controls-card {
-    padding: 14px 14px;
-    margin-bottom: 18px !important;
-  }
-
-  .leaderboard-controls-flex {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-
-  .leaderboard-controls-left {
-    width: 100%;
-  }
-
   .leaderboard-platform-switch {
     width: 100%;
   }
@@ -245,26 +230,27 @@
   }
 
   .leaderboard-controls-right {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
   }
 
   .custom-toggle-container {
-    width: 100%;
-    justify-content: space-between;
-    padding: 10px 14px;
+    justify-content: center;
+    padding: 8px;
   }
 
-  .leaderboard-search-group {
-    width: 100% !important;
-    max-width: 100% !important;
+  .custom-toggle-container > p {
+    font-size: 0.8125rem;
+    margin-left: 8px;
+  }
+
+  .leaderboard-search-group input {
+    font-size: 0.875rem;
   }
 
   .leaderboard-sync-btn {
-    width: 100% !important;
-    justify-content: center;
+    grid-column: 1 / -1;
   }
 
   .leaderboard-col-coder {
@@ -274,5 +260,18 @@
   .leaderboard-table th,
   .leaderboard-table td {
     padding: 12px 10px !important;
+  }
+}
+
+@media (max-width: 479px) {
+  .custom-toggle-container {
+    padding-inline: 8px;
+  }
+  .custom-toggle-container > p {
+    font-size: 0.75rem;
+    margin-left: 6px;
+  }
+  .leaderboard-platform-switch button {
+    padding-inline: 4px;
   }
 }

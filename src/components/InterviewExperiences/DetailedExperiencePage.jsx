@@ -7,7 +7,8 @@ import Loader from "../Loader";
 import IECardblack from "./IECardblack";
 import DetailedExperienceCard from "./DetailedExperienceCard";
 import useAuth from "../../hooks/useAuth";
-import { FaArrowLeft } from "react-icons/fa";
+import "./experiences.css";
+import "./experience-story.css";
 
 const DetailedExperiencePage = () => {
   const { loading, setLoading } = useLoading();
@@ -55,46 +56,38 @@ const DetailedExperiencePage = () => {
   return loading ? (
     <Loader />
   ) : (
-    <div className="w-full min-h-[92vh] pt-24 pb-20 px-4 sm:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6">
-          <Link
-            to="/experience"
-            className="glass-btn-outline inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm"
-          >
-            <FaArrowLeft size={12} />
-            Back to Experiences
-          </Link>
-        </div>
-
+    <main className="experience-archive">
+      <div className="archive-width story-layout">
         {loadError ? (
-          <div
-            role="alert"
-            className="glass-panel rounded-2xl p-8 text-center text-red-300"
-          >
-            {loadError}
+          <div className="archive-message" role="alert">
+            <p>{loadError}</p>
+            <Link to="/experience">Back to experiences</Link>
           </div>
         ) : (
-          <div className="flex flex-col lg:flex-row gap-6 items-start">
-            <div className="w-full lg:flex-1 min-w-0">
+          experience && (
+            <>
               <DetailedExperienceCard experience={experience} />
-            </div>
-
-            <aside className="w-full lg:w-96 shrink-0 glass-panel rounded-3xl p-5 space-y-3">
-              <h2 className="text-base font-bold font-head text-[#58CDFF] pb-2 border-b border-white/10">
-                More Experiences
-              </h2>
-              {InterviewExperiences?.results?.slice(0, 6).map((interview, id) => {
-                if (String(interview.id) !== String(experienceId)) {
-                  return <IECardblack key={interview.id ?? id} interview={interview} />;
-                }
-                return null;
-              })}
-            </aside>
-          </div>
+              {InterviewExperiences?.results?.some(
+                (item) => String(item.id) !== experienceId
+              ) && (
+                <aside className="story-related">
+                  <h2>More experiences</h2>
+                  {InterviewExperiences.results
+                    .filter((item) => String(item.id) !== experienceId)
+                    .slice(0, 6)
+                    .map((item) => (
+                      <IECardblack key={item.id} interview={item} />
+                    ))}
+                  <Link to="/experience" className="story-back">
+                    Browse all experiences
+                  </Link>
+                </aside>
+              )}
+            </>
+          )
         )}
       </div>
-    </div>
+    </main>
   );
 };
 

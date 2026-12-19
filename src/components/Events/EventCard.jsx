@@ -4,32 +4,7 @@ import { Link } from "react-router-dom";
 import { FaClock, FaCalendarAlt, FaArrowRight } from "react-icons/fa";
 import FallbackImage from "../../assets/images/REC_BLACK_with_white_background.png";
 
-const formatDate = (inputDate) => {
-  const date = new Date(inputDate);
-  const months = [
-    "Jan.",
-    "Feb.",
-    "Mar.",
-    "Apr.",
-    "May",
-    "Jun.",
-    "Jul.",
-    "Aug.",
-    "Sept.",
-    "Oct.",
-    "Nov.",
-    "Dec.",
-  ];
-
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
-  const hour = date.getHours();
-  const period = hour >= 12 ? "p.m." : "a.m.";
-  const formattedHour = hour % 12 || 12;
-
-  return `${month} ${day}, ${year}, ${formattedHour} ${period}`;
-};
+import { formatEventDuration, formatEventTime } from "./eventTime";
 
 const MAX_TILT_DEG = 5;
 
@@ -40,6 +15,7 @@ const HOVER_SHADOW =
 
 const EventCard = ({ event }) => {
   const cardRef = useRef(null);
+  const duration = formatEventDuration(event.start_time, event.end_time);
 
   const handleMouseMove = (e) => {
     const card = cardRef.current;
@@ -94,43 +70,38 @@ const EventCard = ({ event }) => {
         }}
         className="relative glass-card rounded-2xl overflow-hidden flex flex-col h-full cursor-pointer group border border-white/12 border-b-[3px] border-b-white/10 hover:border-[#58CDFF]/45"
       >
-        {/* Image Frame */}
-        <div className="relative h-64 w-full bg-slate-900/70 overflow-hidden flex items-center justify-center border-b border-white/10">
-          <Image
-            src={event.image || FallbackImage}
-            alt={event.title || "RECursion Event Poster"}
-            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
-          />
-          
-        </div>
+        <Image
+          src={event.image || FallbackImage}
+          alt={event.title || "RECursion Event Poster"}
+          className="aspect-[4/5] w-full shrink-0 object-contain bg-slate-900/70"
+        />
 
         {/* Body */}
-        <div className="p-5 flex flex-col flex-1 justify-between">
-          <div>
-            <h3
-              className="text-lg font-bold font-head text-white group-hover:text-[#58CDFF] transition-colors mb-3 line-clamp-2"
-              title={event.title}
-            >
-              {event.title}
-            </h3>
+        <div className="flex flex-1 flex-col gap-2 border-t border-white/10 p-3">
+          <h3
+            className="text-[15px] leading-5 font-bold font-head text-white group-hover:text-[#58CDFF] transition-colors line-clamp-2 break-words [text-wrap:balance]"
+            title={event.title}
+          >
+            {event.title}
+          </h3>
 
-            <div className="space-y-2 text-xs sm:text-sm text-slate-300">
-              <div className="flex items-center gap-2">
-                <FaCalendarAlt className="text-[#58CDFF] shrink-0" size={13} />
-                <span>{formatDate(event.start_time)}</span>
-              </div>
-              {event.duration && (
-                <div className="flex items-center gap-2">
-                  <FaClock className="text-[#58CDFF] shrink-0" size={13} />
-                  <span>{event.duration}</span>
-                </div>
-              )}
+          <div className="mt-auto space-y-1.5 text-xs text-slate-300">
+            <div className="flex items-center gap-2">
+              <FaCalendarAlt className="text-[#58CDFF] shrink-0" size={13} />
+              <span className="[text-wrap:balance]">
+                {formatEventTime(event.start_time, event.end_time)}
+              </span>
             </div>
-          </div>
-
-          <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#58CDFF]">
-            <span>View Details</span>
-            <FaArrowRight className="transition-transform duration-200 group-hover:translate-x-1" />
+            <div className="flex items-center gap-2">
+              {duration && (
+                <>
+                  <FaClock className="text-[#58CDFF] shrink-0" size={13} />
+                  <span>{duration}</span>
+                </>
+              )}
+              <span className="sr-only">View Details</span>
+              <FaArrowRight className="ml-auto shrink-0 text-[#58CDFF] transition-transform duration-200 group-hover:translate-x-1" />
+            </div>
           </div>
         </div>
 
