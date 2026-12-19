@@ -1,470 +1,442 @@
-import React, { useEffect, useState } from "react";
-import {
-  Flex,
-  Heading,
-  Text,
-  Container,
-  Button,
-  Collapse,
-  Box,
-  IconButton,
-  useMediaQuery,
-} from "@chakra-ui/react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDownIcon, ChevronUpIcon } from "@chakra-ui/icons";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  TbArrowRight,
+  TbArrowsSort,
+  TbBinary,
+  TbBinaryTree,
+  TbBox,
+  TbBraces,
+  TbChevronDown,
+  TbCheck,
+  TbCircleCheckFilled,
+  TbChevronRight,
+  TbCode,
+  TbCpu,
+  TbDatabase,
+  TbFlag,
+  TbFlask,
+  TbGitBranch,
+  TbHash,
+  TbHierarchy,
+  TbMathFunction,
+  TbMathSymbols,
+  TbNetwork,
+  TbRoute,
+  TbSearch,
+  TbStack,
+  TbTerminal2,
+  TbWorld,
+  TbX,
+} from "react-icons/tb";
 import { getContents } from "../../api/getStarted";
-import useLoading from "../../hooks/useLoading";
+import LevelBadge from "./LevelBadge";
+import { useProgress } from "./LessonProgress";
 import Loader from "../Loader";
+import styles from "./Roadmap.module.css";
 
-const darkenColor = (hex, amount) => {
-  let color = hex.startsWith("#") ? hex.slice(1) : hex;
-  const num = parseInt(color, 16);
+const tracks = [
+  { id: "all", label: "All tracks" },
+  { id: "dsa", label: "DSA & CP" },
+  { id: "core", label: "CS Core & SWE" },
+];
 
-  let r = (num >> 16) - amount;
-  let g = ((num >> 8) & 0x00ff) - amount;
-  let b = (num & 0x0000ff) - amount;
+const topicIcons = [
+  [/c\+\+|programming/i, TbCode],
+  [/math/i, TbMathFunction],
+  [/number|hash/i, TbHash],
+  [/bitwise/i, TbBinary],
+  [/search/i, TbSearch],
+  [/sort/i, TbArrowsSort],
+  [/structures|memory/i, TbStack],
+  [/stl|string/i, TbBraces],
+  [/exponent|geometr/i, TbMathSymbols],
+  [/tree/i, TbBinaryTree],
+  [/graph|disjoint/i, TbNetwork],
+  [/recursion/i, TbGitBranch],
+  [/process/i, TbCpu],
+  [/sql|relational/i, TbDatabase],
+  [/protocol/i, TbWorld],
+  [/design/i, TbHierarchy],
+];
 
-  r = r < 0 ? 0 : r;
-  g = g < 0 ? 0 : g;
-  b = b < 0 ? 0 : b;
+const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+const lessonUrl = (id) => `/get_started/${id}`;
 
-  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, "0")}`;
-};
+function filterLevels(levels, query) {
+  if (!query) return levels;
 
-const ContentsPage = () => {
-  const [contents, setContents] = useState(null);
-  const { loading, setLoading } = useLoading();
-  const [visibleContainer, setVisibleContainer] = useState(null);
-  const [reduceContainerSize, setReduceContainerSize] = useState(false);
-  const [openTopic, setOpenTopic] = useState(null);
+  return levels
+    .map((level) => ({
+      ...level,
+      allTopics: level.topic,
+      topic: (level.topic ?? [])
+        .map((topic) => ({
+          ...topic,
+          allLessons: topic.subtopic,
+          subtopic: (topic.subtopic ?? []).filter((lesson) =>
+            `${level.Level_title} ${topic.Topic_title} ${lesson.sub_topic}`
+              .toLowerCase()
+              .includes(query)
+          ),
+        }))
+        .filter((topic) => topic.subtopic.length),
+    }))
+    .filter((level) => level.topic.length);
+}
 
-  const [isMobile] = useMediaQuery("(max-width: 1013px)");
-
-  const toggleVisibility = (index) => {
-    setVisibleContainer(visibleContainer === index ? null : index);
-    setReduceContainerSize((prevState) =>
-      prevState && visibleContainer === index ? false : true
-    );
-  };
-
-  const toggleTopic = (levelIndex, topicIndex) => {
-    const newOpenTopic = `level${levelIndex}_topic${topicIndex}`;
-    setOpenTopic((prev) => (prev === newOpenTopic ? "" : newOpenTopic));
-  };
-
-  useEffect(() => {
-    setLoading(true);
-    getContents().then((result) => {
-      setContents(result);
-      setLoading(false);
-    });
-  }, []);
-
-  if (loading) {
-    return <Loader />;
-  }
-
-  if (isMobile) {
-    return (
-      <Flex
-        minHeight="92vh"
-        minWidth="90vw"
-        margin={0}
-        padding="15px"
-        mt="8vh"
-        width="100%"
-        textColor="white"
-        flexDirection="column"
-        background="gray.800"
-        paddingBottom={"50px"}
-      >
-        <Container
-          textAlign="left"
-          marginTop="3vh"
-          minWidth="90vw"
-          padding="15px"
-          background="grey.50"
-          borderRadius="8px"
-        >
-          <Heading fontSize="34px" textAlign={"center"}>
-            Getting Started
-          </Heading>
-          <p
-            className="text-whitesmoke font-sub italic"
-            style={{
-              fontWeight: "bold",
-              marginTop: "0.5em",
-              marginBottom: "2em",
-              textAlign: "center",
-            }}
-          >
-            The best way to learn is to get started
-          </p>
-          <Text textAlign="left">
-            Whether you&apos;re a beginner or an experienced coder, this
-            collection provides in-depth insights into algorithms and data
-            structures crucial for competitive programming. We&apos;re dedicated
-            to expanding our knowledge base by enhancing existing articles and
-            adding new ones, all aimed at empowering programmers in their coding
-            journey.
-          </Text>
-        </Container>
-
-        <Link to="/get_started/1">
-          <Button
-            marginTop="1em"
-            marginBottom="0"
-            padding="1em"
-            height="fit-content"
-            background="linear-gradient(180deg, #00A5EC 0%, #007BEC 100%);"
-            _hover={{
-              background: "linear-gradient(180deg, #2d88dd 0%, #027ee8 100%);",
-            }}
-            color="#FFFFFF"
-          >
-            Take me to the articles 🚀
-          </Button>
-        </Link>
-
-        {contents?.length > 0 && (
-          <Flex flexDirection="column" alignItems="center" marginTop="2em">
-            {contents.map((level, levelIndex) => (
-              <React.Fragment key={levelIndex}>
-                <Container
-                  width="95vw"
-                  style={{
-                    background: `#${level.Color}`,
-                    color: "#F4FBFF",
-                    margin: "0",
-                    padding: "1em",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => toggleVisibility(levelIndex)}
-                >
-                  <Text fontSize="2xl" fontWeight="bold" textAlign="center">
-                    {level.Level_title}
-                  </Text>
-                </Container>
-                <AnimatePresence>
-                  {visibleContainer === levelIndex && (
-                    <motion.div
-                      key={levelIndex}
-                      initial={{ height: 0 }}
-                      animate={{ height: "auto" }}
-                      exit={{ height: "0" }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 300,
-                        damping: 30,
-                        duration: 0.7,
-                      }}
-                      style={{
-                        width: "100%",
-                        background: `#${level.Color}`,
-                        color: "#F4FBFF",
-                        margin: "0",
-                        padding: "1em",
-                        overflow: "hidden",
-                        position: "relative",
-                        zIndex: 1,
-                      }}
-                    >
-                      {level?.topic?.map((topic, topicIndex) => (
-                        <Box key={topicIndex} marginY="5px">
-                          <Flex alignItems="center">
-                            <IconButton
-                              size="sm"
-                              background={`#${level.Color}`}
-                              _hover={{
-                                background: darkenColor(`#${level.Color}`, 40),
-                              }}
-                              icon={
-                                openTopic ===
-                                `level${levelIndex}_topic${topicIndex}` ? (
-                                  <ChevronUpIcon />
-                                ) : (
-                                  <ChevronDownIcon />
-                                )
-                              }
-                              onClick={() =>
-                                toggleTopic(levelIndex, topicIndex)
-                              }
-                              aria-label={
-                                openTopic ===
-                                `level${levelIndex}_topic${topicIndex}`
-                                  ? "Collapse"
-                                  : "Expand"
-                              }
-                            />
-                            <Box
-                              as="button"
-                              onClick={() =>
-                                toggleTopic(levelIndex, topicIndex)
-                              }
-                              _hover={{ cursor: "pointer" }}
-                              padding="15px"
-                            >
-                              <Text
-                                fontSize="md"
-                                fontWeight="bold"
-                                color="#10344F"
-                              >
-                                {topic.Topic_title}
-                              </Text>
-                            </Box>
-                          </Flex>
-                          <Collapse
-                            in={
-                              openTopic ===
-                              `level${levelIndex}_topic${topicIndex}`
-                            }
-                          >
-                            {topic?.subtopic?.map((subtopic, subtopicIndex) => (
-                              <Text
-                                fontSize="md"
-                                key={subtopicIndex}
-                                width="90%"
-                                marginLeft="1em"
-                                padding="3px"
-                                borderRadius="8px"
-                                _hover={{
-                                  background: darkenColor(
-                                    `#${level.Color}`,
-                                    40
-                                  ),
-                                }}
-                              >
-                                <Link to={`/get_started/${subtopic.id}`}>
-                                  <Text color="#10344F" fontWeight="bold">
-                                    • {subtopic.sub_topic}
-                                  </Text>
-                                </Link>
-                              </Text>
-                            ))}
-                          </Collapse>
-                        </Box>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </React.Fragment>
-            ))}
-          </Flex>
-        )}
-      </Flex>
-    );
-  }
+function Topic({ topic, searching }) {
+  const { completed, pending, toggle } = useProgress();
+  const lessons = topic.subtopic ?? [];
+  const all = topic.allLessons ?? lessons;
+  const done = all.filter((lesson) => completed?.has(lesson.id)).length;
+  const finished = done > 0 && done === all.length;
+  const Icon = finished
+    ? TbCircleCheckFilled
+    : topicIcons.find(([pattern]) => pattern.test(topic.Topic_title))?.[1] ??
+      TbBox;
 
   return (
-    <Flex
-      minHeight="92vh"
-      margin={0}
-      padding="15px"
-      mt="8vh"
-      width="100%"
-      textColor="white"
-      flexDirection="column"
-      background="gray.800"
-      paddingBottom={"50px"}
-    >
-      <Flex>
-        <Container
-          textAlign="left"
-          marginTop="3vh"
-          minWidth="70vw"
-          padding="15px"
-          background="grey.50"
-          borderRadius="8px"
-        >
-          <Heading fontSize="34px">Getting Started</Heading>
-          <p
-            className="text-gray-800 font-sub italic"
-            style={{
-              fontWeight: "bold",
-              marginTop: "0.5em",
-              marginBottom: "1em",
-              color: "whitesmoke",
-            }}
-          >
-            The best way to learn is to get started
-          </p>
-          <Text textAlign="left">
-            Whether you&apos;re a beginner or an experienced coder, this
-            collection provides in-depth insights into algorithms and data
-            structures crucial for competitive programming. We&apos;re dedicated
-            to expanding our knowledge base by enhancing existing articles and
-            adding new ones, all aimed at empowering programmers in their coding
-            journey.
-          </Text>
-        </Container>
-
-        <Link to="/get_started/1">
-          <Button
-            marginTop="1em"
-            marginBottom="0"
-            padding="1em"
-            height="fit-content"
-            background="linear-gradient(180deg, #00A5EC 0%, #007BEC 100%);"
-            _hover={{
-              background: "linear-gradient(180deg, #2d88dd 0%, #027ee8 100%);",
-            }}
-            color="#FFFFFF"
-          >
-            Take me to the articles 🚀
-          </Button>
-        </Link>
-      </Flex>
-      {loading ? (
-        <Loader />
-      ) : (
-        contents?.length > 0 && (
-          <Flex
-            flexDirection="row"
-            flexWrap="wrap"
-            justifyContent="center"
-            marginTop="2em"
-          >
-            {contents.map((level, levelIndex) => (
-              <React.Fragment key={levelIndex}>
-                <Container
-                  width={reduceContainerSize ? "5.5vw" : "8vw"}
-                  height="650px"
-                  style={{
-                    background: `#${level.Color}`,
-                    color: "#F4FBFF",
-                    margin: "0",
-                    padding: "1em",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => toggleVisibility(levelIndex)}
-                >
-                  <Text
-                    fontSize="2xl"
-                    fontWeight="bold"
-                    style={{
-                      transform: "rotate(90deg)",
-                      transformOrigin: "center center",
-                      whiteSpace: "nowrap",
-                      textOrientation: "upright",
-                      marginTop: "10em",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {level.Level_title}
-                  </Text>
-                </Container>
-                <AnimatePresence>
-                  {visibleContainer === levelIndex && (
-                    <motion.div
-                      key={levelIndex}
-                      initial={{ width: 0 }}
-                      animate={{ width: "370px" }}
-                      exit={{ width: 0 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 300,
-                        damping: 30,
-                        duration: 0.7,
-                      }}
-                      style={{
-                        height: "650px",
-                        background: `#${level.Color}`,
-                        color: "#F4FBFF",
-                        margin: "0",
-                        padding: "1em",
-                        overflow: "hidden",
-                        position: "relative",
-                        zIndex: 1,
-                      }}
-                    >
-                      {level?.topic?.map((topic, topicIndex) => (
-                        <Box key={topicIndex} marginY="5px">
-                          <Flex alignItems="center">
-                            <IconButton
-                              size="sm"
-                              background={`#${level.Color}`}
-                              _hover={{
-                                background: darkenColor(`#${level.Color}`, 40),
-                              }}
-                              icon={
-                                openTopic ===
-                                `level${levelIndex}_topic${topicIndex}` ? (
-                                  <ChevronUpIcon />
-                                ) : (
-                                  <ChevronDownIcon />
-                                )
-                              }
-                              onClick={() =>
-                                toggleTopic(levelIndex, topicIndex)
-                              }
-                              aria-label={
-                                openTopic ===
-                                `level${levelIndex}_topic${topicIndex}`
-                                  ? "Collapse"
-                                  : "Expand"
-                              }
-                            />
-                            <Box
-                              as="button"
-                              onClick={() =>
-                                toggleTopic(levelIndex, topicIndex)
-                              }
-                              _hover={{ cursor: "pointer" }}
-                              padding="15px"
-                            >
-                              <Text
-                                fontSize="md"
-                                fontWeight="bold"
-                                color="#10344F"
-                              >
-                                {topic.Topic_title}
-                              </Text>
-                            </Box>
-                          </Flex>
-                          <Collapse
-                            in={
-                              openTopic ===
-                              `level${levelIndex}_topic${topicIndex}`
-                            }
-                          >
-                            {topic?.subtopic?.map((subtopic, subtopicIndex) => (
-                              <Text
-                                fontSize="md"
-                                key={subtopicIndex}
-                                width="90%"
-                                marginLeft="4em"
-                                padding="3px"
-                                borderRadius="8px"
-                                _hover={{
-                                  background: darkenColor(
-                                    `#${level.Color}`,
-                                    40
-                                  ),
-                                }}
-                              >
-                                <Link to={`/get_started/${subtopic.id}`}>
-                                  <Text color="#10344F" fontWeight="bold">
-                                    • {subtopic.sub_topic}
-                                  </Text>
-                                </Link>
-                              </Text>
-                            ))}
-                          </Collapse>
-                        </Box>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </React.Fragment>
+    <li className={styles.branch} data-finished={finished}>
+      <details className={styles.topic} open={searching}>
+        <summary>
+          <Icon className={styles.symbol} aria-hidden />
+          <span>
+            <strong>{topic.Topic_title}</strong>
+            <small>
+              {completed
+                ? `${done} / ${count(all.length, "lesson")}`
+                : count(all.length, "lesson")}
+            </small>
+          </span>
+          <TbChevronDown className={styles.chevron} aria-hidden />
+          <span className={styles.segments} aria-hidden>
+            {all.map((lesson) => (
+              <i key={lesson.id} data-done={completed?.has(lesson.id)} />
             ))}
-          </Flex>
-        )
-      )}
-    </Flex>
+          </span>
+        </summary>
+        {lessons.length ? (
+          <ol className={styles.lessons}>
+            {lessons.map((lesson) => (
+              <li key={lesson.id}>
+                <label
+                  title={
+                    completed?.has(lesson.id)
+                      ? "Mark incomplete"
+                      : "Mark complete"
+                  }
+                >
+                  <input
+                    type="checkbox"
+                    aria-label={`Completed: ${lesson.sub_topic}`}
+                    checked={!!completed?.has(lesson.id)}
+                    disabled={!completed || pending.has(lesson.id)}
+                    onChange={() => toggle(lesson.id)}
+                  />
+                  <TbCheck aria-hidden />
+                </label>
+                <Link to={lessonUrl(lesson.id)}>
+                  <span>{lesson.sub_topic}</span>
+                  {lesson.problem_count > 0 && (
+                    <small>{count(lesson.problem_count, "problem")}</small>
+                  )}
+                  <TbChevronRight aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>No lessons available yet.</p>
+        )}
+      </details>
+    </li>
   );
-};
+}
 
-export default ContentsPage;
+function Level({ level, searching }) {
+  const { completed } = useProgress();
+  const topics = level.topic ?? [];
+  const lessons = (level.allTopics ?? topics).flatMap(
+    (topic) => topic.subtopic ?? []
+  );
+  const done = lessons.filter((lesson) => completed?.has(lesson.id)).length;
+  const finished = done > 0 && done === lessons.length;
+  const percent = lessons.length
+    ? Math.floor((done * 100) / lessons.length)
+    : 0;
+  // Limit each fork to four branches, even if a level grows.
+  const rows = [];
+  for (let i = 0; i < topics.length; i += 4) {
+    rows.push(topics.slice(i, i + 4));
+  }
+  return (
+    <li
+      className={styles.level}
+      data-color={level.Number % 4}
+      data-finished={finished}
+    >
+      <div
+        className={styles.milestone}
+        id={`level-${level.Number}`}
+        tabIndex={-1}
+      >
+        <h2>
+          <span>Level {level.Number}</span>
+          {level.Level_title}
+        </h2>
+        <LevelBadge number={level.Number} finished={finished} />
+        <div className={styles.meter}>
+          <div>
+            <span>
+              {completed
+                ? `${done} / ${count(lessons.length, "lesson")}`
+                : count(lessons.length, "lesson")}
+            </span>
+            {completed && <strong>{percent}%</strong>}
+          </div>
+          {completed && lessons.length > 0 && (
+            <progress
+              aria-label={`Level ${level.Number} progress`}
+              value={done}
+              max={lessons.length}
+            />
+          )}
+        </div>
+      </div>
+      {rows.map((row) => (
+        <ul className={styles.branches} key={row[0].id}>
+          {row.map((topic) => (
+            <Topic key={topic.id} topic={topic} searching={searching} />
+          ))}
+        </ul>
+      ))}
+      {!topics.length && (
+        <p className={styles.message}>No topics available yet.</p>
+      )}
+    </li>
+  );
+}
+
+function jumpToLevel(event) {
+  const heading = document.getElementById(event.target.value);
+  heading?.focus({ preventScroll: true });
+  heading?.scrollIntoView({
+    block: "start",
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+  });
+}
+
+function Roadmap({ contents }) {
+  const { completed, failed, retry, signedIn } = useProgress();
+  const [track, setTrack] = useState("all");
+  const [search, setSearch] = useState("");
+  const searchInput = useRef(null);
+  const query = search.trim().toLowerCase();
+
+  function clearSearch() {
+    setSearch("");
+    searchInput.current?.focus();
+  }
+
+  const levels = contents.filter((level) => {
+    if (track === "dsa") return level.Number < 11;
+    if (track === "core") return level.Number >= 11;
+    return true;
+  });
+  const trackLessons = levels.flatMap((level) =>
+    (level.topic ?? []).flatMap((topic) => topic.subtopic ?? [])
+  );
+  const totalDone = trackLessons.filter((lesson) =>
+    completed?.has(lesson.id)
+  ).length;
+  const visible = filterLevels(levels, query);
+  const topics = visible.flatMap((level) => level.topic ?? []);
+  const lessons = topics.flatMap((topic) => topic.subtopic ?? []);
+  const next = !query && lessons.find((lesson) => !completed?.has(lesson.id));
+
+  return (
+    <>
+      <header className={styles.header}>
+        <div>
+          <h1>Learning roadmap</h1>
+          <p className={styles.totals} role="status">
+            {count(visible.length, "level")} · {count(topics.length, "topic")} ·{" "}
+            {count(lessons.length, "lesson")}
+          </p>
+        </div>
+        <nav aria-label="Learning resources">
+          <Link to="/practice">
+            <TbTerminal2 aria-hidden />
+            Coding Arena
+          </Link>
+          <Link to="/labs">
+            <TbFlask aria-hidden />
+            CS Labs
+          </Link>
+          {lessons.length > 0 && (
+            <Link
+              className={styles.start}
+              to={lessonUrl(next ? next.id : lessons[0].id)}
+            >
+              {query
+                ? "First match"
+                : !next
+                ? "Review lessons"
+                : totalDone
+                ? "Continue learning"
+                : "Start learning"}{" "}
+              <TbArrowRight aria-hidden />
+            </Link>
+          )}
+        </nav>
+      </header>
+
+      <div className={styles.toolbar}>
+        <div className={styles.tracks} role="group" aria-label="Learning track">
+          {tracks.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={track === id}
+              onClick={() => setTrack(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className={styles.search}>
+          <TbSearch aria-hidden />
+          <input
+            ref={searchInput}
+            type="search"
+            aria-label="Search topics and lessons"
+            placeholder="Search topics and lessons"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          {search && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={clearSearch}
+            >
+              <TbX aria-hidden />
+            </button>
+          )}
+        </div>
+        <label className={styles.jump}>
+          <TbRoute aria-hidden />
+          Jump to level
+          <TbChevronDown aria-hidden />
+          <select
+            aria-label="Jump to level"
+            value=""
+            onChange={jumpToLevel}
+            disabled={!visible.length}
+          >
+            <option value="" disabled>
+              Jump to level
+            </option>
+            {visible.map((level) => (
+              <option key={level.Number} value={`level-${level.Number}`}>
+                Level {level.Number} · {level.Level_title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className={styles.summary} role="status">
+        {failed ? (
+          <p>
+            Progress unavailable. <button onClick={retry}>Try again</button>
+          </p>
+        ) : !completed ? (
+          "Loading progress…"
+        ) : (
+          <>
+            <TbCircleCheckFilled aria-hidden />
+            <strong>
+              {totalDone} of {trackLessons.length} lessons complete
+            </strong>
+            <span>
+              {signedIn
+                ? "Saved to your account"
+                : "Guest progress stays in this browser"}
+            </span>
+          </>
+        )}
+      </div>
+      {visible.length ? (
+        <ol className={styles.tree} aria-label="Learning roadmap" key={query}>
+          {visible.map((level) => (
+            <Level key={level.Number} level={level} searching={!!query} />
+          ))}
+        </ol>
+      ) : (
+        <p role="status" className={styles.message}>
+          {query
+            ? "No lessons match your search in this track."
+            : "No levels available yet."}
+        </p>
+      )}
+      {query && visible.length > 0 && (
+        <button type="button" className={styles.finish} onClick={clearSearch}>
+          <TbX aria-hidden /> Show full track
+        </button>
+      )}
+      {!query && visible.length > 0 && (
+        <Link className={styles.finish} to="/practice">
+          <TbFlag aria-hidden /> Practice in the Coding Arena{" "}
+          <TbArrowRight aria-hidden />
+        </Link>
+      )}
+    </>
+  );
+}
+
+export default function ContentsPage() {
+  const [contents, setContents] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getContents()
+      .then((data) => {
+        if (active) setContents(data);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  if (!contents && !failed) return <Loader />;
+
+  return (
+    <main className={styles.roadmap}>
+      {failed ? (
+        <div role="alert" className={styles.message}>
+          <p>We couldn’t load the learning roadmap.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setAttempt(attempt + 1);
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
+        <Roadmap contents={contents} />
+      )}
+    </main>
+  );
+}

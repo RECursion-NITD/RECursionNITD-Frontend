@@ -1,258 +1,136 @@
-/* eslint-disable */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { getEvents, FilterSearchEvents, getNextEvents } from "../../api/events";
-import useLoading from "../../hooks/useLoading";
+import { FilterSearchEvents } from "../../api/events";
+import Pagination, { apiPageCount } from "../Pagination";
 import Loader from "../Loader";
 import FilterEvent from "./FilterEvent";
-import { Box, Flex, Heading, useMediaQuery, Text,Button, SimpleGrid } from "@chakra-ui/react";
-import { EditIcon } from '@chakra-ui/icons'
+import { EditIcon } from "@chakra-ui/icons";
 import EventCard from "./EventCard";
 import useAuth from "../../hooks/useAuth";
 import { ROLES } from "../../utils/roles";
-
+import { FaCalendarAlt } from "react-icons/fa";
 
 const Events = () => {
-  const [Events, setEvents] = useState([]);
-  const [isMobile] = useMediaQuery("(max-width: 768px)");
-  const { loading, setLoading } = useLoading();
-  const [SearchQuery, setSearchQuery] = useState("");
-  const [EventType, setEventType] = useState("All");
-  const {user} = useAuth();
-
-  const dummyEvents = {
-    count: 3,
-    next: null,
-    previous: null,
-    results: [
-      {
-        id: 1,
-        title: "BIT MANIPULATION",
-        date: "Sep 12, 2024, 6:15 PM",
-        duration: "1 hour 45 minutes",
-      },
-      {
-        id: 2,
-        title: "ALGORITHMS - DYNAMIC PROGRAMMING",
-        date: "Sep 14, 2024, 5:00 PM",
-        duration: "2 hours",
-      },
-      {
-        id: 3,
-        title: "DATA STRUCTURES - TREES",
-        date: "Sep 16, 2024, 3:30 PM",
-        duration: "1 hour 30 minutes",
-      },
-      {
-        id: 2,
-        title: "ALGORITHMS - DYNAMIC PROGRAMMING",
-        date: "Sep 14, 2024, 5:00 PM",
-        duration: "2 hours",
-      },
-      {
-        id: 3,
-        title: "DATA STRUCTURES - TREES",
-        date: "Sep 16, 2024, 3:30 PM",
-        duration: "1 hour 30 minutes",
-      },
-      {
-        id: 2,
-        title: "ALGORITHMS - DYNAMIC PROGRAMMING",
-        date: "Sep 14, 2024, 5:00 PM",
-        duration: "2 hours",
-      }
-    ],
-  };
-
-  const FilterSearchHandler = () => {
-
-    setLoading(true);
-    FilterSearchEvents(EventType, SearchQuery)
-      .then((response) => {
-
-        setEvents(response);
-        setLoading(false);
-        setSearchQuery("");
-      })
-      .catch((err) => console.error(err));
-  };
+  const [data, setData] = useState(null);
+  const [draft, setDraft] = useState("");
+  const [query, setQuery] = useState({ type: "All", search: "", page: 1 });
+  const [status, setStatus] = useState("loading");
+  const resultsRef = useRef(null);
+  const { user } = useAuth();
 
   useEffect(() => {
-    setLoading(true);
-    getEvents()
+    let active = true;
+    setStatus("loading");
+    FilterSearchEvents(query.type, query.search, query.page)
       .then((response) => {
-
-        setEvents(response);
-
-        setLoading(false);
+        if (active) {
+          setData(response);
+          setStatus("ready");
+        }
       })
-      .catch((err) => console.error(err));
-  }, []);
+      .catch(() => {
+        if (active) setStatus("error");
+      });
+    return () => {
+      active = false;
+    };
+  }, [query]);
 
-  useEffect(() => {
-    FilterSearchHandler();
-  }, [EventType]);
-
-  const NextEvents = async (url) => {
-    const results = await getNextEvents(url);
-    setEvents(results);
+  const applyFilters = (type) =>
+    setQuery({ type, search: draft.trim(), page: 1 });
+  const turnPage = (page) => {
+    setQuery({ ...query, page });
+    resultsRef.current.focus({ preventScroll: true });
+    resultsRef.current.scrollIntoView({ block: "start" });
   };
 
-  return loading ? (
-    <div>
-      <Loader />
-    </div>
-  ) : (
-    // <div>
-    //   {Events?.results?.map((event, key) => {
-    //     return (
-    //       <Link key={key} to={`detail/${event.id}`}>
-    //         <h1 style={{ margin: "10px" }}>
-    //           <strong>{event.title}</strong>#{event.id}
-    //         </h1>
-    //       </Link>
-    //     );
-    //   })}
-    //   {Events?.previous ? (
-    //     <button
-    //       style={{ margin: "10px", border: "1px solid black" }}
-    //       onClick={async () => {
-    //         const response = await getNextEvents(Events?.previous);
-    //         setEvents(response);
-    //       }}
-    //     >
-    //       Prev
-    //     </button>
-    //   ) : (
-    //     <></>
-    //   )}
-
-    //   {Events?.next ? (
-    //     <button
-    //       style={{ margin: "10px", border: "1px solid black" }}
-    //       onClick={async () => {
-    //         const response = await getNextEvents(Events?.next);
-    //         setEvents(response);
-    //       }}
-    //     >
-    //       Next
-    //     </button>
-    //   ) : (
-    //     <></>
-    //   )}
-    // </div>
-    <>
-    <Flex mt={"30px"} height={"100%"} width={"100%"} flexDirection={"row"} alignItems={"flex-start"} justifyContent={"flex-start"} >
-      <Box
-        // marginTop={"8vh"}
-        // marginLeft={isMobile ? "0vw" : "20vw"}
-        // marginLeft={"0vw"}
-        // width={"100%"}
-        // minHeight={"92vh"}
-        display={"flex"}   //added flex caused the white line to shrink
-        flexDirection={"column"}
-        justifyContent={"flex-start"}
-        alignItems={"left"}
-        height={"100%"} width={"100%"}
-        pl={"4%"}
-        pr={"4%"}
-      >
-        <Box
-          width={"86%"}
-          padding={"12px"}
-          ml={0}
-        >
-          <Box mt="20px" mb="2%" display="flex" justifyContent="space-between" alignItems="center">
-            <Heading
-              as="h1"
-              fontSize="3xl"
-              textAlign="left"
-              color="#34aaff"
-            >
-              Events
-            </Heading>
-            <link
-              href="https://fonts.googleapis.com/css?family=Pacifico&display=swap"
-              rel="stylesheet"
-            />
-          { user?.role<=ROLES.MODERATOR &&
-              <div>
-                <Link to="/events/create">
-                  <Button colorScheme='teal' variant='outline' className="mt-4">
-                      <EditIcon />
-                      Add Event
-                  </Button>
-                </Link>
+  return (
+    <div className="w-full min-h-[92vh] pt-24 pb-20 px-4 sm:px-8">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="glass-panel rounded-3xl p-6 sm:p-8 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3.5">
+              <div className="p-3 rounded-2xl bg-[#58CDFF]/15 border border-[#58CDFF]/30 text-[#58CDFF]">
+                <FaCalendarAlt size={22} />
               </div>
-          }
-          </Box>
+              <div>
+                <h1 className="gradient-heading text-3xl sm:text-4xl font-extrabold font-head">
+                  Events
+                </h1>
+                <p className="text-slate-400 text-sm mt-1">
+                  Classes, coding competitions, workshops, and community
+                  sessions.
+                </p>
+              </div>
+            </div>
 
-          {
-            <FilterEvent
-              EventType={EventType}
-              setEventType={setEventType}
-              setSearchQuery={setSearchQuery}
-              FilterSearchHandler={FilterSearchHandler}
-            />
-          }
-        </Box>
+            {user?.role <= ROLES.MODERATOR && (
+              <Link to="/events/create">
+                <button className="glass-btn-outline inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm">
+                  <EditIcon />
+                  Add Event
+                </button>
+              </Link>
+            )}
+          </div>
 
-        {/*The main box with all the event cards */}
-        <SimpleGrid
-          // mt={5}
-          ml={0}
-          spacing={1}
-          minChildWidth={{ base: "300px", md: "400px" }}
-          width={"100%"}
-        >
-          {Events?.results?.map((event, key) => (
-            <EventCard key={key} event={event} />
-          ))}
-        </SimpleGrid>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          {/* For Previous 10 Events. */}
-          {Events?.previous && (
-            <Button
-              margin="1em"
-              backgroundColor="#34aaff"
-              color="white"
-              _hover={{ backgroundColor: "#203f55" }}
-              onClick={() => {
-                NextEvents(Events?.previous);
-              }}
-            >
-              Prev
-            </Button>
-          )}
-
-          {/* For Next 10 Events. */}
-
-          {Events?.next && (
-            <Button
-              margin="1em"
-              backgroundColor="#34aaff"
-              color="white"
-              _hover={{ backgroundColor: "#203f55" }}
-              onClick={() => {
-                NextEvents(Events?.next);
-              }}
-            >
-              Next
-            </Button>
-          )}
+          <FilterEvent
+            EventType={query.type}
+            setEventType={applyFilters}
+            SearchQuery={draft}
+            setSearchQuery={setDraft}
+            FilterSearchHandler={() => applyFilters(query.type)}
+          />
         </div>
-      </Box>
-      
-    </Flex>
-    </>
+
+        {/* Events Grid */}
+        <section
+          aria-label="Event results"
+          ref={resultsRef}
+          tabIndex={-1}
+          className="scroll-mt-24"
+        >
+          {status === "loading" ? (
+            <Loader />
+          ) : status === "error" ? (
+            <div
+              role="alert"
+              className="glass-panel rounded-2xl p-8 text-center"
+            >
+              <p>Couldn’t load these events.</p>
+              <button
+                className="glass-btn-outline mt-3 rounded-xl px-4 py-2"
+                onClick={() => setQuery({ ...query })}
+              >
+                Try again
+              </button>
+            </div>
+          ) : data?.results?.length > 0 ? (
+            <div className="mx-auto grid max-w-[17rem] grid-cols-1 gap-5 sm:max-w-xl sm:grid-cols-2 md:max-w-3xl md:grid-cols-3 lg:max-w-none lg:grid-cols-[repeat(4,minmax(0,15rem))] lg:justify-between">
+              {data.results.map((event, key) => (
+                <EventCard key={event.id ?? key} event={event} />
+              ))}
+            </div>
+          ) : (
+            <div className="glass-panel rounded-2xl p-12 text-center text-slate-400">
+              No events found for the selected filter.
+            </div>
+          )}
+
+          {status === "ready" && (data?.previous || data?.next) && (
+            <div className="mt-8">
+              <Pagination
+                label="Event pages"
+                page={query.page}
+                totalPages={apiPageCount(data, query.page)}
+                onPageChange={turnPage}
+              />
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
   );
 };
 

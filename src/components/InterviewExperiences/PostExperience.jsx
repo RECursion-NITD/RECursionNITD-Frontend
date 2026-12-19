@@ -1,246 +1,171 @@
-/* eslint-disable */
-import React, { useState, useEffect } from "react";
-import {
-  FormControl,
-  FormLabel,
-  FormErrorMessage,
-  FormHelperText,
-  Input,
-  Heading,
-  Select,
-  VStack,
-  Textarea,
-  Button,
-  NumberInput,
-  NumberInputField,
-  NumberInputStepper,
-  NumberIncrementStepper,
-  NumberDecrementStepper,
-  Box,
-} from "@chakra-ui/react";
-import { createExperience, updateExperience } from "../../api/experiences";
-import remarkGfm from "remark-gfm";
+/* eslint camelcase: ["error", { properties: "never" }] -- Form keys match the existing experience API. */
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { FiArrowLeft } from "react-icons/fi";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
-import { useNavigate, useLocation } from "react-router-dom";
+import { createExperience, updateExperience } from "../../api/experiences";
+import { getApiError } from "../../utils/getApiError";
+import "./experiences.css";
+import "./experience-story.css";
 
 const PostExperience = () => {
-  const [experienceData, setExperienceData] = useState({
-    companyName: "",
-    year: 2023,
-    jobProfile: "",
-    roleType: "",
-    rounds: 1,
-    details: "",
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const original = state?.isEdit ? state.experience : null;
+  const [form, setForm] = useState(() => ({
+    company: original?.company ?? "",
+    year: original?.year ?? new Date().getFullYear(),
+    job_Profile: original?.job_Profile ?? "",
+    role_Type: original?.role_Type ?? "",
+    no_of_Rounds: original?.no_of_Rounds ?? 1,
+    interview_Questions: original?.interview_Questions ?? "",
+  }));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const field = (name) => ({
+    name,
+    value: form[name],
+    required: true,
+    onChange: (event) => {
+      const value = event.target.value;
+      setForm((previous) => ({ ...previous, [name]: value }));
+    },
   });
 
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [isEdit, setIsEdit] = useState(false);
-  const [experienceId, setExperienceId] = useState(null);
-
-  useEffect(() => {
-    if (location.state && location.state.experience) {
-      const { experience, isEdit } = location.state;
-      if (isEdit) {
-        setIsEdit(true);
-        setExperienceId(experience.id);
-        setExperienceData({
-          companyName: experience.company,
-          year: experience.year,
-          jobProfile: experience.job_Profile,
-          roleType: experience.role_Type,
-          rounds: experience.no_of_Rounds,
-          details: experience.interview_Questions,
-        });
-      }
-    }
-  }, [location.state]);
-
-  const handleInputChange = (event) => {
-    const { name, value } = event.target;
-    setExperienceData({
-      ...experienceData,
-      [name]: value,
-    });
-  };
-
-  const handleYearChange = (value) => {
-    setExperienceData({
-      ...experienceData,
-      year: Number(value),
-    });
-  };
-
-  const handleRoundChange = (value) => {
-    setExperienceData({
-      ...experienceData,
-      rounds: Number(value),
-    });
-  };
-
-  const handleSubmit = async (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-
-    const data = {
-      company: experienceData.companyName,
-      year: Number(experienceData.year),
-      role_Type: experienceData.roleType,
-      no_of_Rounds: Number(experienceData.rounds),
-      job_Profile: experienceData.jobProfile,
-      interview_Questions: experienceData.details,
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    const payload = {
+      ...form,
+      year: Number(form.year),
+      no_of_Rounds: Number(form.no_of_Rounds),
     };
-
-    if (isEdit) {
-        await updateExperience(experienceId, data);
-    } else {
-        await createExperience(data);
+    try {
+      if (original) await updateExperience(original.id, payload);
+      else await createExperience(payload);
+      navigate("/experience");
+    } catch (err) {
+      setError(getApiError(err));
+      setBusy(false);
     }
-
-    navigate('/experience');
   };
 
   return (
-    <div className="w-screen text-white" style={{ backgroundColor: "#171923" }}>
-      <form
-        onSubmit={handleSubmit}
-        className="w-[90%] lg:w-3/5 border border-white p-4 rounded-lg mt-12"
-        style={{ boxShadow: "3px 3px #BDE0FF" }}
-      >
-        <Heading as="h1" size="lg" marginBottom="4" color="#BDE0FF">
-          Interview Experience Form
-        </Heading>
-
-        <VStack spacing={4} align="flex-start">
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="company">
+    <main className="experience-archive">
+      <header className="story-head">
+        <div className="archive-width">
+          <Link className="story-back" to="/experience">
+            <FiArrowLeft /> Interview experiences
+          </Link>
+          <h1>
+            {original ? "Edit your" : "Share your"}{" "}
+            <em>interview experience</em>
+          </h1>
+        </div>
+      </header>
+      <form className="archive-width story-form" onSubmit={submit}>
+        <section
+          aria-labelledby="interview-details"
+          className="story-form-section"
+        >
+          <h2 id="interview-details">Interview details</h2>
+          <div className="story-fields">
+            <label>
               Company
-            </FormLabel>
-            <Input
-              type="text"
-              id="companyName"
-              name="companyName"
-              placeholder="Enter Company Name"
-              value={experienceData.companyName}
-              onChange={handleInputChange}
-            />
-          </FormControl>
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="year">
-              Year
-            </FormLabel>
-            <NumberInput
-              onChange={handleYearChange}
-              defaultValue={2023}
-              className="w-[77%] md:w-[98%]"
-            >
-              <NumberInputField />
-              <NumberInputStepper>
-                <NumberIncrementStepper color="white" />
-                <NumberDecrementStepper color="white" />
-              </NumberInputStepper>
-            </NumberInput>
-          </FormControl>
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="job">
-              Job Profile
-            </FormLabel>
-            <Input
-              type="text"
-              id="jobProfile"
-              name="jobProfile"
-              placeholder="Enter Job Profile"
-              value={experienceData.jobProfile}
-              onChange={handleInputChange}
-            />
-          </FormControl>
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="role">
-              Role
-            </FormLabel>
-            <Select
-              id="roleType"
-              name="roleType"
-              onChange={handleInputChange}
-              value={experienceData.roleType}
-              placeholder="Select role"
-              style={{ backgroundColor: "#171923", color: "white" }}
-            >
-              <option
-                value="Internship"
-                style={{ backgroundColor: "#171923", color: "white" }}
-              >
-                Internship
-              </option>
-              <option
-                value="Full Time"
-                style={{ backgroundColor: "#171923", color: "white" }}
-              >
-                Full Time
-              </option>
-            </Select>
-          </FormControl>
-          <FormControl className="flex">
-            <FormLabel className="w-1/5" htmlFor="rounds">
-              Rounds
-            </FormLabel>
-            <NumberInput
-              onChange={handleRoundChange}
-              defaultValue={1}
-              className="w-[77%] md:w-[98%]"
-            >
-              <NumberInputField />
-              <NumberInputStepper>
-                <NumberIncrementStepper color="white" />
-                <NumberDecrementStepper color="white" />
-              </NumberInputStepper>
-            </NumberInput>
-          </FormControl>
-
-          <FormControl className="flex flex-col items-start">
-           
-            <div className="flex justify-start items-center">
-              <FormLabel className="mt-0" htmlFor="details">
-              Details
-              </FormLabel>
-            </div>
-            <div className="w-full flex flex-col md:flex-row items-center justify-center">
-              <Textarea
-                id="details"
-                name="details"
-                placeholder="Enter Details"
-                value={experienceData.details}
-                onChange={handleInputChange}
-                size="lg"
-                height="150px"
-                width={{ base: "100%", md: "50%" }}
+              <input {...field("company")} maxLength={100} />
+            </label>
+            <label>
+              Job profile
+              <input
+                {...field("job_Profile")}
+                maxLength={100}
+                placeholder="e.g. Software Engineer"
               />
-              <div className="w-full md:w-1/2 flex flex-col items-start justify-center border border-white rounded-lg mx-2 mt-4 md:mt-0">
-                <Box w="100%">
-                  <Heading as="h5" size="sm" textAlign="center" h="100%">
-                    Preview
-                  </Heading>
-                  <Box borderBottom="1px solid white" />
-                </Box>
-                <div className="w-full h-[130px] text-left">
+            </label>
+            <label>
+              Role type
+              <select {...field("role_Type")}>
+                <option value="">Select role type</option>
+                <option>Internship</option>
+                <option>Full Time</option>
+              </select>
+            </label>
+            <div className="story-numbers">
+              <label>
+                Interview year
+                <input
+                  {...field("year")}
+                  type="number"
+                  min="1984"
+                  max={new Date().getFullYear()}
+                />
+              </label>
+              <label>
+                Number of rounds
+                <input {...field("no_of_Rounds")} type="number" min="1" />
+              </label>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="write-story" className="story-form-section">
+          <div>
+            <h2 id="write-story">Your experience</h2>
+            <p className="story-hint">
+              Walk through the rounds, questions you remember, and what helped
+              you prepare.
+            </p>
+          </div>
+          <div>
+            <label className="story-editor-label">
+              Interview write-up
+              <textarea
+                {...field("interview_Questions")}
+                rows={9}
+                placeholder="Start with your first round…"
+                aria-describedby="markdown-hint"
+              />
+            </label>
+            <p id="markdown-hint" className="story-hint">
+              Markdown supported. Use ## for round headings.
+            </p>
+            <details className="story-preview">
+              <summary>Preview write-up</summary>
+              {form.interview_Questions ? (
+                <div className="story-copy markdown-style">
                   <ReactMarkdown
-                    children={experienceData.details}
-                    className="font-sub text-md lg:text-lg ml-2 mt-2"
                     remarkPlugins={[remarkGfm]}
                     rehypePlugins={[rehypeRaw]}
-                  />
+                  >
+                    {form.interview_Questions}
+                  </ReactMarkdown>
                 </div>
-              </div>
-            </div>
-          </FormControl>
-          <div className="flex w-full justify-center">
-            <Button type="submit" colorScheme="blue">
-              Submit
-            </Button>
+              ) : (
+                <p className="story-hint">
+                  Your preview will appear here as you write.
+                </p>
+              )}
+            </details>
+            {error && (
+              <p role="alert" className="story-error">
+                {error}
+              </p>
+            )}
+            <button className="archive-share story-submit" disabled={busy}>
+              {busy
+                ? "Saving…"
+                : original
+                ? "Update experience"
+                : "Submit experience"}
+            </button>
           </div>
-        </VStack>
+        </section>
       </form>
-    </div>
+    </main>
   );
 };
 

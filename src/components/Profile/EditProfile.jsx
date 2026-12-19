@@ -1,21 +1,21 @@
 /* eslint-disable */
 import React, { useState, useEffect } from "react";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 import {
   FormControl,
   FormLabel,
-  FormErrorMessage,
-  FormHelperText,
   Input,
   Heading,
-  VStack,
   Button,
   useToast,
+  Avatar,
+  Flex,
+  Box,
+  Text,
 } from "@chakra-ui/react";
-
+import { FaExternalLinkAlt, FaUserEdit } from "react-icons/fa";
 import { getProfile, editProfile } from "../../api/userInfo";
 import { getApiError } from "../../utils/getApiError";
-
 
 const EditProfile = () => {
   const [profileData, setProfileData] = useState({
@@ -35,18 +35,16 @@ const EditProfile = () => {
     const fetchProfile = async () => {
       try {
         const data = await getProfile();
-
-        const userData = {
-          name: data.name ? data.name : "",
-          college: data.college ? data.college : "",
-          branch: data.dept ? data.dept : "",
-          codechef: data.url_CodeChef ? data.url_CodeChef : "",
-          codeforces: data.url_Codeforces ? data.url_Codeforces : "",
-          spoj: data.url_SPOJ ? data.url_SPOJ : "",
-          hackerrank: data.url_HackerRank ? data.url_HackerRank : "",
-          image: data.image ? data.image : "",
-        }
-        setProfileData(userData);
+        setProfileData({
+          name: data.name || "",
+          college: data.college || "",
+          branch: data.dept || "",
+          codechef: data.url_CodeChef || "",
+          codeforces: data.url_Codeforces || "",
+          spoj: data.url_SPOJ || "",
+          hackerrank: data.url_HackerRank || "",
+          image: data.image || "",
+        });
       } catch (error) {
         console.error("Error fetching profile:", error);
       }
@@ -56,10 +54,10 @@ const EditProfile = () => {
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
-    setProfileData({
-      ...profileData,
+    setProfileData((prev) => ({
+      ...prev,
       [name]: value,
-    });
+    }));
   };
 
   const handleImageChange = async (event) => {
@@ -69,8 +67,6 @@ const EditProfile = () => {
     try {
       const data = new FormData();
       data.append("image", imageFile);
-
-      // Silent submit
       const response = await editProfile(data);
 
       if (response && response.image) {
@@ -89,10 +85,9 @@ const EditProfile = () => {
       }
     } catch (error) {
       console.error("Error uploading image:", error);
-      const errorMessage = getApiError(error);
       toast({
         title: "Upload Failed",
-        description: errorMessage,
+        description: getApiError(error),
         status: "error",
         duration: 3000,
         isClosable: true,
@@ -100,12 +95,15 @@ const EditProfile = () => {
     }
   };
 
-
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Validation for Name and College
-    if (!profileData.name || profileData.name.trim() === "" || !profileData.college || profileData.college.trim() === "") {
+    if (
+      !profileData.name ||
+      profileData.name.trim() === "" ||
+      !profileData.college ||
+      profileData.college.trim() === ""
+    ) {
       toast({
         title: "Required Fields",
         description: "Please provide your Name and College.",
@@ -117,7 +115,6 @@ const EditProfile = () => {
     }
 
     try {
-
       const data = new FormData();
       data.append("name", profileData.name);
       data.append("college", profileData.college);
@@ -131,9 +128,7 @@ const EditProfile = () => {
         data.append("image", profileData.image);
       }
 
-
-      const response = await editProfile(data);
-
+      await editProfile(data);
 
       toast({
         title: "Profile Updated",
@@ -143,15 +138,12 @@ const EditProfile = () => {
         isClosable: true,
       });
 
-      // Navigate to home page
-      navigate('/');
-
+      navigate("/");
     } catch (error) {
       console.error("Error updating profile:", error);
-      const errorMessage = getApiError(error);
       toast({
         title: "Update Failed",
-        description: errorMessage,
+        description: getApiError(error),
         status: "error",
         duration: 3000,
         isClosable: true,
@@ -160,160 +152,215 @@ const EditProfile = () => {
   };
 
   return (
-    <div className="w-screen text-white" style={{ backgroundColor: "#171923" }}>
-
+    <div className="min-h-[92vh] mt-[8vh] w-full flex items-center justify-center px-4 py-12">
       <form
         onSubmit={handleSubmit}
-        className="w-[90%] lg:w-3/5 border border-white p-4 rounded-lg mt-12" style={{ boxShadow: "3px 3px #BDE0FF", marginTop: "70px", marginBottom: "70px" }}
+        className="glass-panel rounded-3xl p-6 sm:p-10 w-full max-w-3xl text-white"
       >
-        <Heading as="h1" size="lg" marginBottom="4" color="#BDE0FF">
-          Edit Profile
-        </Heading>
+        <Flex align="center" gap={3} mb={6}>
+          <Box
+            p={3}
+            rounded="xl"
+            bg="rgba(88, 205, 255, 0.14)"
+            border="1px solid rgba(88, 205, 255, 0.3)"
+            color="#58CDFF"
+          >
+            <FaUserEdit size={22} />
+          </Box>
+          <Box>
+            <Heading as="h1" size="lg" className="gradient-heading" fontFamily="Montserrat">
+              Edit Profile
+            </Heading>
+            <Text fontSize="sm" color="gray.400">
+              Keep your academic details and competitive programming handles up to date.
+            </Text>
+          </Box>
+        </Flex>
 
-        <VStack spacing={4} align="flex-start">
-          <FormControl className="flex">
-            <FormLabel className="w-[30%] md:w-1/5" htmlFor="name">
-              Name <span style={{ color: "red" }}>*</span>
+        {/* Avatar Bar */}
+        <Flex
+          direction={{ base: "column", sm: "row" }}
+          align={{ base: "flex-start", sm: "center" }}
+          justify="space-between"
+          gap={4}
+          p={4}
+          mb={6}
+          rounded="2xl"
+          className="glass-card"
+        >
+          <Flex align="center" gap={4}>
+            <Avatar
+              size="lg"
+              src={typeof profileData.image === "string" ? profileData.image : ""}
+              name={profileData.name}
+              border="2px solid #58CDFF"
+            />
+            <Box>
+              <Text fontWeight="semibold" fontSize="sm" color="white">
+                Profile Picture
+              </Text>
+              {profileData.image ? (
+                <a
+                  href={profileData.image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#58CDFF] hover:underline mt-0.5"
+                >
+                  View current image <FaExternalLinkAlt size={10} />
+                </a>
+              ) : (
+                <Text fontSize="xs" color="gray.400">
+                  No profile photo uploaded yet
+                </Text>
+              )}
+            </Box>
+          </Flex>
+
+          <Box w={{ base: "100%", sm: "auto" }}>
+            <Input
+              id="image"
+              name="image"
+              type="file"
+              onChange={handleImageChange}
+              size="sm"
+              p={1}
+              borderRadius="xl"
+              className="glass-input"
+              maxW={{ sm: "240px" }}
+            />
+          </Box>
+        </Flex>
+
+        {/* Form Fields Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="name">
+              Name <span className="text-red-400">*</span>
             </FormLabel>
-            <Input width={{ base: '70%', md: '80%' }}
+            <Input
               type="text"
               id="name"
               name="name"
               placeholder="Enter Name"
               value={profileData.name}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-[30%] md:w-1/5" htmlFor="college">
-              College <span style={{ color: "red" }}>*</span>
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="college">
+              College <span className="text-red-400">*</span>
             </FormLabel>
-            <Input width={{ base: '70%', md: '80%' }}
+            <Input
               type="text"
               id="college"
               name="college"
               placeholder="Name of College"
               value={profileData.college}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-[30%] md:w-1/5" htmlFor="branch">Branch</FormLabel>
-            <Input width={{ base: '70%', md: '80%' }}
+          <FormControl className="md:col-span-2">
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="branch">
+              Department / Branch
+            </FormLabel>
+            <Input
               type="text"
               id="branch"
               name="branch"
-              placeholder="Department/Branch"
+              placeholder="e.g. Computer Science & Engineering"
               value={profileData.branch}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-[30%] md:w-1/5" htmlFor="codechef">CodeChef</FormLabel>
-            <Input width={{ base: '70%', md: '80%' }}
-              type="text"
-              id="codechef"
-              name="codechef"
-              placeholder="Your Codechef URL"
-              value={profileData.codechef}
-              onChange={handleInputChange}
-            />
-          </FormControl>
-
-          <FormControl className="flex">
-            <FormLabel className="w-[30%] md:w-1/5" htmlFor="codeforces">Codeforces</FormLabel>
-            <Input width={{ base: '70%', md: '80%' }}
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="codeforces">
+              Codeforces URL
+            </FormLabel>
+            <Input
               type="text"
               id="codeforces"
               name="codeforces"
-              placeholder="Your Codeforces URL"
+              placeholder="https://codeforces.com/profile/..."
               value={profileData.codeforces}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-[30%] md:w-1/5" htmlFor="spoj">SPOJ</FormLabel>
-            <Input width={{ base: '70%', md: '80%' }}
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="codechef">
+              CodeChef URL
+            </FormLabel>
+            <Input
+              type="text"
+              id="codechef"
+              name="codechef"
+              placeholder="https://www.codechef.com/users/..."
+              value={profileData.codechef}
+              onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
+            />
+          </FormControl>
+
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="spoj">
+              SPOJ URL
+            </FormLabel>
+            <Input
               type="text"
               id="spoj"
               name="spoj"
               placeholder="Your SPOJ URL"
               value={profileData.spoj}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
 
-          <FormControl className="flex">
-            <FormLabel className="w-[30%] md:w-1/5" htmlFor="hackerrank">HackerRank</FormLabel>
-            <Input width={{ base: '70%', md: '80%' }}
+          <FormControl>
+            <FormLabel fontSize="sm" color="gray.300" htmlFor="hackerrank">
+              HackerRank URL
+            </FormLabel>
+            <Input
               type="text"
               id="hackerrank"
               name="hackerrank"
-              placeholder="Your Hackerrank URL"
+              placeholder="Your HackerRank URL"
               value={profileData.hackerrank}
               onChange={handleInputChange}
+              className="glass-input"
+              borderRadius="xl"
             />
           </FormControl>
+        </div>
 
-          <div className="flex w-full flex-col md:flex-row">
-
-            <FormControl className="flex w-2/5 mb-3 items-center justify-start">
-              <FormLabel className="w-2/5 md:w-2/6 ml-0" htmlFor="currentImage">Current Image</FormLabel>
-              {profileData.image !== "" && (
-                <Button
-                  as="a"
-                  href={profileData.image}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-1/2 mt-0"
-                >
-                  View
-                </Button>
-              )}
-            </FormControl>
-
-            {/* <FormControl className="flex items-center">
-          <FormLabel htmlFor="clearImage" className="ml-4">
-            Clear
-          </FormLabel>
-          <Input 
-            type="checkbox"
-            id="clearImage"
-            name="clearImage"
-            onChange={(e) => {
-              if (e.target.checked) {
-                setProfileData((prevData) => ({
-                  ...prevData,
-                  image: "", // Clear the image when checkbox is checked
-                }));
-              }
-            }}
-          />
-        </FormControl> */}
-
-            <FormControl className="flex w-3/5">
-              <FormLabel className="w-[62%] md:w-2/5" htmlFor="fileInput">Change Image</FormLabel>
-              <Input
-                id="image"
-                name="image"
-                type="file"
-                onChange={handleImageChange}
-                style={{ backgroundColor: "#171923", color: "white" }}
-              />
-            </FormControl>
-
-          </div>
-
-          <div className="flex w-full justify-center">
-            <Button type="submit" colorScheme="blue">
-              Submit
-            </Button>
-          </div>
-        </VStack>
+        <Flex justify="flex-end" mt={8}>
+          <Button
+            type="submit"
+            className="glass-btn-primary"
+            bg="linear-gradient(135deg, #58CDFF 0%, #34AAFF 100%)"
+            color="#04111D"
+            px={8}
+            py={5}
+            borderRadius="xl"
+            fontWeight="bold"
+            _hover={{ filter: "brightness(1.08)" }}
+          >
+            Save Changes
+          </Button>
+        </Flex>
       </form>
     </div>
   );

@@ -5,7 +5,6 @@ import { API_ROUTES } from "../utils/api_routes";
 const EVENTS_URL = API_ROUTES.EVENTS;
 
 export const getEvents = async () => {
-
   const response = await axios.get(EVENTS_URL, {
     headers: {
       "Content-Type": "application/json",
@@ -16,72 +15,12 @@ export const getEvents = async () => {
   return data;
 };
 
-export const FilterSearchEvents = async (EventType, SearchQuery) => {
-  if (EventType === "All") {
-    if (SearchQuery === "") {
-      const response = await axios.get(EVENTS_URL, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      const data = await response.data;
-
-      return data;
-    } else {
-      const response = await axios.get(`${EVENTS_URL}?search=${SearchQuery}`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      const data = await response.data;
-
-      return data;
-    }
-  } else if (SearchQuery === "") {
-    const response = await axios.get(`${EVENTS_URL}?event_type=${EventType}`, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    const data = await response.data;
-
-    return data;
-  } else {
-    const response = await axios.get(
-      `${EVENTS_URL}?event_type=${EventType}&search=${SearchQuery}`,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    const data = await response.data;
-
-    return data;
-  }
-};
-
-// export const getClassEvents = async () => {
-//   console.log("Class events api called");
-//   const response = await axios.get(EVENTS_URL, {
-//     headers: {
-//       "Content-Type": "application/json",
-//     },
-//   });
-//   const data = await response.data;
-//   console.log(" class events data", data);
-//   return data;
-// };
-
-export const getNextEvents = async (next) => {
-  const response = await fetch(next, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application.json",
-    },
-  });
-  const data = await response.json();
-  return data;
+export const FilterSearchEvents = async (eventType, search, page = 1) => {
+  const params = new URLSearchParams({ page });
+  if (eventType !== "All") params.set("event_type", eventType);
+  if (search) params.set("search", search);
+  const response = await axios.get(EVENTS_URL, { params });
+  return response.data;
 };
 
 export const GetDetailEvent = async (eventId) => {

@@ -1,57 +1,93 @@
 /* eslint-disable */
 import React, { useEffect, useState } from "react";
-import { Container } from "@chakra-ui/react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { GetDetailExperience, GetExperiences } from "../../api/experiences";
 import useLoading from "../../hooks/useLoading";
 import Loader from "../Loader";
 import IECardblack from "./IECardblack";
 import DetailedExperienceCard from "./DetailedExperienceCard";
-import Reviews from "./Reviews";
 import useAuth from "../../hooks/useAuth";
-// import ReactMarkdown from "react-markdown";
-// import remarkGfm from "remark-gfm";
-// import rehypeRaw from "rehype-raw";
+import "./experiences.css";
+import "./experience-story.css";
 
 const DetailedExperiencePage = () => {
   const { loading, setLoading } = useLoading();
   const { experienceId } = useParams();
   const [experience, setExperience] = useState();
   const [InterviewExperiences, setInterviewExperiences] = useState();
+  const [loadError, setLoadError] = useState("");
   const { user } = useAuth();
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
-    GetExperiences().then((results) => {
-      setInterviewExperiences(results);
-    });
+    setLoadError("");
+    GetExperiences()
+      .then((results) => {
+        if (active) {
+          setInterviewExperiences(results);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load related interview experiences:", error);
+      });
     GetDetailExperience(experienceId)
       .then((res) => {
-
-        setExperience(res);
-        setLoading(false);
+        if (active) {
+          setExperience(res);
+          setLoading(false);
+        }
       })
-      // eslint-disable-next-line
-      .catch((e) => {});
-  }, [experienceId,user]);
+      .catch((error) => {
+        console.error("Failed to load interview experience:", error);
+        if (active) {
+          setLoadError(
+            "Unable to load this interview experience. It may have been removed or is not visible."
+          );
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [experienceId, user]);
 
   return loading ? (
     <Loader />
   ) : (
-      <div
-        className="mt-[7vh] pt-[1vh] flex items-start justify-start flex-col lg:flex-row w-screen mr-0 ml-0 no-align"
-        >
-        <DetailedExperienceCard experience={experience} />
-
-        <div className="w-full lg:min-w-[500px] bg-[#313131] mt-0 mb-0 flex-1">
-          {InterviewExperiences?.results?.slice(0, 5).map((interview, id) => {
-            if (interview.id != experienceId) {
-              return <IECardblack key={id} interview={interview} />;
-            }
-          })}
-        </div>
+    <main className="experience-archive">
+      <div className="archive-width story-layout">
+        {loadError ? (
+          <div className="archive-message" role="alert">
+            <p>{loadError}</p>
+            <Link to="/experience">Back to experiences</Link>
+          </div>
+        ) : (
+          experience && (
+            <>
+              <DetailedExperienceCard experience={experience} />
+              {InterviewExperiences?.results?.some(
+                (item) => String(item.id) !== experienceId
+              ) && (
+                <aside className="story-related">
+                  <h2>More experiences</h2>
+                  {InterviewExperiences.results
+                    .filter((item) => String(item.id) !== experienceId)
+                    .slice(0, 6)
+                    .map((item) => (
+                      <IECardblack key={item.id} interview={item} />
+                    ))}
+                  <Link to="/experience" className="story-back">
+                    Browse all experiences
+                  </Link>
+                </aside>
+              )}
+            </>
+          )
+        )}
       </div>
-      
+    </main>
   );
 };
 
