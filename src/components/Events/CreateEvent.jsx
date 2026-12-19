@@ -16,6 +16,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import { FaCalendarPlus } from "react-icons/fa";
 import { createEvent } from "../../api/events";
+import { toEventIso } from "./eventTime";
 
 const CreateEvent = () => {
   const [eventData, setEventData] = useState({
@@ -58,8 +59,8 @@ const CreateEvent = () => {
     data.append("title", eventData.title);
 
     try {
-      const startIso = new Date(eventData.startTime).toISOString();
-      const endIso = new Date(eventData.endTime).toISOString();
+      const startIso = toEventIso(eventData.startTime);
+      const endIso = toEventIso(eventData.endTime);
       data.append("start_time", startIso);
       data.append("end_time", endIso);
     } catch (error) {
@@ -222,7 +223,7 @@ const CreateEvent = () => {
 
           <FormControl>
             <FormLabel fontSize="sm" color="gray.300" htmlFor="startTime">
-              Start Time
+              Start Time (IST)
             </FormLabel>
             <Input
               id="startTime"
@@ -237,7 +238,7 @@ const CreateEvent = () => {
 
           <FormControl>
             <FormLabel fontSize="sm" color="gray.300" htmlFor="endTime">
-              End Time
+              End Time (IST)
             </FormLabel>
             <Input
               id="endTime"

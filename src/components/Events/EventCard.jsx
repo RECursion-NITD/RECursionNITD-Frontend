@@ -4,32 +4,7 @@ import { Link } from "react-router-dom";
 import { FaClock, FaCalendarAlt, FaArrowRight } from "react-icons/fa";
 import FallbackImage from "../../assets/images/REC_BLACK_with_white_background.png";
 
-const formatDate = (inputDate) => {
-  const date = new Date(inputDate);
-  const months = [
-    "Jan.",
-    "Feb.",
-    "Mar.",
-    "Apr.",
-    "May",
-    "Jun.",
-    "Jul.",
-    "Aug.",
-    "Sept.",
-    "Oct.",
-    "Nov.",
-    "Dec.",
-  ];
-
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
-  const hour = date.getHours();
-  const period = hour >= 12 ? "p.m." : "a.m.";
-  const formattedHour = hour % 12 || 12;
-
-  return `${month} ${day}, ${year}, ${formattedHour} ${period}`;
-};
+import { formatEventDuration, formatEventTime } from "./eventTime";
 
 const MAX_TILT_DEG = 5;
 
@@ -40,6 +15,7 @@ const HOVER_SHADOW =
 
 const EventCard = ({ event }) => {
   const cardRef = useRef(null);
+  const duration = formatEventDuration(event.start_time, event.end_time);
 
   const handleMouseMove = (e) => {
     const card = cardRef.current;
@@ -117,12 +93,12 @@ const EventCard = ({ event }) => {
             <div className="space-y-2 text-xs sm:text-sm text-slate-300">
               <div className="flex items-center gap-2">
                 <FaCalendarAlt className="text-[#58CDFF] shrink-0" size={13} />
-                <span>{formatDate(event.start_time)}</span>
+                <span>{formatEventTime(event.start_time, event.end_time)}</span>
               </div>
-              {event.duration && (
+              {duration && (
                 <div className="flex items-center gap-2">
                   <FaClock className="text-[#58CDFF] shrink-0" size={13} />
-                  <span>{event.duration}</span>
+                  <span>{duration}</span>
                 </div>
               )}
             </div>
