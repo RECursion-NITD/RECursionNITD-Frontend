@@ -4,6 +4,20 @@ import { API_ROUTES } from "../utils/api_routes";
 
 const GET_STARTED_URL = API_ROUTES.GET_STARTED;
 
+export const getProgress = async (access) => {
+  const { data } = await axios.get(`${GET_STARTED_URL}/progress/`, {
+    headers: { Authorization: `Bearer ${access}` },
+  });
+  return data;
+};
+
+export const saveCompletion = (access, id, completed) =>
+  axios.request({
+    url: `${GET_STARTED_URL}/progress/${id}/`,
+    method: completed ? "put" : "delete",
+    headers: { Authorization: `Bearer ${access}` },
+  });
+
 const getOptionalAuthHeaders = () => {
   const headers = { "Content-Type": "application/json" };
   try {

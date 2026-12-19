@@ -11,7 +11,7 @@ const ResetPasswordForm = () => {
   const location = useLocation();
   const from = location.state?.from.pathname || "/";
   const { uidb64, newtoken } = useParams();
-  const { token, loginUser, setStatus, status, resetPasswordSubmit } = useAuth();
+  const { token, setStatus, status, resetPasswordSubmit } = useAuth();
   const toast = useToast();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -23,9 +23,6 @@ const ResetPasswordForm = () => {
       setStatus("typing");
     }
   }, [token, setLoading, setStatus]);
-
-  const handlePasswordChange = (e) => setPassword(e.target.value);
-  const handleConfirmPasswordChange = (e) => setConfirmPassword(e.target.value);
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -41,9 +38,7 @@ const ResetPasswordForm = () => {
       return;
     }
     setStatus("submitting");
-
-    const formData = { uidb64, newtoken, password, confirmPassword }; // Include rememberMe in the form data
-    await resetPasswordSubmit(formData);
+    await resetPasswordSubmit({ uidb64, newtoken, password, confirmPassword });
   };
 
   if (loading) {
@@ -53,47 +48,56 @@ const ResetPasswordForm = () => {
   return (
     <>
       {token && <Navigate to={from} />}
-      <div className="flex flex-col items-center justify-center p-6 rounded-lg max-w-md mx-auto">
-        <form onSubmit={handleFormSubmit} className="w-full">
-          <div className="flex flex-col items-center mb-4 justify-center">
-            <img src={loginicon} alt="Login Icon" className="w-28 mb-0" />
-
-            <h1 className="text-white text-[2em] font-bold mb-8">Enter new password</h1>
-
-            <div className="flex items-center w-full mb-4">
-              <img src={passicon} alt="Password Icon" className="w-11 h-11" />
-              <input
-                placeholder="Password"
-                type="password"
-                value={password}
-                onChange={handlePasswordChange}
-                disabled={status === "submitting"}
-                className="w-full bg-[#313131] text-white border border-[#58CDFF] px-4 py-2 focus:outline-none focus:border-[#58CDFF]"
-              />
+      <div className="min-h-[92vh] mt-[8vh] w-full flex items-center justify-center px-4 py-12">
+        <div className="glass-panel rounded-3xl p-7 sm:p-10 w-full max-w-md relative overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-[#58CDFF]/15 blur-3xl pointer-events-none" />
+          <form onSubmit={handleFormSubmit} className="relative z-10 w-full">
+            <div className="flex flex-col items-center mb-7">
+              <img src={loginicon} alt="Password Reset" className="w-20 mb-3" />
+              <h1 className="gradient-heading text-2xl sm:text-3xl font-extrabold font-head text-center">
+                Enter New Password
+              </h1>
             </div>
 
-            <div className="flex items-center w-full mb-4">
-              <img src={passicon} alt="Password Icon" className="w-11 h-11" />
-              <input
-                placeholder="Confirm Password"
-                type="password"
-                value={confirmPassword}
-                onChange={handleConfirmPasswordChange}
+            <div className="space-y-4">
+              <div className="flex items-center glass-input rounded-xl overflow-hidden">
+                <div className="px-3 py-2.5 border-r border-white/10 bg-white/5 flex items-center justify-center">
+                  <img src={passicon} alt="Password" className="w-5 h-5" />
+                </div>
+                <input
+                  placeholder="New Password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={status === "submitting"}
+                  className="w-full bg-transparent text-white px-3.5 py-2.5 text-sm focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center glass-input rounded-xl overflow-hidden">
+                <div className="px-3 py-2.5 border-r border-white/10 bg-white/5 flex items-center justify-center">
+                  <img src={passicon} alt="Confirm Password" className="w-5 h-5" />
+                </div>
+                <input
+                  placeholder="Confirm Password"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  disabled={status === "submitting"}
+                  className="w-full bg-transparent text-white px-3.5 py-2.5 text-sm focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
                 disabled={status === "submitting"}
-                className="w-full bg-[#313131] text-white border border-[#58CDFF] px-4 py-2 focus:outline-none focus:border-[#58CDFF]"
-              />
+                className="glass-btn-primary w-full py-3 rounded-xl text-sm uppercase tracking-wider disabled:opacity-60"
+              >
+                {status === "submitting" ? "Submitting..." : "Update Password"}
+              </button>
             </div>
-
-            <button
-              type="submit"
-              disabled={status === "submitting"}
-              className="w-full bg-[#58CDFF] text-center text-white font-bold py-2 mt-0 rounded-lg mb-4 hover:bg-[#2B8BB5] focus:outline-none focus:ring-2 focus:ring-[#58CDFF] focus:ring-opacity-50"
-            >
-              SUBMIT
-            </button>
-
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </>
   );

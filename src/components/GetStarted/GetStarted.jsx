@@ -16,7 +16,7 @@ const GetStarted = () => {
     <Loader />
   ) : (
     <ContentProvider>
-      <div className="flex justify-start min-h-[92vh] h-auto mt-[8vh] items-start w-full bg-background">
+      <div className="flex justify-start min-h-[92vh] h-auto mt-[8vh] items-start w-full">
         <Sidebar
           subtopicId={subtopicId}
           isFullScreen={isFullScreen}

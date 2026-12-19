@@ -53,14 +53,12 @@ const Glogin = ({ setJustLoggedInWithGoogle }) => {
     <button
       type="button"
       onClick={() => login()}
-      className="flex items-center justify-center w-full bg-transparent p-2 text-white rounded-lg cursor-pointer hover:bg-[#58cdff] font-opensans border border-[#58cdff] transition duration-200"
+      className="glass-btn-outline flex items-center justify-center w-full py-2.5 px-4 rounded-xl cursor-pointer gap-3"
     >
-      {/* Google Icon */}
-      <div className="mr-4">
-        <GoogleIcon />
-      </div>
-      {/* Text */}
-      <div className="font-head font-bold text-sm ml-0">CONTINUE WITH GOOGLE</div>
+      <GoogleIcon />
+      <span className="font-head font-bold text-xs sm:text-sm tracking-wide">
+        CONTINUE WITH GOOGLE
+      </span>
     </button>
   );
 };

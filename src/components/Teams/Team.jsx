@@ -3,13 +3,13 @@ import { getTeam, getAlumni } from "../../api/team";
 import useLoading from "../../hooks/useLoading";
 import Loader from "../Loader";
 import AlumniCard from "./AlumniCard";
-import TeamMember from "./MemberCard";
+import BatchConstellation from "./BatchConstellation";
 import { getCurrentSessionBatch } from "../../utils/batch";
+import teamHeaderFallback from "../../assets/images/team.jpeg";
 import {
   Box,
   Center,
   Heading,
-  SimpleGrid,
   Text,
   Grid,
   Flex,
@@ -18,12 +18,7 @@ import {
   MenuButton,
   MenuList,
   MenuItem,
-  // MenuItemOption,
-  // MenuGroup,
-  // MenuOptionGroup,
-  // MenuDivider,
   Button,
-  // useBreakpointValue,
   useMediaQuery,
 } from "@chakra-ui/react";
 import {
@@ -32,44 +27,49 @@ import {
   ChevronDownIcon,
 } from "@chakra-ui/icons";
 
+const animationsSx = {
+  "@keyframes revealUp": {
+    "0%": { opacity: 0, transform: "translateY(18px)" },
+    "100%": { opacity: 1, transform: "translateY(0)" },
+  },
+};
+
 const Team = () => {
   const { loading, setLoading } = useLoading();
   const scrollContainerRef = useRef(null);
+  const heroCardRef = useRef(null);
   const [isMobile] = useMediaQuery("(max-width: 768px)");
 
   const scroll = (direction) => {
-    // const scrollDistance = useBreakpointValue({
-    //   base: 100,
-    //   sm: 75,
-    //   md: 100,
-    //   lg: 150,
-    //   xl: 200,
-    // });
     const scrollDistance = 530;
     if (scrollContainerRef.current) {
       const scrollLeft = scrollContainerRef.current.scrollLeft;
-      if (direction === "left") {
-        scrollContainerRef.current.scrollTo({
-          left: scrollLeft - scrollDistance,
-          behavior: "smooth",
-        });
-      } else if (direction === "right") {
-        scrollContainerRef.current.scrollTo({
-          left: scrollLeft + scrollDistance,
-          behavior: "smooth",
-        });
-      }
+      scrollContainerRef.current.scrollTo({
+        left:
+          direction === "left"
+            ? scrollLeft - scrollDistance
+            : scrollLeft + scrollDistance,
+        behavior: "smooth",
+      });
     }
+  };
+
+  // Smooth 60fps cursor spotlight on the hero frame without re-rendering
+  const handleHeroMouseMove = (e) => {
+    if (!heroCardRef.current) return;
+    const rect = heroCardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    heroCardRef.current.style.setProperty("--mx", `${x}px`);
+    heroCardRef.current.style.setProperty("--my", `${y}px`);
   };
 
   const currentSessionBatch = getCurrentSessionBatch();
   const [alumni, setAlumni] = useState(null);
   const [alumniYear, setAlumniYear] = useState(currentSessionBatch - 1);
-  // const [selectedAlumniYear, setSelectedAlumniYear] = useState(null);
-
   const [team, setTeam] = useState(null);
 
-  let yearSet = [];
+  const yearSet = [];
   for (let year = currentSessionBatch - 1; year >= 2016; year--) {
     yearSet.push(year);
   }
@@ -81,7 +81,10 @@ const Team = () => {
         setAlumni(data);
         setLoading(false);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   }, [alumniYear]);
 
   useEffect(() => {
@@ -91,277 +94,334 @@ const Team = () => {
         setTeam(data);
         setLoading(false);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   }, []);
 
+  const activeBatches = team
+    ? Object.keys(team)
+        .filter(
+          (year) =>
+            team[year]?.length > 0 && parseInt(year) >= currentSessionBatch
+        )
+        .sort((a, b) => a - b)
+    : [];
+
   return (
-    <Box
-      bg="#1e1e1e"
-      style={{
-        padding: "auto 10vw",
-        width: "100vw",
-        overflowX: "hidden",
-      }}
-    >
+    <Box w="100%" minH="92vh" pb={24} overflowX="hidden" sx={animationsSx}>
       {loading && <Loader />}
 
-      {/* TEAM HEADER */}
-      <Box w="100%" mt="0">
-        <Box
-          w="100%"
-          position="relative"
-          sx={{ "@media (max-width: 800px)": { display: "none" } }}
-        >
-          <Image 
-            src={`${process.env.REACT_APP_BACKEND_URL}/media/images/teamheader.jpeg`} 
-            alt="Team Header" 
-            w="100%"
-            h="auto"
-            objectFit="cover"
-          />
+      {/* EDITORIAL SHOWCASE HEADER — CRISP, UNBLURRED PHOTO + INTERACTIVE DOCK */}
+      <Box w="100%" mt="8vh" px={{ base: 4, md: 8 }} pt={6}>
+        <Box maxW="7xl" mx="auto">
           <Box
-            position="absolute"
-            top="0"
-            left="0"
-            w="100%"
-            h="100%"
-            bg="blackAlpha.600"
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
+            ref={heroCardRef}
+            onMouseMove={handleHeroMouseMove}
+            position="relative"
+            borderRadius="28px"
+            overflow="hidden"
+            className="glass-panel"
+            border="1px solid rgba(255, 255, 255, 0.12)"
+            boxShadow="0 24px 60px rgba(0, 0, 0, 0.45)"
+            animation="revealUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both"
+            sx={{
+              "--mx": "50%",
+              "--my": "50%",
+              "&::after": {
+                content: "\"\"",
+                position: "absolute",
+                inset: 0,
+                pointerEvents: "none",
+                background:
+                  "radial-gradient(520px circle at var(--mx) var(--my), rgba(88, 205, 255, 0.14), transparent 65%)",
+                opacity: 0,
+                transition: "opacity 0.3s ease",
+              },
+              "&:hover::after": {
+                opacity: 1,
+              },
+            }}
           >
-            <Heading
-              color="white"
-              fontSize={{ base: "4xl", md: "6xl", lg: "7xl" }}
-              fontWeight="extrabold"
-              textAlign="center"
-              textTransform="uppercase"
-              fontFamily="Mulish"
-              letterSpacing="wide"
+            {/* Sharp, Unblurred, Full-Visibility Photo Viewport */}
+            <Box position="relative" w="100%" overflow="hidden">
+              <Image
+                src={`${process.env.REACT_APP_BACKEND_URL}/media/images/teamheader.jpeg`}
+                fallbackSrc={teamHeaderFallback}
+                alt="RECursion Team"
+                w="100%"
+                h="auto"
+                display="block"
+              />
+            </Box>
+
+            {/* Team title */}
+            <Flex
+              px={{ base: 5, md: 10 }}
+              py={{ base: 5, md: 7 }}
+              bg="rgba(6, 9, 19, 0.92)"
+              borderTop="1px solid rgba(255, 255, 255, 0.08)"
+              direction={{ base: "column", lg: "row" }}
+              alignItems={{ base: "flex-start", lg: "flex-end" }}
+              justifyContent="space-between"
+              gap={6}
             >
-              MEET OUR<br />TEAM
-            </Heading>
-          </Box>
-        </Box>
-        <Heading
-          className="team-heading"
-          mt="5rem"
-          mb={3}
-          textAlign="center"
-          display="none"
-          sx={{ "@media (max-width: 800px)": { display: "block" } }}
-        >
-          Meet Our Team
-        </Heading>
-
-        {team &&
-          Object.keys(team)
-            .filter((year) => team[year]?.length > 0 && parseInt(year) >= currentSessionBatch)
-            .sort((a, b) => a - b) // Ensure chronological order
-            .map((year, i) => (
-              <Box key={i}>
-                <Center mt="5rem" display={"flex"} flexDir={"row"}>
-                  <hr style={{ flex: 1, color: "BDE0FF99" }} />
-                  <Heading
-                    // color={"teal.100"}
-                    color={"white"}
-                    width={"max-content"}
-                    justifyContent={"center"}
-                    className="team-heading"
-                    zIndex={1}
-                    margin={"1em 1em 1em 1em"}
-                    fontSize="2xl"
-                  >
-                    Batch of {year}
-                  </Heading>
-                  <hr style={{ flex: 1, color: "BDE0FF99" }} />
-                </Center>
-
-                <SimpleGrid
-                  columns={[1, 2, 3, 4, 5]}
-                  justifyContent={"space-around"}
+              <Box>
+                <Text
+                  fontSize="xs"
+                  fontWeight="bold"
+                  letterSpacing="0.24em"
+                  color="#58CDFF"
+                  textTransform="uppercase"
+                  mb={1.5}
                 >
-                  {team[year]?.length > 0 &&
-                    team[year].map((member, id) => (
-                      <TeamMember key={id} member={member} />
-                    ))}
-                </SimpleGrid>
+                  The People Behind RECursion
+                </Text>
+                <Heading
+                  className="gradient-heading"
+                  fontSize={{ base: "3xl", sm: "4xl", md: "5xl" }}
+                  fontWeight="extrabold"
+                  textTransform="uppercase"
+                  fontFamily="Montserrat"
+                  letterSpacing="wide"
+                  lineHeight="1.08"
+                >
+                  Meet Our Team
+                </Heading>
               </Box>
-            ))}
+            </Flex>
+          </Box>
+
+          {activeBatches.map((year) => (
+            <BatchConstellation key={year} year={year} members={team[year]} />
+          ))}
+        </Box>
       </Box>
 
       {/* ALUMNI SECTION */}
+      <Box mt={24} px={{ base: 4, md: 8 }}>
+        <Box maxW="7xl" mx="auto">
+          <Center mb={7} flexDir="column">
+            <Text
+              fontSize="xs"
+              fontWeight="bold"
+              letterSpacing="0.25em"
+              color="#58CDFF"
+              textTransform="uppercase"
+              mb={1}
+            >
+              Our Legacy
+            </Text>
+            <Heading
+              as="h2"
+              className="gradient-heading"
+              fontSize={{ base: "2xl", md: "4xl" }}
+              fontFamily="Montserrat"
+            >
+              Meet Our Alumni
+            </Heading>
+          </Center>
 
-      <Box mt={16}>
-        <Center>
-          <Heading
-            as="h1"
-            mt="5%"
-            mb="2%"
-            color="white"
-            fontSize={{ base: "xl", md: "2xl" }}
-          >
-            Meet our Alumni
-          </Heading>
-        </Center>
-
-        {!isMobile && (
-          <Flex width="90%" borderRadius="2rem" backgroundColor="whiteAlpha.50">
-            <Box
-              w="40px"
-              h="40px"
-              borderRadius="50%"
-              bg="gray.300"
-              display="flex"
+          {!isMobile && (
+            <Flex
+              width="100%"
+              borderRadius="20px"
+              className="glass-panel"
+              border="1px solid rgba(88, 205, 255, 0.2)"
               alignItems="center"
-              justifyContent="center"
-              cursor="pointer"
-              marginLeft="50px"
-              marginRight="20px"
-              onClick={() => scroll("left")}
-              _hover={{
-                transform: "scale(1.2)",
-                transition: "transform 0.3s ease-in-out",
-              }}
+              px={4}
+              py={2}
             >
-              <ArrowLeftIcon color="black" />
-            </Box>
+              <Box
+                w="40px"
+                h="40px"
+                borderRadius="50%"
+                className="glass-card"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                shrink={0}
+                transition="all 0.2s ease"
+                onClick={() => scroll("left")}
+                _hover={{
+                  borderColor: "#58CDFF",
+                  bg: "rgba(88, 205, 255, 0.14)",
+                  transform: "scale(1.06)",
+                }}
+              >
+                <ArrowLeftIcon color="#58CDFF" boxSize={3} />
+              </Box>
 
-            <Box
-              flex="60%"
-              mr={2}
-              overflowX="scroll"
-              whiteSpace="nowrap"
-              p={4}
-              ref={scrollContainerRef}
-              sx={{
-                "&::-webkit-scrollbar": {
-                  display: "none",
-                },
-              }}
-            >
-              <Flex>
-                {yearSet.map((year) => (
-                  <Box
-                    flex="0 0 33.33%"
-                    p={2}
-                    textAlign="center"
-                    key={year}
-                    _hover={{
-                      transform: "scale(1.2)",
-                      transition: "transform 0.3s ease-in-out",
-                    }}
-                  >
-                    <Text
-                      color={year === alumniYear ? "white" : "#BDE0FF99"}
-                      _hover={{
-                        color: year === alumniYear ? "#fff" : "#ffffff99",
-                      }}
-                      // borderBottom="1px solid white"
-                      display="inline"
-                      cursor="pointer"
-                      fontSize="lg"
-                      fontWeight="bold"
+              <Box
+                flex="1"
+                mx={3}
+                overflowX="scroll"
+                whiteSpace="nowrap"
+                py={2}
+                ref={scrollContainerRef}
+                sx={{
+                  "&::-webkit-scrollbar": {
+                    display: "none",
+                  },
+                }}
+              >
+                <Flex gap={3}>
+                  {yearSet.map((year) => {
+                    const isSelected = year === alumniYear;
+                    return (
+                      <Box
+                        flex="0 0 auto"
+                        key={year}
+                        px={5}
+                        py={2}
+                        borderRadius="xl"
+                        cursor="pointer"
+                        transition="all 0.22s ease"
+                        bg={
+                          isSelected
+                            ? "rgba(88, 205, 255, 0.18)"
+                            : "transparent"
+                        }
+                        border={
+                          isSelected
+                            ? "1px solid rgba(88, 205, 255, 0.45)"
+                            : "1px solid transparent"
+                        }
+                        _hover={{
+                          bg: "rgba(88, 205, 255, 0.12)",
+                        }}
+                        onClick={() => {
+                          if (alumniYear === year) return;
+                          setAlumni(null);
+                          setAlumniYear(year);
+                        }}
+                      >
+                        <Text
+                          color={isSelected ? "#58CDFF" : "gray.300"}
+                          fontSize="md"
+                          fontWeight="bold"
+                        >
+                          Batch of {year}
+                        </Text>
+                      </Box>
+                    );
+                  })}
+                </Flex>
+              </Box>
+
+              <Box
+                w="40px"
+                h="40px"
+                borderRadius="50%"
+                className="glass-card"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                shrink={0}
+                transition="all 0.2s ease"
+                onClick={() => scroll("right")}
+                _hover={{
+                  borderColor: "#58CDFF",
+                  bg: "rgba(88, 205, 255, 0.14)",
+                  transform: "scale(1.06)",
+                }}
+              >
+                <ArrowRightIcon color="#58CDFF" boxSize={3} />
+              </Box>
+            </Flex>
+          )}
+
+          {isMobile && (
+            <Center>
+              <Menu>
+                <MenuButton
+                  w="100%"
+                  maxW="320px"
+                  as={Button}
+                  rightIcon={<ChevronDownIcon />}
+                  className="glass-input"
+                  borderRadius="xl"
+                >
+                  {alumniYear === null
+                    ? "Select Batch Year"
+                    : `Batch of ${alumniYear}`}
+                </MenuButton>
+                <MenuList
+                  bg="#0b1021"
+                  borderColor="rgba(88, 205, 255, 0.25)"
+                  maxH="280px"
+                  overflowY="auto"
+                >
+                  {yearSet.map((year) => (
+                    <MenuItem
+                      bg={
+                        year === alumniYear
+                          ? "rgba(88, 205, 255, 0.18)"
+                          : "transparent"
+                      }
+                      color={year === alumniYear ? "#58CDFF" : "white"}
+                      _hover={{ bg: "rgba(88, 205, 255, 0.14)" }}
                       onClick={() => {
                         if (alumniYear === year) return;
                         setAlumni(null);
                         setAlumniYear(year);
                       }}
+                      key={year}
                     >
                       Batch of {year}
-                    </Text>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              </Menu>
+            </Center>
+          )}
+
+          <Box
+            key={alumniYear}
+            mt={8}
+            animation="revealUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both"
+          >
+            <Center mb={6}>
+              <Heading
+                as="h3"
+                color="white"
+                fontSize={{ base: "lg", md: "xl" }}
+                textAlign="center"
+                fontFamily="Montserrat"
+              >
+                Batch of {alumniYear}
+              </Heading>
+            </Center>
+
+            <Grid
+              templateColumns={{
+                base: "repeat(1, 1fr)",
+                md: "repeat(2, 1fr)",
+                xl: "repeat(3, 1fr)",
+              }}
+              gap={5}
+            >
+              {alumni &&
+                alumni.map((alumnus, id) => (
+                  <Box
+                    key={id}
+                    h="100%"
+                    animation={`revealUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(
+                      id * 50,
+                      500
+                    )}ms both`}
+                    transition="transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)"
+                    _hover={{ transform: "translateY(-6px)" }}
+                  >
+                    <AlumniCard alumni={alumnus} />
                   </Box>
                 ))}
-              </Flex>
-            </Box>
-
-            <Box
-              w="40px" // Set the width and height to create a circular shape
-              h="40px"
-              borderRadius="50%"
-              bg="gray.300"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              cursor="pointer"
-              marginLeft="20px"
-              marginRight="50px"
-              onClick={() => scroll("right")}
-              _hover={{
-                transform: "scale(1.2)",
-                transition: "transform 0.3s ease-in-out",
-              }}
-            >
-              <ArrowRightIcon color="black" />
-            </Box>
-          </Flex>
-        )}
-
-        {isMobile && (
-          <Center>
-            <Menu>
-              <MenuButton
-                className="w-4/5"
-                as={Button}
-                rightIcon={<ChevronDownIcon />}
-                backgroundColor="#596274"
-                color="#ffffff"
-                pl="41px"
-              >
-                {alumniYear === null ? "Select Batch Year" : alumniYear}
-              </MenuButton>
-              <MenuList display="flex" flexDirection="column">
-                {yearSet.map((year) => (
-                  <MenuItem
-                    width="90%"
-                    borderRadius="10px"
-                    backgroundColor={
-                      year === alumniYear ? "#BDE0FF" : "#ffffff"
-                    }
-                    onClick={() => {
-                      if (alumniYear === year) return;
-                      setAlumni(null);
-                      setAlumniYear(year);
-                    }}
-                    key={year}
-                  >
-                    {year}
-                  </MenuItem>
-                ))}
-              </MenuList>
-            </Menu>
-          </Center>
-        )}
-
-        <Grid key={alumniYear} mb={2} direction="column">
-          <Heading
-            as="h1"
-            mt="3rem"
-            mb="2%"
-            // color="teal.100"
-            color="white"
-            fontSize={{ base: "lg", md: "2xl" }}
-            textAlign="center"
-          >
-            Batch of {alumniYear}
-          </Heading>
-
-          <Grid
-            px="3rem"
-            mb="3rem"
-            templateColumns={{
-              base: "repeat(1, 1fr)",
-              lg: "repeat(3, 1fr)",
-            }}
-            gap={4}
-            padding={{ base: "15px", sm: "10px", md: "30px" }}
-          >
-            {alumni &&
-              alumni?.map((alumni, id) => (
-                <AlumniCard key={id} alumni={alumni} />
-              ))}
-          </Grid>
-        </Grid>
+            </Grid>
+          </Box>
+        </Box>
       </Box>
     </Box>
   );

@@ -6,6 +6,7 @@ import Layout from "./components/Layout";
 import Loader from "./components/Loader";
 import { AuthProvider } from "./context/AuthContext";
 import { LoadingProvider } from "./context/LoadingContext";
+import { ProgressProvider } from "./components/GetStarted/LessonProgress";
 import RequireAuth from "./components/RequireAuth";
 import RequireAdmin from "./components/RequireAdmin";
 import RequireMember from "./components/RequireMember";
@@ -71,8 +72,10 @@ function App() {
               <Route path="blog" element={<BlogList />} />
               <Route path="blog/detail/:blogId" element={<BlogDetail />} />
               <Route path="leaderboard" element={<Leaderboard />} />
-              <Route path="get_started" element={<ContentsPage />} />
-              <Route path="get_started/:subtopicId" element={<GetStarted />} />
+              <Route path="get_started" element={<ProgressProvider />}>
+                <Route index element={<ContentsPage />} />
+                <Route path=":subtopicId" element={<GetStarted />} />
+              </Route>
               <Route path="practice" element={<PracticeArena />} />
               <Route path="practice/:slug" element={<CodeWorkspace />} />
               <Route path="labs" element={<LabsHub />} />

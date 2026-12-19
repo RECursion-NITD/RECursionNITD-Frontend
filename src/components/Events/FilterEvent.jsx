@@ -1,98 +1,62 @@
 import React from "react";
-// import {
-//   Box,
-//   Button,
-//   Flex,
-//   IconButton,
-//   Input,
-//   useMediaQuery,
-// } from "@chakra-ui/react";
-import { Box, Button, Flex, IconButton, Input } from "@chakra-ui/react";
-import { SearchIcon } from "@chakra-ui/icons";
+import { FiSearch } from "react-icons/fi";
+
+const EVENT_TYPES = [
+  { value: "All", label: "All" },
+  { value: "Contest", label: "Contests" },
+  { value: "Class", label: "Classes" },
+  { value: "Event", label: "Events" },
+];
 
 const FilterEvent = ({
   setEventType,
+  SearchQuery,
   setSearchQuery,
   FilterSearchHandler,
   EventType,
 }) => {
-  // const [isMobile] = useMediaQuery("(max-width: 768px)");
-
   return (
-    <Flex
-      display={"flex"}   // added flex caused the white line to shrink
-      flexDirection={"column"}
-      justifyContent={"flex-start"}
-      alignItems={"flex-start"}
-    >
-      <Box
-        display={"flex"}   // added flex caused the white line to shrink
-        flexDirection={"row"}
-        justifyContent={"flex-start"}
-        alignItems={"flex-start"}
-        margin={0}
-      >
-        <Button
-          size={{ base: "sm", md: "md" }}
-          _hover={{
-            background: "#34aaff",
-          }}
-          background={EventType === "All" ? "#34aaff" : "#203f55"}
-          color="white"
-          onClick={() => {
-            setEventType("All");
-          }}
-          marginRight={"12px"}
-        >
-          {"All"}
-        </Button>
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        {EVENT_TYPES.map((item) => {
+          const isActive = EventType === item.value;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              onClick={() => setEventType(item.value)}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                isActive
+                  ? "glass-btn-primary"
+                  : "glass-pill text-slate-300 hover:text-white hover:border-[#58CDFF]/40"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
 
-        <Button
-          size={{ base: "sm", md: "md" }}
-          _hover={{
-            background: "#34aaff",
-          }}
-          background={EventType === "Contest" ? "#34aaff" : "#203f55"}
-          color="white"
-          onClick={() => {
-            setEventType("Contest");
-          }}
-          marginRight={"12px"}
-        >
-          Contests
-        </Button>
-
-        <Button
-          size={{ base: "sm", md: "md" }}
-          _hover={{
-            background: "#34aaff",
-          }}
-          background={EventType === "Class" ? "#34aaff" : "#203f55"}
-          color="white"
-          onClick={() => {
-            setEventType("Class");
-          }}
-          marginRight={"12px"}
-        >
-          Classes
-        </Button>
-
-        <Button
-          size={{ base: "sm", md: "md" }}
-          _hover={{
-            background: "#34aaff",
-          }}
-          background={EventType === "Event" ? "#34aaff" : "#203f55"}
-          color="white"
-          onClick={() => {
-            setEventType("Event");
-          }}
-          marginRight={"12px"}
-        >
-          Events
-        </Button>
-      </Box>
-    </Flex>
+      {setSearchQuery && FilterSearchHandler && (
+        <div className="relative w-full md:w-72">
+          <FiSearch
+            onClick={FilterSearchHandler}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer hover:text-[#58CDFF]"
+            size={16}
+          />
+          <input
+            type="text"
+            value={SearchQuery || ""}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") FilterSearchHandler();
+            }}
+            placeholder="Search events..."
+            className="glass-input w-full rounded-xl pl-10 pr-4 py-2 text-sm"
+          />
+        </div>
+      )}
+    </div>
   );
 };
 

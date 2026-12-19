@@ -340,15 +340,17 @@ export default function LabWorkspace() {
 
   if (errorMsg || !lab) {
     return (
-      <Box className="coding-scope" minH="92vh" mt="8vh" bg="#16181D" color="white" p={8}>
-        <Text color="red.300" mb={4}>
-          {errorMsg || "Lab not found."}
-        </Text>
-        <Link to="/labs">
-          <Button leftIcon={<FaArrowLeft />} size="sm">
-            Back to Labs
-          </Button>
-        </Link>
+      <Box className="coding-scope" minH="92vh" mt="8vh" color="white" p={8}>
+        <Box className="glass-card" maxW="520px" mx="auto" p={6} rounded="2xl">
+          <Text color="red.300" mb={4}>
+            {errorMsg || "Lab not found."}
+          </Text>
+          <Link to="/labs">
+            <Button leftIcon={<FaArrowLeft />} size="sm" className="glass-btn-outline">
+              Back to Labs
+            </Button>
+          </Link>
+        </Box>
       </Box>
     );
   }
@@ -362,17 +364,19 @@ export default function LabWorkspace() {
       className="coding-scope"
       minH="92vh"
       mt="8vh"
-      bg="#16181D"
       color="white"
       display="flex"
       flexDirection="column"
     >
       {/* Top Toolbar */}
       <Flex
+        className="glass-panel"
         px={{ base: 4, md: 6 }}
         py={3}
-        bg="#1D2028"
-        borderBottom="1px solid rgba(255,255,255,0.08)"
+        borderRadius="none"
+        borderLeft="none"
+        borderRight="none"
+        borderTop="none"
         align="center"
         justify="space-between"
         wrap="wrap"
@@ -390,7 +394,7 @@ export default function LabWorkspace() {
               All Labs
             </Button>
           </Link>
-          <Heading fontSize={{ base: "md", md: "lg" }} fontWeight="bold">
+          <Heading fontSize={{ base: "md", md: "lg" }} fontWeight="bold" className="gradient-heading">
             {lab.title}
           </Heading>
           <Badge colorScheme={isSql ? "cyan" : "purple"}>
@@ -403,10 +407,10 @@ export default function LabWorkspace() {
 
         <Flex align="center" gap={3} wrap="wrap">
           <Badge
-            colorScheme={doneCount === totalTasks && totalTasks > 0 ? "green" : "blue"}
+            colorScheme={doneCount === totalTasks && totalTasks > 0 ? "green" : "cyan"}
             px={2.5}
             py={1}
-            borderRadius="md"
+            borderRadius="full"
           >
             {doneCount}/{totalTasks} Tasks Passed
           </Badge>
@@ -414,11 +418,8 @@ export default function LabWorkspace() {
             <Link to={`/get_started/${lab.subtopic_id}`}>
               <Button
                 size="xs"
-                variant="outline"
-                borderColor="#58CDFF"
-                color="#58CDFF"
+                className="glass-btn-outline"
                 leftIcon={<FaBookOpen />}
-                _hover={{ bg: "rgba(88, 205, 255, 0.14)" }}
               >
                 Read Writeup
               </Button>
@@ -447,18 +448,36 @@ export default function LabWorkspace() {
         {/* Left Pane: Scenario, Tasks & Schema/FS Inspector */}
         <Box
           w={{ base: "100%", lg: "44%" }}
-          borderRight={{ base: "none", lg: "1px solid rgba(255,255,255,0.08)" }}
-          borderBottom={{ base: "1px solid rgba(255,255,255,0.08)", lg: "none" }}
-          bg="#1A1D24"
+          borderRight={{ base: "none", lg: "1px solid rgba(255,255,255,0.1)" }}
+          borderBottom={{ base: "1px solid rgba(255,255,255,0.1)", lg: "none" }}
+          bg="rgba(13, 19, 34, 0.58)"
+          backdropFilter="blur(18px)"
           overflowY="auto"
           maxH={{ base: "none", lg: "calc(92vh - 58px)" }}
         >
           <Tabs colorScheme="cyan" size="sm" variant="enclosed">
-            <TabList bg="#16181D" px={4} pt={2} borderBottom="1px solid rgba(255,255,255,0.08)">
-              <Tab _selected={{ color: "#58CDFF", bg: "#1A1D24", borderColor: "rgba(255,255,255,0.12)" }}>
+            <TabList
+              bg="rgba(8, 13, 25, 0.65)"
+              px={4}
+              pt={2}
+              borderBottom="1px solid rgba(255,255,255,0.1)"
+            >
+              <Tab
+                _selected={{
+                  color: "#58CDFF",
+                  bg: "rgba(13, 19, 34, 0.85)",
+                  borderColor: "rgba(88, 205, 255, 0.35)",
+                }}
+              >
                 Scenario &amp; Tasks ({doneCount}/{totalTasks})
               </Tab>
-              <Tab _selected={{ color: "#34D399", bg: "#1A1D24", borderColor: "rgba(255,255,255,0.12)" }}>
+              <Tab
+                _selected={{
+                  color: "#58CDFF",
+                  bg: "rgba(13, 19, 34, 0.85)",
+                  borderColor: "rgba(88, 205, 255, 0.35)",
+                }}
+              >
                 {isSql ? "Schema Explorer" : "Live System Inspector"}
               </Tab>
             </TabList>
@@ -467,11 +486,10 @@ export default function LabWorkspace() {
               <TabPanel p={5}>
                 {lab.scenario_markdown && (
                   <Box
+                    className="glass-card"
                     p={4}
                     mb={5}
-                    rounded="lg"
-                    bg="#23272F"
-                    border="1px solid rgba(255,255,255,0.08)"
+                    rounded="xl"
                   >
                     <LabMarkdown text={lab.scenario_markdown} />
                   </Box>
@@ -491,16 +509,20 @@ export default function LabWorkspace() {
                     return (
                       <Box
                         key={task.id}
+                        className="glass-card"
                         p={4}
                         rounded="xl"
-                        bg={isSelected ? "#242A35" : "#20242C"}
-                        border="1px solid"
                         borderColor={
                           isDone
                             ? "rgba(52, 211, 153, 0.55)"
                             : isSelected
                             ? "#58CDFF"
-                            : "rgba(255,255,255,0.08)"
+                            : "rgba(255,255,255,0.12)"
+                        }
+                        boxShadow={
+                          isSelected
+                            ? "0 0 18px rgba(88, 205, 255, 0.16)"
+                            : undefined
                         }
                         onClick={() => setActiveTaskId(task.id)}
                         cursor="pointer"
@@ -541,7 +563,7 @@ export default function LabWorkspace() {
                             mt={2}
                             p={2.5}
                             rounded="md"
-                            bg="#16181D"
+                            bg="rgba(10, 16, 30, 0.72)"
                             fontSize="xs"
                             color="cyan.200"
                             border="1px solid rgba(88, 205, 255, 0.25)"
@@ -561,13 +583,10 @@ export default function LabWorkspace() {
                         >
                           <Button
                             size="xs"
-                            bg="#34D399"
-                            color="#0B1117"
-                            fontWeight="bold"
+                            className="glass-btn-primary"
                             leftIcon={<FaCheck />}
                             isLoading={checkingTaskId === task.id}
                             onClick={() => handleCheckTask(task)}
-                            _hover={{ bg: "#10B981", color: "white" }}
                           >
                             Check Task
                           </Button>
@@ -622,10 +641,9 @@ export default function LabWorkspace() {
                     {(lab.schema_overview || []).map((tbl) => (
                       <Box
                         key={tbl.table}
+                        className="glass-card"
                         p={4}
-                        rounded="lg"
-                        bg="#23272F"
-                        border="1px solid rgba(255,255,255,0.08)"
+                        rounded="xl"
                       >
                         <Flex justify="space-between" align="center" mb={2}>
                           <Flex align="center" gap={2}>
@@ -637,9 +655,7 @@ export default function LabWorkspace() {
                           </Flex>
                           <Button
                             size="xs"
-                            variant="outline"
-                            borderColor="#58CDFF"
-                            color="#58CDFF"
+                            className="glass-btn-outline"
                             onClick={() => {
                               const q = `SELECT * FROM ${tbl.table} LIMIT 20;`;
                               setSqlQuery(q);
@@ -654,13 +670,13 @@ export default function LabWorkspace() {
                           {tbl.columns.map((col) => (
                             <Badge
                               key={col.name}
-                              bg="#16181D"
+                              bg="rgba(10, 16, 30, 0.72)"
                               color="gray.200"
                               fontSize="11px"
                               px={2}
                               py={0.5}
                               textTransform="none"
-                              border="1px solid rgba(255,255,255,0.08)"
+                              border="1px solid rgba(255,255,255,0.1)"
                             >
                               {col.name}: {col.type || "TEXT"}
                               {col.pk ? " (PK)" : ""}
@@ -672,17 +688,17 @@ export default function LabWorkspace() {
                   </Flex>
                 ) : (
                   <Flex direction="column" gap={4}>
-                    <Box p={4} rounded="lg" bg="#23272F">
+                    <Box className="glass-card" p={4} rounded="xl">
                       <Text fontSize="xs" color="gray.400" mb={1}>
                         CURRENT DIRECTORY
                       </Text>
-                      <Text fontFamily="mono" fontSize="sm" color="#34D399">
+                      <Text fontFamily="mono" fontSize="sm" color="#58CDFF">
                         {terminalSnapshot?.cwd || "/home/coder"}
                       </Text>
                     </Box>
 
                     {terminalSnapshot?.git && (
-                      <Box p={4} rounded="lg" bg="#23272F">
+                      <Box className="glass-card" p={4} rounded="xl">
                         <Text fontSize="xs" color="gray.400" mb={2}>
                           GIT REPOSITORY STATE
                         </Text>
@@ -703,7 +719,7 @@ export default function LabWorkspace() {
                       </Box>
                     )}
 
-                    <Box p={4} rounded="lg" bg="#23272F">
+                    <Box className="glass-card" p={4} rounded="xl">
                       <Text fontSize="xs" color="gray.400" mb={2}>
                         WORKSPACE FILES ({terminalSnapshot?.files?.length || 0})
                       </Text>
@@ -717,7 +733,7 @@ export default function LabWorkspace() {
                     </Box>
 
                     {terminalSnapshot?.processes?.length > 0 && (
-                      <Box p={4} rounded="lg" bg="#23272F">
+                      <Box className="glass-card" p={4} rounded="xl">
                         <Text fontSize="xs" color="gray.400" mb={2}>
                           RUNNING PROCESSES
                         </Text>
@@ -749,7 +765,8 @@ export default function LabWorkspace() {
         <Flex
           w={{ base: "100%", lg: "56%" }}
           direction="column"
-          bg="#12141A"
+          bg="rgba(10, 15, 28, 0.72)"
+          backdropFilter="blur(18px)"
           minH={{ base: "540px", lg: "calc(92vh - 58px)" }}
         >
           {isSql ? (
@@ -757,8 +774,8 @@ export default function LabWorkspace() {
               <Flex
                 px={4}
                 py={2.5}
-                bg="#1D2028"
-                borderBottom="1px solid rgba(255,255,255,0.08)"
+                bg="rgba(13, 19, 34, 0.75)"
+                borderBottom="1px solid rgba(255,255,255,0.1)"
                 justify="space-between"
                 align="center"
                 wrap="wrap"
@@ -770,7 +787,7 @@ export default function LabWorkspace() {
                     SQLite Query Editor
                   </Text>
                   {activeTask && (
-                    <Badge colorScheme="blue" variant="subtle">
+                    <Badge colorScheme="cyan" variant="subtle">
                       Active: Task #{activeTask.order}
                     </Badge>
                   )}
@@ -778,26 +795,20 @@ export default function LabWorkspace() {
                 <Flex gap={2}>
                   <Button
                     size="xs"
-                    bg="#58CDFF"
-                    color="black"
-                    fontWeight="bold"
+                    className="glass-btn-outline"
                     leftIcon={<FaPlay />}
                     isLoading={running}
                     onClick={() => handleRunSql()}
-                    _hover={{ bg: "#34AAFF", color: "white" }}
                   >
                     Run SQL
                   </Button>
                   {activeTask && (
                     <Button
                       size="xs"
-                      bg="#34D399"
-                      color="#0B1117"
-                      fontWeight="bold"
+                      className="glass-btn-primary"
                       leftIcon={<FaCheck />}
                       isLoading={checkingTaskId === activeTask.id}
                       onClick={() => handleCheckTask(activeTask)}
-                      _hover={{ bg: "#10B981", color: "white" }}
                     >
                       Check Task #{activeTask.order}
                     </Button>
@@ -850,7 +861,7 @@ export default function LabWorkspace() {
                   <Box overflowX="auto" rounded="lg" border="1px solid rgba(255,255,255,0.1)">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-[#1D2028] text-[#58CDFF]">
+                        <tr className="bg-[rgba(13,19,34,0.85)] text-[#58CDFF]">
                           {sqlResult.columns.map((col, idx) => (
                             <th
                               key={`${col}-${idx}`}
@@ -865,7 +876,11 @@ export default function LabWorkspace() {
                         {sqlResult.rows.map((row, rIdx) => (
                           <tr
                             key={rIdx}
-                            className={rIdx % 2 === 0 ? "bg-[#16181D]" : "bg-[#191C22]"}
+                            className={
+                              rIdx % 2 === 0
+                                ? "bg-[rgba(10,15,28,0.55)]"
+                                : "bg-[rgba(255,255,255,0.03)]"
+                            }
                           >
                             {row.map((cell, cIdx) => (
                               <td
@@ -892,15 +907,15 @@ export default function LabWorkspace() {
               <Flex
                 px={4}
                 py={2.5}
-                bg="#1D2028"
-                borderBottom="1px solid rgba(255,255,255,0.08)"
+                bg="rgba(13, 19, 34, 0.75)"
+                borderBottom="1px solid rgba(255,255,255,0.1)"
                 justify="space-between"
                 align="center"
                 wrap="wrap"
                 gap={2}
               >
                 <Flex align="center" gap={2}>
-                  <FaTerminal color="#34D399" />
+                  <FaTerminal color="#58CDFF" />
                   <Text fontSize="sm" fontWeight="bold" fontFamily="mono">
                     coder@recursion:{terminalSnapshot?.cwd || "/home/coder"}
                   </Text>
@@ -908,13 +923,10 @@ export default function LabWorkspace() {
                 {activeTask && (
                   <Button
                     size="xs"
-                    bg="#34D399"
-                    color="#0B1117"
-                    fontWeight="bold"
+                    className="glass-btn-primary"
                     leftIcon={<FaCheck />}
                     isLoading={checkingTaskId === activeTask.id}
                     onClick={() => handleCheckTask(activeTask)}
-                    _hover={{ bg: "#10B981", color: "white" }}
                   >
                     Check Task #{activeTask.order}
                   </Button>
@@ -925,7 +937,7 @@ export default function LabWorkspace() {
               <Box
                 flex="1"
                 p={4}
-                bg="#0D1015"
+                bg="rgba(6, 9, 19, 0.78)"
                 fontFamily="mono"
                 fontSize="13px"
                 overflowY="auto"
@@ -957,12 +969,12 @@ export default function LabWorkspace() {
               <Flex
                 px={4}
                 py={3}
-                bg="#16181D"
+                bg="rgba(13, 19, 34, 0.85)"
                 borderTop="1px solid rgba(255,255,255,0.1)"
                 align="center"
                 gap={2}
               >
-                <Text fontFamily="mono" fontSize="sm" color="#34D399" whiteSpace="nowrap">
+                <Text fontFamily="mono" fontSize="sm" color="#58CDFF" whiteSpace="nowrap">
                   $
                 </Text>
                 <Input
@@ -978,12 +990,9 @@ export default function LabWorkspace() {
                 />
                 <Button
                   size="xs"
-                  bg="#34D399"
-                  color="#0B1117"
-                  fontWeight="bold"
+                  className="glass-btn-primary"
                   isLoading={running}
                   onClick={() => handleRunCommand()}
-                  _hover={{ bg: "#10B981", color: "white" }}
                 >
                   Run
                 </Button>

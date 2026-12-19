@@ -264,7 +264,7 @@ const CodeWorkspace = () => {
 
   if (loading) {
     return (
-      <Flex minH="92vh" mt="8vh" bg="#14161A" justify="center" align="center">
+      <Flex minH="92vh" mt="8vh" justify="center" align="center">
         <Spinner size="xl" color="#58CDFF" />
       </Flex>
     );
@@ -272,13 +272,13 @@ const CodeWorkspace = () => {
 
   if (errorMsg || !problem) {
     return (
-      <Box minH="92vh" mt="8vh" bg="#14161A" color="white" p={8}>
-        <Box maxW="600px" mx="auto" p={6} bg="red.900" borderRadius="md">
-          <Text fontWeight="bold" mb={4}>
+      <Box minH="92vh" mt="8vh" color="white" p={8}>
+        <Box maxW="600px" mx="auto" p={6} className="glass-panel" borderRadius="20px">
+          <Text fontWeight="bold" color="red.300" mb={4}>
             {errorMsg || "Problem not found."}
           </Text>
           <Link to="/practice">
-            <Button colorScheme="cyan" size="sm">
+            <Button className="glass-btn-primary" size="sm" borderRadius="xl">
               Back to Coding Arena
             </Button>
           </Link>
@@ -300,7 +300,6 @@ const CodeWorkspace = () => {
       m={0}
       minH="92vh"
       mt="8vh"
-      bg="#111317"
       color="white"
       display="flex"
       flexDirection="column"
@@ -311,8 +310,9 @@ const CodeWorkspace = () => {
         m={0}
         px={{ base: 3, md: 5 }}
         py={2.5}
-        bg="#1A1D23"
-        borderBottom="1px solid rgba(255,255,255,0.08)"
+        bg="rgba(10, 15, 28, 0.72)"
+        backdropFilter="blur(18px)"
+        borderBottom="1px solid rgba(255,255,255,0.1)"
         align="center"
         justify="space-between"
         wrap="wrap"
@@ -413,14 +413,15 @@ const CodeWorkspace = () => {
           m={0}
           maxH={{ lg: "calc(92vh - 54px)" }}
           overflowY="auto"
-          borderRight={{ lg: "1px solid rgba(255,255,255,0.08)" }}
-          bg="#16181D"
+          borderRight={{ lg: "1px solid rgba(255,255,255,0.1)" }}
+          bg="rgba(10, 15, 28, 0.62)"
+          backdropFilter="blur(18px)"
         >
           {/* Left Tabs */}
           <Flex
             px={4}
             borderBottom="1px solid rgba(255,255,255,0.08)"
-            bg="#1A1D23"
+            bg="rgba(8, 13, 25, 0.55)"
             gap={4}
           >
             <Button
@@ -785,7 +786,8 @@ const CodeWorkspace = () => {
           w={{ base: "100%", lg: "54%" }}
           m={0}
           maxH={{ lg: "calc(92vh - 54px)" }}
-          bg="#14161A"
+          bg="rgba(8, 12, 24, 0.72)"
+          backdropFilter="blur(18px)"
         >
           {/* Editor Toolbar */}
           <Flex
@@ -793,7 +795,7 @@ const CodeWorkspace = () => {
             m={0}
             px={4}
             py={2}
-            bg="#1A1D23"
+            bg="rgba(10, 15, 28, 0.65)"
             borderBottom="1px solid rgba(255,255,255,0.08)"
             justify="space-between"
             align="center"
@@ -802,8 +804,9 @@ const CodeWorkspace = () => {
             <Select
               size="sm"
               w="210px"
-              bg="#111317"
+              bg="rgba(6, 9, 19, 0.7)"
               borderColor="whiteAlpha.200"
+              borderRadius="lg"
               value={language}
               onChange={(e) => handleLanguageChange(e.target.value)}
             >
@@ -874,11 +877,12 @@ const CodeWorkspace = () => {
             m={0}
             h={{ base: "320px", lg: "285px" }}
             overflowY="auto"
-            bg="#16181D"
+            bg="rgba(10, 15, 28, 0.68)"
+            backdropFilter="blur(16px)"
           >
             <Flex
               px={4}
-              bg="#1A1D23"
+              bg="rgba(8, 13, 25, 0.55)"
               borderBottom="1px solid rgba(255,255,255,0.08)"
               gap={4}
               align="center"

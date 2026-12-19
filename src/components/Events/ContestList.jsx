@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Box, Flex, Text, Icon } from "@chakra-ui/react";
 import { ChevronRightIcon } from "@chakra-ui/icons";
 
-const ContestCard = ({ title, date, time }) => (
+import { formatEventTime } from "./eventTime";
+
+const ContestCard = ({ title, start }) => (
   <Flex
     direction="row"
     alignItems="center"
@@ -19,8 +21,7 @@ const ContestCard = ({ title, date, time }) => (
       <Text fontWeight="bold" fontSize="2xl" mb={1}>
         {title}
       </Text>
-      <Text fontSize="lg">Date: {date}</Text>
-      <Text fontSize="lg">Time: {time}</Text>
+      <Text fontSize="lg">{formatEventTime(start)}</Text>
     </Box>
   </Flex>
 );
@@ -45,11 +46,7 @@ const ContestList = () => {
           )
           .map((contest) => ({
             title: contest.name,
-            date: new Date(contest.startTimeSeconds * 1000).toLocaleDateString(),
-            time: new Date(contest.startTimeSeconds * 1000).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
+            start: contest.startTimeSeconds * 1000,
           }));
 
         setContests([...upcomingCodeforces]);
@@ -87,8 +84,7 @@ const ContestList = () => {
           <ContestCard
             key={index}
             title={contest.title}
-            date={contest.date}
-            time={contest.time}
+            start={contest.start}
           />
         ))}
       </Flex>

@@ -1,51 +1,162 @@
-import {
-  Box,
-  Heading,
-  Image,
-  Link,
-  Icon, 
-  List,
-  ListItem,
-} from "@chakra-ui/react";
-import { FaFacebook, FaLinkedin, FaPhoneSquare } from "react-icons/fa";
+import { useId, useRef } from "react";
+import { FaFacebook, FaLinkedin, FaPhoneAlt } from "react-icons/fa";
+import { motion, useReducedMotion } from "framer-motion";
 
-const TeamMember = ({ member }) => (
-  <Box className="our-team">
-    <Box className="pic" boxShadow="2px 2px 50px #0a0a0a">
-      <Image
-        src={member.image}
-        alt={member.name}
-        borderRadius="100%"
-        borderColor="white"
-        borderWidth="3px"
-        borderStyle="solid"
-        boxShadow="0px 0px 10px rgba(0, 0, 0, 0.1)"
-      />
+// Measure the stationary node, independent of the portrait's parallax.
+function trackPointer(event) {
+  if (event.pointerType === "touch") return;
+  const cell = event.currentTarget;
+  const rect = cell.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - 0.5;
+  const y = (event.clientY - rect.top) / rect.height - 0.5;
+  cell.style.setProperty("--member-x", x);
+  cell.style.setProperty("--member-y", y);
+}
 
-      <List className="social-links">
-        <ListItem>
-          <Link href={member.url_Facebook} target="_blank" color="white">
-            <Icon as={FaFacebook} />
-          </Link>
-        </ListItem>
+export default function MemberCard({
+  member,
+  index,
+  open,
+  setOpen,
+  connected,
+}) {
+  const button = useRef(null);
+  const detailsId = useId();
+  const reduceMotion = useReducedMotion();
+  const {
+    name,
+    image,
+    designation,
+    branch,
+    url_LinkedIn: linkedIn,
+    url_Facebook: facebook,
+    mobile,
+  } = member;
 
-        <ListItem>
-          <Link href={member.url_LinkedIn} target="_blank" color="white">
-            <Icon as={FaLinkedin} />
-          </Link>
-        </ListItem>
+  const hasDetails = Boolean(branch || linkedIn || facebook || mobile);
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("");
 
-        <ListItem>
-          <Link href={`tel:${member.mobile}`} color="white">
-            <Icon as={FaPhoneSquare} />
-          </Link>
-        </ListItem>
-      </List>
-    </Box>
-
-    <Heading className="team-title">{member.name}</Heading>
-    <Box color="#90ee90">{member.designation}</Box>
-  </Box>
-);
-
-export default TeamMember;
+  return (
+    <motion.li
+      className="member-slot"
+      data-open={open}
+      data-connected={connected}
+      data-node={index}
+      onPointerEnter={(event) => {
+        if (hasDetails && event.pointerType === "mouse") setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (
+          event.pointerType === "mouse" &&
+          !event.currentTarget.querySelector(":focus-visible")
+        )
+          setOpen(false);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          button.current.focus();
+          setOpen(false);
+        }
+      }}
+      onPointerMove={reduceMotion ? undefined : trackPointer}
+      initial={reduceMotion ? false : { opacity: 0.45 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{
+        duration: 0.36,
+        delay: (index % 5) * 0.035,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      <article>
+        <div className="member-card">
+          {hasDetails && (
+            <button
+              ref={button}
+              type="button"
+              className="member-toggle"
+              aria-label={`Profile details for ${name}`}
+              aria-expanded={open}
+              aria-controls={detailsId}
+              onFocus={(event) => {
+                if (event.currentTarget.matches(":focus-visible"))
+                  setOpen(true);
+              }}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                setOpen(!open);
+              }}
+            />
+          )}
+          <div className="member-portrait" aria-hidden="true">
+            <span>{initials}</span>
+            {image && (
+              <img
+                key={image}
+                src={image}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                onError={(event) => {
+                  event.currentTarget.hidden = true;
+                }}
+              />
+            )}
+          </div>
+          <div id={detailsId} className="member-details" aria-hidden={!open}>
+            <div>
+              {branch && <p className="member-branch">{branch}</p>}
+              {(linkedIn || facebook || mobile) && (
+                <div className="member-contacts">
+                  {linkedIn && (
+                    <a
+                      tabIndex={open ? 0 : -1}
+                      href={linkedIn}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${name} on LinkedIn`}
+                    >
+                      <FaLinkedin />
+                    </a>
+                  )}
+                  {facebook && (
+                    <a
+                      tabIndex={open ? 0 : -1}
+                      href={facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${name} on Facebook`}
+                    >
+                      <FaFacebook />
+                    </a>
+                  )}
+                  {mobile && (
+                    <a
+                      tabIndex={open ? 0 : -1}
+                      href={`tel:${mobile}`}
+                      aria-label={`Call ${name}`}
+                    >
+                      <FaPhoneAlt size={16} />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="member-caption">
+          <h3>{name}</h3>
+          {designation && <p className="member-role">{designation}</p>}
+        </div>
+      </article>
+    </motion.li>
+  );
+}

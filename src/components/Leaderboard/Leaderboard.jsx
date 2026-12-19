@@ -7,7 +7,6 @@ import {
   Flex,
   HStack,
   Button,
-  IconButton,
   Input,
   InputGroup,
   InputLeftElement,
@@ -17,6 +16,7 @@ import {
   Spinner,
   Icon,
   useToast,
+  useBreakpointValue,
   Tooltip,
   Select,
 } from "@chakra-ui/react";
@@ -24,10 +24,7 @@ import {
   FaSearch,
   FaSyncAlt,
   FaExternalLinkAlt,
-  FaChevronLeft,
-  FaChevronRight,
-  FaAngleDoubleLeft,
-  FaAngleDoubleRight,
+  FaTrophy,
 } from "react-icons/fa";
 import { SiCodeforces, SiCodechef } from "react-icons/si";
 import {
@@ -35,6 +32,7 @@ import {
   refreshLeaderboard,
   getLeaderboardCooldown,
 } from "../../api/leaderboard";
+import Pagination from "../Pagination";
 import "./Leaderboard.css";
 
 // Official Codeforces rating & rank color mapping
@@ -161,6 +159,7 @@ const Leaderboard = () => {
   const [pageSize, setPageSize] = useState(15);
 
   const toast = useToast();
+  const compactControls = useBreakpointValue({ base: true, sm: false });
 
   // Debounce only search input typing (300ms)
   useEffect(() => {
@@ -287,65 +286,105 @@ const Leaderboard = () => {
     return data.slice(startIndex, startIndex + pageSize);
   }, [data, validCurrentPage, pageSize, isDataReady]);
 
-  // Generate page numbers for pagination controls
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisible = 5;
-    let start = Math.max(1, validCurrentPage - Math.floor(maxVisible / 2));
-    let end = Math.min(totalPages, start + maxVisible - 1);
-
-    if (end - start + 1 < maxVisible) {
-      start = Math.max(1, end - maxVisible + 1);
-    }
-
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-    return pages;
-  };
-
   return (
     <Box
       className="leaderboard-root"
       minH="100vh"
-      bg="#1e1e1e"
       color="#ffffff"
-      pt={{ base: "90px", md: "110px" }}
+      pt={{ base: "80px", md: "88px" }}
       pb={20}
     >
-      <Container maxW="7xl" px={{ base: 3, md: 8 }}>
-        {/* Header Section */}
-        <Box textAlign="center" mb={8}>
-          <Heading
-            as="h1"
-            className="leaderboard-title"
-            fontSize={{ base: "2xl", sm: "3xl", md: "5xl" }}
-            fontWeight="900"
-            color="#58CDFF"
-            letterSpacing="tight"
-            mb={3}
+      <Container maxW="7xl" mx="auto" px={{ base: 4, md: 8 }}>
+        {/* Unified Hero Header & Controls Panel (matches Events page pattern) */}
+        <Box
+          className="glass-panel relative overflow-hidden"
+          borderRadius="24px"
+          px={{ base: 3, sm: 4, md: 6 }}
+          py={{ base: 3, md: 4 }}
+          mb={4}
+        >
+          <Flex
+            align="center"
+            justify="space-between"
+            gap={{ base: 2, md: 4 }}
           >
-            CP Leaderboard
-          </Heading>
-          <Text
-            color="#B3B1AD"
-            fontSize={{ base: "sm", md: "lg" }}
-            maxW="2xl"
-            mx="auto"
-          >
-            Live college standings of National Institute of Technology, Durgapur
-            across Codeforces and CodeChef.
-          </Text>
-        </Box>
+            <Flex align="center" gap={{ base: 2, md: 3 }}>
+              <Box
+                p={{ base: 2, md: 3 }}
+                borderRadius="16px"
+                bg="rgba(88, 205, 255, 0.15)"
+                border="1px solid rgba(88, 205, 255, 0.3)"
+                color="#58CDFF"
+                flexShrink={0}
+              >
+                <Icon as={FaTrophy} boxSize={{ base: 4, md: 5 }} />
+              </Box>
+              <Box>
+                <Text
+                  fontSize={{ base: "10px", sm: "xs" }}
+                  fontWeight="bold"
+                  letterSpacing={{ base: "0.06em", md: "0.22em" }}
+                  color="#58CDFF"
+                  textTransform="uppercase"
+                  mb={1}
+                >
+                  NIT Durgapur · Live Standings
+                </Text>
+                <Heading
+                  as="h1"
+                  className="leaderboard-title gradient-heading"
+                  fontSize={{ base: "clamp(1.0625rem, 5.15vw, 1.25rem)", sm: "2xl", md: "3xl" }}
+                  fontWeight="extrabold"
+                  letterSpacing="tight"
+                  lineHeight="1.1"
+                >
+                  CP Leaderboard
+                </Heading>
+              </Box>
+            </Flex>
 
-        {/* Controls Bar */}
-        <div className="leaderboard-controls-card">
+            {isDataReady && (
+              <Box
+                className="glass-card"
+                maxW={{ base: "32%", sm: "none" }}
+                px={{ base: 2, md: 4 }}
+                textAlign="center"
+                py={{ base: 1, md: 2 }}
+                borderRadius="xl"
+                border="1px solid rgba(88, 205, 255, 0.25)"
+              >
+                <Text fontSize={{ base: "10px", sm: "xs" }} color="gray.400" fontWeight="medium">
+                  Active Roster
+                </Text>
+                <Text
+                  fontSize={{ base: "sm", sm: "lg" }}
+                  fontWeight="extrabold"
+                  color="#58CDFF"
+                  fontFamily="Montserrat"
+                >
+                  {totalItems} Coders
+                </Text>
+              </Box>
+            )}
+          </Flex>
+
+          <Text
+            color="gray.400"
+            fontSize={{ base: "xs", sm: "sm" }}
+            mt={1}
+            mb={3}
+            ml={{ base: 0, md: "58px" }}
+          >
+            Live college rankings across Codeforces and CodeChef.
+          </Text>
+
           <div className="leaderboard-controls-flex">
             {/* Left: Platform Switcher */}
             <div className="leaderboard-controls-left">
               <div className="leaderboard-platform-switch">
                 <Button
-                  size="md"
+                  size="sm"
+                  minH="36px"
                   leftIcon={<SiCodeforces />}
                   variant={platform === "codeforces" ? "solid" : "ghost"}
                   bg={platform === "codeforces" ? "#58CDFF" : "transparent"}
@@ -370,7 +409,8 @@ const Leaderboard = () => {
                   Codeforces
                 </Button>
                 <Button
-                  size="md"
+                  size="sm"
+                  minH="36px"
                   leftIcon={<SiCodechef />}
                   variant={platform === "codechef" ? "solid" : "ghost"}
                   bg={platform === "codechef" ? "#58CDFF" : "transparent"}
@@ -412,6 +452,7 @@ const Leaderboard = () => {
                     showInactive ? "checked" : ""
                   }`}
                   role="switch"
+                  aria-label="Show inactive users"
                   aria-checked={showInactive}
                   tabIndex={0}
                   onKeyDown={(e) => {
@@ -433,32 +474,25 @@ const Leaderboard = () => {
                   userSelect="none"
                   whiteSpace="nowrap"
                 >
-                  Show inactive users
+                  {compactControls ? "Show inactive" : "Show inactive users"}
                 </Text>
               </div>
 
               {/* Search Box */}
               <InputGroup className="leaderboard-search-group" m="0">
                 <InputLeftElement pointerEvents="none">
-                  <Icon as={FaSearch} color="#B3B1AD" />
+                  <Icon as={FaSearch} color="gray.400" />
                 </InputLeftElement>
                 <Input
-                  placeholder="Search coder..."
+                  aria-label="Search coder"
+                  placeholder={compactControls ? "Search" : "Search coder..."}
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
                     setCurrentPage(1);
                   }}
-                  bg="#313131"
-                  color="#ffffff"
-                  border="1px solid #424242"
-                  borderRadius="lg"
-                  _placeholder={{ color: "#B3B1AD" }}
-                  _hover={{ borderColor: "#58CDFF" }}
-                  _focus={{
-                    borderColor: "#58CDFF",
-                    boxShadow: "0 0 0 1px #58CDFF",
-                  }}
+                  className="glass-input"
+                  borderRadius="xl"
                   m="0"
                 />
               </InputGroup>
@@ -502,7 +536,148 @@ const Leaderboard = () => {
               </Tooltip>
             </div>
           </div>
-        </div>
+          <Box
+            position="absolute"
+            bottom="0"
+            left="24px"
+            right="24px"
+            h="2px"
+            bgGradient="linear(to-r, transparent, rgba(88, 205, 255, 0.5), transparent)"
+            opacity={0.6}
+            pointerEvents="none"
+          />
+        </Box>
+
+        {/* Top 3 Podium Cards (Page 1, unfiltered) */}
+        {isDataReady &&
+          validCurrentPage === 1 &&
+          !search.trim() &&
+          paginatedData.length >= 3 && (
+            <Box
+              display="grid"
+              gridTemplateColumns={{ base: "1fr", md: "repeat(3, minmax(0, 1fr))" }}
+              gap={{ base: 2, md: 4 }}
+              mb={4}
+            >
+              {paginatedData.slice(0, 3).map((coder) => {
+                const rating =
+                  platform === "codeforces"
+                    ? coder.codeforces_rating
+                    : coder.codechef_rating;
+                const handle =
+                  platform === "codeforces"
+                    ? coder.codeforces_handle
+                    : coder.codechef_handle;
+                const rankBadge =
+                  platform === "codeforces"
+                    ? coder.codeforces_rank
+                    : coder.codechef_stars;
+                const profileUrl =
+                  platform === "codeforces"
+                    ? `https://codeforces.com/profile/${coder.codeforces_handle}`
+                    : `https://www.codechef.com/users/${coder.codechef_handle}`;
+                const rankStyle =
+                  platform === "codeforces"
+                    ? getCodeforcesRankStyle(coder.codeforces_rank, rating)
+                    : getCodeChefStarStyle(coder.codechef_stars, rating);
+                const medal =
+                  coder.rank === 1
+                    ? { label: "🥇 #1", accent: "#F59E0B" }
+                    : coder.rank === 2
+                    ? { label: "🥈 #2", accent: "#94A3B8" }
+                    : { label: "🥉 #3", accent: "#FDBA74" };
+
+                return (
+                  <Box
+                    key={`podium-${coder.id}`}
+                    className="group relative glass-card glass-card-hover rounded-2xl overflow-hidden"
+                    px={{ base: 3, lg: 4 }}
+                    py={{ base: 2, md: 3 }}
+                    border="1px solid rgba(255, 255, 255, 0.12)"
+                  >
+                    <Flex align="center" justify="space-between" mb={{ base: 1, md: 2 }}>
+                      <Badge
+                        bg="rgba(255,255,255,0.06)"
+                        color={medal.accent}
+                        border={`1px solid ${medal.accent}`}
+                        px={2.5}
+                        py={0.5}
+                        borderRadius="full"
+                        fontWeight="bold"
+                        fontSize="xs"
+                      >
+                        {medal.label}
+                      </Badge>
+                      <Link
+                        href={profileUrl}
+                        isExternal
+                        fontSize="xs"
+                        color="#58CDFF"
+                        display="inline-flex"
+                        alignItems="center"
+                        gap={1}
+                        _hover={{ textDecoration: "underline" }}
+                      >
+                        Profile <Icon as={FaExternalLinkAlt} boxSize={2.5} />
+                      </Link>
+                    </Flex>
+
+                    <Flex align="center" gap={{ base: 2, lg: 3 }}>
+                      <Avatar
+                        size={{ base: "sm", lg: "md" }}
+                        src={coder.avatar_url}
+                        name={coder.name}
+                        border={`2px solid ${medal.accent}`}
+                      />
+                      <Box minW={0} flex="1">
+                        <Text
+                          fontWeight="bold"
+                          fontSize={{ base: "sm", lg: "md" }}
+                          color="white"
+                          noOfLines={{ base: 1, md: 2, xl: 1 }}
+                          lineHeight="short"
+                          fontFamily="Montserrat"
+                        >
+                          {coder.name}
+                        </Text>
+                        <Text fontSize="xs" color="gray.400" noOfLines={1}>
+                          @{handle}
+                        </Text>
+                      </Box>
+                      <Box textAlign="right" maxW="35%">
+                        <Text
+                          fontSize="lg"
+                          fontWeight="extrabold"
+                          color={rankStyle.color}
+                          lineHeight="1.1"
+                        >
+                          {rating || "—"}
+                        </Text>
+                        {rankBadge && (
+                          <Text fontSize="10px" color={rankStyle.color} fontWeight="semibold">
+                            {rankBadge}
+                          </Text>
+                        )}
+                      </Box>
+                    </Flex>
+
+                    <Box
+                      position="absolute"
+                      bottom="0"
+                      left="24px"
+                      right="24px"
+                      h="2px"
+                      bgGradient={`linear(to-r, transparent, ${medal.accent}, transparent)`}
+                      opacity={0.55}
+                      _groupHover={{ opacity: 1 }}
+                      transition="opacity 0.3s ease"
+                      pointerEvents="none"
+                    />
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
 
         {/* Standings Table: Loading Spinner shown cleanly while switching */}
         {!isDataReady ? (
@@ -518,9 +693,8 @@ const Leaderboard = () => {
           <Box
             textAlign="center"
             py={16}
-            bg="#212121"
-            borderRadius="xl"
-            border="1px dashed #424242"
+            className="glass-panel"
+            borderRadius="20px"
           >
             <Icon as={FaSearch} boxSize={10} color="#B3B1AD" mb={4} />
             <Heading size="md" color="#ffffff" mb={2}>
@@ -767,8 +941,8 @@ const Leaderboard = () => {
                 justify="space-between"
                 align="center"
                 p={4}
-                bg="#191919"
-                borderTop="1px solid #313131"
+                bg="rgba(8, 13, 25, 0.55)"
+                borderTop="1px solid rgba(255, 255, 255, 0.1)"
                 gap={4}
                 m="0"
               >
@@ -815,97 +989,8 @@ const Leaderboard = () => {
                   </Select>
                 </HStack>
 
-                {/* Page Navigation Buttons */}
-                <HStack spacing={1} m="0" justify={{ base: "center", md: "flex-end" }} w={{ base: "100%", md: "auto" }} flexWrap="wrap">
-                  <IconButton
-                    size="sm"
-                    icon={<FaAngleDoubleLeft />}
-                    aria-label="First page"
-                    isDisabled={validCurrentPage === 1}
-                    onClick={() => setCurrentPage(1)}
-                    variant="ghost"
-                    color="#B3B1AD"
-                    _hover={{ bg: "#313131", color: "#ffffff" }}
-                    m="0"
-                  />
-                  <IconButton
-                    size="sm"
-                    icon={<FaChevronLeft />}
-                    aria-label="Previous page"
-                    isDisabled={validCurrentPage === 1}
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.max(1, prev - 1))
-                    }
-                    variant="ghost"
-                    color="#B3B1AD"
-                    _hover={{ bg: "#313131", color: "#ffffff" }}
-                    m="0"
-                  />
-
-                  {getPageNumbers().map((pageNum) => (
-                    <Button
-                      key={pageNum}
-                      size="sm"
-                      variant={
-                        validCurrentPage === pageNum ? "solid" : "ghost"
-                      }
-                      bg={
-                        validCurrentPage === pageNum
-                          ? "#58CDFF"
-                          : "transparent"
-                      }
-                      color={
-                        validCurrentPage === pageNum ? "#000000" : "#B3B1AD"
-                      }
-                      fontWeight={
-                        validCurrentPage === pageNum ? "bold" : "normal"
-                      }
-                      _hover={{
-                        bg:
-                          validCurrentPage === pageNum
-                            ? "#34aaff"
-                            : "#313131",
-                        color:
-                          validCurrentPage === pageNum
-                            ? "#000000"
-                            : "#ffffff",
-                      }}
-                      onClick={() => setCurrentPage(pageNum)}
-                      minW="32px"
-                      px={2}
-                      m="0"
-                    >
-                      {pageNum}
-                    </Button>
-                  ))}
-
-                  <IconButton
-                    size="sm"
-                    icon={<FaChevronRight />}
-                    aria-label="Next page"
-                    isDisabled={validCurrentPage === totalPages}
-                    onClick={() =>
-                      setCurrentPage((prev) =>
-                        Math.min(totalPages, prev + 1)
-                      )
-                    }
-                    variant="ghost"
-                    color="#B3B1AD"
-                    _hover={{ bg: "#313131", color: "#ffffff" }}
-                    m="0"
-                  />
-                  <IconButton
-                    size="sm"
-                    icon={<FaAngleDoubleRight />}
-                    aria-label="Last page"
-                    isDisabled={validCurrentPage === totalPages}
-                    onClick={() => setCurrentPage(totalPages)}
-                    variant="ghost"
-                    color="#B3B1AD"
-                    _hover={{ bg: "#313131", color: "#ffffff" }}
-                    m="0"
-                  />
-                </HStack>
+                <Pagination label="Leaderboard pages" page={validCurrentPage}
+                  totalPages={totalPages} onPageChange={setCurrentPage} />
               </Flex>
             )}
           </div>

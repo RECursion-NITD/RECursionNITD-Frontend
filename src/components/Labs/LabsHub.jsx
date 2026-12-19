@@ -109,7 +109,6 @@ export default function LabsHub() {
       className="coding-scope"
       minH="92vh"
       mt="8vh"
-      bg="#16181D"
       color="white"
       px={{ base: 4, md: 8 }}
       py={8}
@@ -117,11 +116,10 @@ export default function LabsHub() {
       <Box maxW="1360px" mx="auto">
         {/* Hero Banner */}
         <Box
+          className="glass-panel"
           p={{ base: 6, md: 8 }}
           mb={8}
-          borderRadius="16px"
-          bg="linear-gradient(135deg, rgba(16,85,62,0.35) 0%, rgba(25,72,106,0.4) 55%, rgba(22,24,29,0.95) 100%)"
-          border="1px solid rgba(52, 211, 153, 0.3)"
+          borderRadius="20px"
         >
           <Flex
             direction={{ base: "column", lg: "row" }}
@@ -131,12 +129,24 @@ export default function LabsHub() {
           >
             <Box maxW="760px">
               <Flex align="center" gap={2.5} mb={2}>
-                <FaFlask color="#34D399" size={22} />
-                <Badge colorScheme="green" variant="subtle" fontSize="xs" px={2.5} py={0.5}>
+                <FaFlask color="#58CDFF" size={22} />
+                <Badge
+                  bg="rgba(88, 205, 255, 0.14)"
+                  color="#58CDFF"
+                  border="1px solid rgba(88, 205, 255, 0.35)"
+                  borderRadius="full"
+                  fontSize="xs"
+                  px={3}
+                  py={0.5}
+                >
                   HANDS-ON CS CORE LABS
                 </Badge>
               </Flex>
-              <Heading fontSize={{ base: "2xl", md: "4xl" }} fontWeight="extrabold">
+              <Heading
+                fontSize={{ base: "2xl", md: "4xl" }}
+                fontWeight="extrabold"
+                className="gradient-heading"
+              >
                 Interactive Engineering Playgrounds
               </Heading>
               <Text color="gray.300" mt={3} lineHeight="1.7">
@@ -150,10 +160,11 @@ export default function LabsHub() {
                   <Button
                     size="sm"
                     leftIcon={<FaBookOpen />}
-                    bg="#1D222B"
+                    className="glass-btn-outline"
+                    bg="rgba(88, 205, 255, 0.08)"
                     color="#58CDFF"
-                    border="1px solid rgba(88, 205, 255, 0.35)"
-                    _hover={{ bg: "#252C38" }}
+                    border="1px solid rgba(88, 205, 255, 0.4)"
+                    _hover={{ bg: "rgba(88, 205, 255, 0.2)", color: "#ffffff" }}
                   >
                     Read CS Core Concepts &amp; Diagrams
                   </Button>
@@ -162,17 +173,16 @@ export default function LabsHub() {
             </Box>
 
             <Box
+              className="glass-card"
               minW={{ base: "100%", lg: "290px" }}
               p={5}
-              borderRadius="12px"
-              bg="#16181D"
-              border="1px solid rgba(255,255,255,0.1)"
+              borderRadius="16px"
             >
               <Text fontSize="xs" textTransform="uppercase" color="gray.400" letterSpacing="wider">
                 Your Hands-On Progress
               </Text>
               <Flex align="baseline" justify="space-between" mt={2} mb={2}>
-                <Text fontSize="2xl" fontWeight="bold" color="#34D399">
+                <Text fontSize="2xl" fontWeight="bold" color="#58CDFF">
                   {stats.doneTasks} / {stats.totalTasks}
                 </Text>
                 <Text fontSize="xs" color="gray.400">
@@ -186,9 +196,9 @@ export default function LabsHub() {
                     : 0
                 }
                 size="sm"
-                colorScheme="teal"
+                colorScheme="cyan"
                 borderRadius="full"
-                bg="#23272F"
+                bg="rgba(255,255,255,0.08)"
               />
             </Box>
           </Flex>
@@ -206,41 +216,45 @@ export default function LabsHub() {
             {CATEGORIES.map((cat) => {
               const active = activeCategory === cat;
               return (
-                <Button
+                <button
                   key={cat}
-                  size="sm"
+                  type="button"
                   onClick={() => setActiveCategory(cat)}
-                  bg={active ? "#34D399" : "#23272F"}
-                  color={active ? "#0B1117" : "gray.200"}
-                  fontWeight={active ? "bold" : "medium"}
-                  border="1px solid"
-                  borderColor={active ? "#34D399" : "rgba(255,255,255,0.08)"}
-                  _hover={{ bg: active ? "#10B981" : "#2D333E" }}
+                  className={`px-3.5 py-1.5 rounded-full text-sm font-semibold transition-all ${
+                    active
+                      ? "glass-btn-primary"
+                      : "glass-pill text-slate-200 hover:text-white hover:border-[#58CDFF]/40"
+                  }`}
                 >
                   {cat}
-                </Button>
+                </button>
               );
             })}
           </Flex>
 
           <Flex gap={3} wrap="wrap" align="center">
-            <Flex bg="#23272F" p={1} rounded="lg" border="1px solid rgba(255,255,255,0.08)">
+            <Flex className="glass-pill" p={1} rounded="full" gap={1}>
               {[
                 { key: "all", label: "All Environments" },
                 { key: "sql", label: "SQL" },
                 { key: "terminal", label: "Terminal" },
-              ].map((t) => (
-                <Button
-                  key={t.key}
-                  size="xs"
-                  onClick={() => setActiveType(t.key)}
-                  bg={activeType === t.key ? "#58CDFF" : "transparent"}
-                  color={activeType === t.key ? "black" : "gray.300"}
-                  _hover={{ bg: activeType === t.key ? "#58CDFF" : "whiteAlpha.100" }}
-                >
-                  {t.label}
-                </Button>
-              ))}
+              ].map((t) => {
+                const isActive = activeType === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setActiveType(t.key)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                      isActive
+                        ? "bg-[#58CDFF] text-[#04111d]"
+                        : "text-slate-300 hover:text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
             </Flex>
 
             <InputGroup maxW={{ base: "100%", sm: "260px" }} size="sm">
@@ -251,23 +265,29 @@ export default function LabsHub() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search labs..."
-                bg="#23272F"
-                borderColor="rgba(255,255,255,0.12)"
-                borderRadius="md"
+                className="glass-input"
+                borderRadius="full"
               />
             </InputGroup>
           </Flex>
         </Flex>
 
         {errorMsg && (
-          <Box p={4} mb={6} rounded="md" bg="red.900" color="red.100">
+          <Box
+            p={4}
+            mb={6}
+            rounded="xl"
+            bg="rgba(239, 68, 68, 0.14)"
+            border="1px solid rgba(239, 68, 68, 0.4)"
+            color="red.100"
+          >
             {errorMsg}
           </Box>
         )}
 
         {/* Labs Grid */}
         {filteredLabs.length === 0 ? (
-          <Box p={10} textAlign="center" bg="#23272F" rounded="xl">
+          <Box p={10} textAlign="center" className="glass-card" rounded="2xl">
             <Text color="gray.400">No interactive labs match your current filter.</Text>
           </Box>
         ) : (
@@ -284,19 +304,13 @@ export default function LabsHub() {
                   direction="column"
                   justify="space-between"
                   p={6}
-                  borderRadius="14px"
-                  bg="#23272F"
-                  border="1px solid"
+                  borderRadius="18px"
+                  className="glass-card glass-card-hover"
                   borderColor={
                     lab.is_completed
-                      ? "rgba(52, 211, 153, 0.5)"
-                      : "rgba(255,255,255,0.09)"
+                      ? "rgba(88, 205, 255, 0.45)"
+                      : undefined
                   }
-                  _hover={{
-                    borderColor: isSql ? "#58CDFF" : "#34D399",
-                    transform: "translateY(-2px)",
-                  }}
-                  transition="all 0.18s ease"
                 >
                   <Box>
                     <Flex justify="space-between" align="center" gap={2} mb={3} wrap="wrap">
@@ -348,16 +362,16 @@ export default function LabsHub() {
                       <Text fontSize="xs" color="gray.400">
                         Tasks completed: {done}/{total}
                       </Text>
-                      <Text fontSize="xs" color={lab.is_completed ? "#34D399" : "gray.400"}>
+                      <Text fontSize="xs" color={lab.is_completed ? "#58CDFF" : "gray.400"}>
                         {pct}%
                       </Text>
                     </Flex>
                     <Progress
                       value={pct}
                       size="xs"
-                      colorScheme={lab.is_completed ? "green" : "cyan"}
+                      colorScheme="cyan"
                       borderRadius="full"
-                      bg="#16181D"
+                      bg="rgba(255,255,255,0.08)"
                       mb={4}
                     />
 
@@ -376,17 +390,21 @@ export default function LabsHub() {
                       <Link to={`/labs/${lab.slug}`}>
                         <Button
                           size="sm"
-                          bg={lab.is_completed ? "#1D222B" : "#34D399"}
-                          color={lab.is_completed ? "#34D399" : "#0B1117"}
-                          border={
-                            lab.is_completed ? "1px solid rgba(52, 211, 153, 0.5)" : "none"
+                          className={
+                            lab.is_completed ? "glass-btn-outline" : "glass-btn-primary"
                           }
-                          fontWeight="bold"
-                          rightIcon={<FaArrowRight />}
+                          bg={lab.is_completed ? "rgba(88, 205, 255, 0.08)" : "#58CDFF"}
+                          color={lab.is_completed ? "#58CDFF" : "#04111d"}
+                          border={
+                            lab.is_completed
+                              ? "1px solid rgba(88, 205, 255, 0.4)"
+                              : "1px solid rgba(255, 255, 255, 0.25)"
+                          }
                           _hover={{
-                            bg: "#10B981",
-                            color: "white",
+                            bg: lab.is_completed ? "rgba(88, 205, 255, 0.2)" : "#58CDFF",
+                            color: lab.is_completed ? "#ffffff" : "#04111d",
                           }}
+                          rightIcon={<FaArrowRight />}
                         >
                           {lab.is_completed
                             ? "Review Lab"
