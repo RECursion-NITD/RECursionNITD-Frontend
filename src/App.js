@@ -50,6 +50,7 @@ const AdminProblemUpload = lazy(() =>
 const LabsHub = lazy(() => import("./components/Labs/LabsHub"));
 const LabWorkspace = lazy(() => import("./components/Labs/LabWorkspace"));
 const Leaderboard = lazy(() => import("./components/Leaderboard/Leaderboard"));
+const UrlRedirect = lazy(() => import("./components/UrlRedirect"));
 const NotFound = lazy(() => import("./components/NotFound"));
 
 function App() {
@@ -89,6 +90,7 @@ function App() {
                 path="profile/reset/:uidb64/:newtoken"
                 element={<ResetPasswordForm />}
               />
+              <Route path="url/:shortCode" element={<UrlRedirect />} />
               <Route path="reset/sent" element={<ResetPasswordSent />} />
 
               {/* private routes */}
