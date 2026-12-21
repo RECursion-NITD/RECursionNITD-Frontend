@@ -107,11 +107,11 @@ export default function LabsHub() {
   return (
     <Box
       className="coding-scope"
-      minH="92vh"
-      mt="8vh"
+      minH="100vh"
+      pt="calc(69px + 2rem)"
+      pb={8}
       color="white"
       px={{ base: 4, md: 8 }}
-      py={8}
     >
       <Box maxW="1360px" mx="auto">
         {/* Hero Banner */}
@@ -401,7 +401,7 @@ export default function LabsHub() {
                               : "1px solid rgba(255, 255, 255, 0.25)"
                           }
                           _hover={{
-                            bg: lab.is_completed ? "rgba(88, 205, 255, 0.2)" : "#58CDFF",
+                            bg: lab.is_completed ? "rgba(88, 205, 255, 0.2)" : "#7DD9FF",
                             color: lab.is_completed ? "#ffffff" : "#04111d",
                           }}
                           rightIcon={<FaArrowRight />}
