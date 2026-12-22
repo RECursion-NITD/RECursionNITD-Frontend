@@ -719,6 +719,55 @@ export default function LabWorkspace() {
               }}
             >
               <TabPanel p={5}>
+                {lab.subtopic_id && (
+                  <Link
+                    to={`/get_started/${lab.subtopic_id}`}
+                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 mb-4 rounded-xl transition-colors"
+                    style={{
+                      background: "rgba(11, 22, 39, 0.9)",
+                      border: "1px solid #314258",
+                    }}
+                  >
+                    <Flex align="center" gap={2.5} minW={0}>
+                      <Box
+                        p={1.5}
+                        rounded="lg"
+                        bg="rgba(88, 205, 255, 0.12)"
+                        color="#58CDFF"
+                        flexShrink={0}
+                      >
+                        <FaBookOpen size={12} />
+                      </Box>
+                      <Box minW={0}>
+                        <Text
+                          fontSize="10px"
+                          textTransform="uppercase"
+                          letterSpacing="0.08em"
+                          color="#a3b8d1"
+                          fontWeight="semibold"
+                        >
+                          Connected Roadmap Lesson
+                        </Text>
+                        <Text
+                          fontSize="xs"
+                          color="#87dcff"
+                          fontWeight="semibold"
+                          noOfLines={1}
+                        >
+                          {lab.level_number != null
+                            ? `L${lab.level_number}`
+                            : "Core"}
+                          {lab.level_title ? ` · ${lab.level_title}` : ""}
+                          {lab.subtopic_name ? ` → ${lab.subtopic_name}` : ""}
+                        </Text>
+                      </Box>
+                    </Flex>
+                    <Text fontSize="xs" color="#a3b8d1" flexShrink={0}>
+                      Read →
+                    </Text>
+                  </Link>
+                )}
+
                 {lab.scenario_markdown && (
                   <Box
                     className="glass-card"

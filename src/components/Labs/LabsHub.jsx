@@ -1,45 +1,236 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Badge,
-  Box,
-  Button,
-  Flex,
-  Heading,
-  Input,
-  InputGroup,
-  InputLeftElement,
-  Progress,
-  SimpleGrid,
-  Text,
-} from "@chakra-ui/react";
-import { SearchIcon } from "@chakra-ui/icons";
-import {
-  FaArrowRight,
-  FaBookOpen,
-  FaCheckCircle,
-  FaClock,
-  FaDatabase,
-  FaFlask,
-  FaTerminal,
-} from "react-icons/fa";
+  TbArrowRight,
+  TbBook2,
+  TbChevronDown,
+  TbCircleCheckFilled,
+  TbClock,
+  TbDatabase,
+  TbFlask,
+  TbLayoutGrid,
+  TbRoute,
+  TbSearch,
+  TbTerminal2,
+  TbX,
+} from "react-icons/tb";
 import { listLabs } from "../../api/labs";
+import LevelBadge from "../GetStarted/LevelBadge";
 import Loader from "../Loader";
-import "../Coding/coding.css";
+import LabVisualPreview from "./LabVisualPreview";
+import roadmap from "../GetStarted/Roadmap.module.css";
+import styles from "./LabsRoadmap.module.css";
 
-const CATEGORIES = [
-  "All",
-  "DBMS & SQL",
-  "Operating Systems",
-  "Computer Networks",
-  "Git & Dev Tools",
+const TRACKS = [
+  { id: "All", label: "All labs" },
+  { id: "DBMS & SQL", label: "DBMS & SQL" },
+  { id: "Operating Systems", label: "OS" },
+  { id: "Computer Networks", label: "Networks" },
+  { id: "Git & Dev Tools", label: "Git" },
 ];
 
-const DIFFICULTY_COLORS = {
-  Beginner: "green",
-  Intermediate: "orange",
-  Advanced: "red",
-};
+const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+function difficultyClass(diff) {
+  if (diff === "Beginner") return styles.pillEasy;
+  if (diff === "Intermediate") return styles.pillMed;
+  if (diff === "Advanced") return styles.pillHard;
+  return "";
+}
+
+function LabNodeCard({ lab, isGrid = false }) {
+  const total = lab.tasks_count || 0;
+  const done = lab.completed_tasks_count || 0;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const isSql = lab.lab_type === "sql";
+
+  return (
+    <article className={isGrid ? styles.gridCard : styles.labCard}>
+      <LabVisualPreview lab={lab} />
+
+      <div className={styles.cardBody}>
+        <div>
+          <div className={styles.metaRow}>
+            <div className={styles.pills}>
+              <span
+                className={`${styles.pill} ${
+                  isSql ? styles.pillSql : styles.pillTerm
+                }`}
+              >
+                {isSql ? <TbDatabase size={12} /> : <TbTerminal2 size={12} />}
+                {isSql ? "SQL Sandbox" : "Terminal"}
+              </span>
+              <span className={`${styles.pill} ${difficultyClass(lab.difficulty)}`}>
+                {lab.difficulty}
+              </span>
+            </div>
+            <span className={styles.duration}>
+              <TbClock size={14} /> ~{lab.estimated_minutes} min
+            </span>
+          </div>
+
+          <div className={styles.titleRow}>
+            <h3 className={styles.cardTitle}>{lab.title}</h3>
+            {lab.is_completed && (
+              <TbCircleCheckFilled
+                color="#34D399"
+                size={20}
+                style={{ flexShrink: 0, marginTop: "2px" }}
+                title="Completed"
+              />
+            )}
+          </div>
+
+          <p className={styles.cardSummary}>{lab.summary}</p>
+
+          {lab.subtopic_id && (
+            <Link
+              to={`/get_started/${lab.subtopic_id}`}
+              className={styles.lessonLink}
+              title={`Read connected lesson: ${lab.subtopic_name || ""}`}
+            >
+              <TbBook2 size={13} />
+              <span>
+                {lab.level_number != null ? `L${lab.level_number}` : "Core"}
+                {lab.subtopic_name ? ` · ${lab.subtopic_name}` : ""}
+              </span>
+            </Link>
+          )}
+        </div>
+
+        <div className={styles.cardFooterWrap}>
+          <div className={styles.progressHeader}>
+            <span>
+              {done} / {count(total, "task")} passed
+            </span>
+            <strong>{pct}%</strong>
+          </div>
+
+          <div className={styles.taskTicks} aria-hidden="true">
+            {Array.from({ length: Math.max(total, 1) }).map((_, idx) => (
+              <i key={idx} data-done={idx < done} />
+            ))}
+          </div>
+
+          <div className={styles.cardFooter}>
+            {lab.subtopic_id ? (
+              <Link
+                to={`/get_started/${lab.subtopic_id}`}
+                className={styles.conceptBtn}
+              >
+                <TbBook2 size={15} /> Read Guide
+              </Link>
+            ) : (
+              <span />
+            )}
+
+            <Link
+              to={`/labs/${lab.slug}`}
+              className={`${styles.launchBtn} ${
+                lab.is_completed ? styles.launchBtnOutline : ""
+              }`}
+            >
+              {lab.is_completed
+                ? "Review Lab"
+                : done > 0
+                ? "Continue"
+                : "Launch Lab"}
+              <TbArrowRight size={15} />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function LabLevel({ group }) {
+  const tasksTotal = group.labs.reduce(
+    (sum, lb) => sum + (lb.tasks_count || 0),
+    0
+  );
+  const tasksDone = group.labs.reduce(
+    (sum, lb) => sum + (lb.completed_tasks_count || 0),
+    0
+  );
+  const finished = tasksTotal > 0 && tasksDone === tasksTotal;
+  const pct = tasksTotal > 0 ? Math.floor((tasksDone * 100) / tasksTotal) : 0;
+
+  const badgeNumber = group.levelNumber != null ? group.levelNumber : 11;
+  const colorIdx = badgeNumber % 4;
+
+  // Group into rows of up to 2 cards so SVG previews stay spacious and crisp.
+  const rows = [];
+  for (let i = 0; i < group.labs.length; i += 2) {
+    rows.push(group.labs.slice(i, i + 2));
+  }
+
+  return (
+    <li
+      className={roadmap.level}
+      data-color={colorIdx}
+      data-finished={finished}
+    >
+      <div
+        className={roadmap.milestone}
+        id={`lab-level-${group.key}`}
+        tabIndex={-1}
+      >
+        <h2>
+          <span>
+            {group.levelNumber != null
+              ? `Level ${group.levelNumber}`
+              : "CS Core"}
+          </span>
+          {group.title}
+        </h2>
+        <LevelBadge number={badgeNumber} finished={finished} />
+        <div className={roadmap.meter}>
+          <div>
+            <span>
+              {tasksDone} / {count(tasksTotal, "task")}
+            </span>
+            <strong>{pct}%</strong>
+          </div>
+          {tasksTotal > 0 && (
+            <progress
+              aria-label={`${group.title} lab progress`}
+              value={tasksDone}
+              max={tasksTotal}
+            />
+          )}
+        </div>
+      </div>
+
+      {rows.map((row) => (
+        <ul className={roadmap.branches} key={row[0].id}>
+          {row.map((lab) => (
+            <li
+              key={lab.id}
+              className={`${roadmap.branch} ${styles.labBranch} ${
+                row.length === 1 ? styles.labBranchSingle : ""
+              }`}
+              data-finished={lab.is_completed}
+            >
+              <LabNodeCard lab={lab} />
+            </li>
+          ))}
+        </ul>
+      ))}
+    </li>
+  );
+}
+
+function jumpToLevel(event) {
+  const el = document.getElementById(event.target.value);
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({
+    block: "start",
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+  });
+}
 
 export default function LabsHub() {
   const [labs, setLabs] = useState([]);
@@ -47,7 +238,9 @@ export default function LabsHub() {
   const [errorMsg, setErrorMsg] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeType, setActiveType] = useState("all");
+  const [viewMode, setViewMode] = useState("roadmap");
   const [searchQuery, setSearchQuery] = useState("");
+  const searchInput = useRef(null);
 
   useEffect(() => {
     let mounted = true;
@@ -70,6 +263,11 @@ export default function LabsHub() {
     };
   }, []);
 
+  function clearSearch() {
+    setSearchQuery("");
+    searchInput.current?.focus();
+  }
+
   const filteredLabs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return labs.filter((lab) => {
@@ -82,12 +280,34 @@ export default function LabsHub() {
       if (q) {
         const hay = `${lab.title} ${lab.summary} ${lab.category} ${
           lab.topic_title || ""
-        }`.toLowerCase();
+        } ${lab.subtopic_name || ""} ${lab.level_title || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
   }, [labs, activeCategory, activeType, searchQuery]);
+
+  const groups = useMemo(() => {
+    const map = new Map();
+    for (const lab of filteredLabs) {
+      const key =
+        lab.level_number != null
+          ? String(lab.level_number)
+          : lab.category || "core";
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          levelNumber: lab.level_number,
+          title: lab.level_title || lab.category,
+          labs: [],
+        });
+      }
+      map.get(key).labs.push(lab);
+    }
+    return Array.from(map.values()).sort(
+      (a, b) => (a.levelNumber ?? 99) - (b.levelNumber ?? 99)
+    );
+  }, [filteredLabs]);
 
   const stats = useMemo(() => {
     const totalLabs = labs.length;
@@ -100,327 +320,187 @@ export default function LabsHub() {
     return { totalLabs, completedLabs, totalTasks, doneTasks };
   }, [labs]);
 
+  const nextLab =
+    filteredLabs.find((lb) => !lb.is_completed) || filteredLabs[0] || null;
+
   if (loading) {
     return <Loader />;
   }
 
   return (
-    <Box
-      className="coding-scope"
-      minH="100vh"
-      pt="calc(69px + 2rem)"
-      pb={8}
-      color="white"
-      px={{ base: 4, md: 8 }}
-    >
-      <Box maxW="1360px" mx="auto">
-        {/* Hero Banner */}
-        <Box
-          className="glass-panel"
-          p={{ base: 6, md: 8 }}
-          mb={8}
-          borderRadius="20px"
-        >
-          <Flex
-            direction={{ base: "column", lg: "row" }}
-            justify="space-between"
-            align={{ base: "flex-start", lg: "center" }}
-            gap={6}
-          >
-            <Box maxW="760px">
-              <Flex align="center" gap={2.5} mb={2}>
-                <FaFlask color="#58CDFF" size={22} />
-                <Badge
-                  bg="rgba(88, 205, 255, 0.14)"
-                  color="#58CDFF"
-                  border="1px solid rgba(88, 205, 255, 0.35)"
-                  borderRadius="full"
-                  fontSize="xs"
-                  px={3}
-                  py={0.5}
-                >
-                  HANDS-ON CS CORE LABS
-                </Badge>
-              </Flex>
-              <Heading
-                fontSize={{ base: "2xl", md: "4xl" }}
-                fontWeight="extrabold"
-                className="gradient-heading"
-              >
-                Interactive Engineering Playgrounds
-              </Heading>
-              <Text color="gray.300" mt={3} lineHeight="1.7">
-                Practice real SWE core skills directly in your browser — write SQL queries
-                with live schema inspection &amp; EXPLAIN plans, debug Linux processes &amp;
-                DNS/HTTP logs, and master Git branching workflows with instant automated
-                checks.
-              </Text>
-              <Flex gap={3} mt={5} wrap="wrap">
-                <Link to="/get_started">
-                  <Button
-                    size="sm"
-                    leftIcon={<FaBookOpen />}
-                    className="glass-btn-outline"
-                    bg="rgba(88, 205, 255, 0.08)"
-                    color="#58CDFF"
-                    border="1px solid rgba(88, 205, 255, 0.4)"
-                    _hover={{ bg: "rgba(88, 205, 255, 0.2)", color: "#ffffff" }}
-                  >
-                    Read CS Core Concepts &amp; Diagrams
-                  </Button>
-                </Link>
-              </Flex>
-            </Box>
+    <main className={roadmap.roadmap}>
+      {/* Header matching Getting Started */}
+      <header className={roadmap.header}>
+        <div>
+          <h1>CS Labs Roadmap</h1>
+          <p className={roadmap.totals}>
+            {count(stats.totalLabs, "lab")} ·{" "}
+            {count(stats.totalTasks, "guided task")} · {stats.doneTasks} /{" "}
+            {stats.totalTasks} passed
+          </p>
+        </div>
 
-            <Box
-              className="glass-card"
-              minW={{ base: "100%", lg: "290px" }}
-              p={5}
-              borderRadius="16px"
+        <nav aria-label="Labs quick actions">
+          <Link to="/get_started">
+            <TbBook2 aria-hidden />
+            Getting Started
+          </Link>
+          <Link to="/practice">
+            <TbFlask aria-hidden />
+            Practice Arena
+          </Link>
+          {nextLab && (
+            <Link to={`/labs/${nextLab.slug}`} className={roadmap.start}>
+              {stats.doneTasks > 0 ? "Continue Lab" : "Start Lab"}
+              <TbArrowRight aria-hidden />
+            </Link>
+          )}
+        </nav>
+      </header>
+
+      {/* Toolbar matching Getting Started */}
+      <div className={roadmap.toolbar}>
+        <div
+          className={roadmap.tracks}
+          role="group"
+          aria-label="Filter labs by subject"
+        >
+          {TRACKS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={activeCategory === t.id}
+              onClick={() => setActiveCategory(t.id)}
             >
-              <Text fontSize="xs" textTransform="uppercase" color="gray.400" letterSpacing="wider">
-                Your Hands-On Progress
-              </Text>
-              <Flex align="baseline" justify="space-between" mt={2} mb={2}>
-                <Text fontSize="2xl" fontWeight="bold" color="#58CDFF">
-                  {stats.doneTasks} / {stats.totalTasks}
-                </Text>
-                <Text fontSize="xs" color="gray.400">
-                  tasks passed ({stats.completedLabs}/{stats.totalLabs} labs)
-                </Text>
-              </Flex>
-              <Progress
-                value={
-                  stats.totalTasks > 0
-                    ? Math.round((stats.doneTasks / stats.totalTasks) * 100)
-                    : 0
-                }
-                size="sm"
-                colorScheme="cyan"
-                borderRadius="full"
-                bg="rgba(255,255,255,0.08)"
-              />
-            </Box>
-          </Flex>
-        </Box>
+              {t.label}
+            </button>
+          ))}
+        </div>
 
-        {/* Filters & Search */}
-        <Flex
-          direction={{ base: "column", md: "row" }}
-          justify="space-between"
-          align={{ base: "stretch", md: "center" }}
-          gap={4}
-          mb={6}
-        >
-          <Flex gap={2} wrap="wrap">
-            {CATEGORIES.map((cat) => {
-              const active = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-sm font-semibold transition-all ${
-                    active
-                      ? "glass-btn-primary"
-                      : "glass-pill text-slate-200 hover:text-white hover:border-[#58CDFF]/40"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </Flex>
+        {viewMode === "roadmap" && groups.length > 0 && (
+          <div className={roadmap.jump}>
+            <span>Jump to level</span>
+            <TbChevronDown aria-hidden />
+            <select
+              aria-label="Jump to level"
+              defaultValue=""
+              onChange={(e) => {
+                if (e.target.value) jumpToLevel(e);
+              }}
+            >
+              <option value="" disabled>
+                Choose a level
+              </option>
+              {groups.map((g) => (
+                <option key={g.key} value={`lab-level-${g.key}`}>
+                  {g.levelNumber != null
+                    ? `Level ${g.levelNumber}: ${g.title}`
+                    : g.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-          <Flex gap={3} wrap="wrap" align="center">
-            <Flex className="glass-pill" p={1} rounded="full" gap={1}>
-              {[
-                { key: "all", label: "All Environments" },
-                { key: "sql", label: "SQL" },
-                { key: "terminal", label: "Terminal" },
-              ].map((t) => {
-                const isActive = activeType === t.key;
-                return (
-                  <button
-                    key={t.key}
-                    type="button"
-                    onClick={() => setActiveType(t.key)}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                      isActive
-                        ? "bg-[#58CDFF] text-[#04111d]"
-                        : "text-slate-300 hover:text-white hover:bg-white/10"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
-            </Flex>
-
-            <InputGroup maxW={{ base: "100%", sm: "260px" }} size="sm">
-              <InputLeftElement pointerEvents="none">
-                <SearchIcon color="gray.400" />
-              </InputLeftElement>
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search labs..."
-                className="glass-input"
-                borderRadius="full"
-              />
-            </InputGroup>
-          </Flex>
-        </Flex>
-
-        {errorMsg && (
-          <Box
-            p={4}
-            mb={6}
-            rounded="xl"
-            bg="rgba(239, 68, 68, 0.14)"
-            border="1px solid rgba(239, 68, 68, 0.4)"
-            color="red.100"
+        <div className={styles.viewSwitch} role="group" aria-label="View mode">
+          <button
+            type="button"
+            aria-pressed={viewMode === "roadmap"}
+            onClick={() => setViewMode("roadmap")}
           >
-            {errorMsg}
-          </Box>
-        )}
+            <TbRoute size={15} /> Tree
+          </button>
+          <button
+            type="button"
+            aria-pressed={viewMode === "grid"}
+            onClick={() => setViewMode("grid")}
+          >
+            <TbLayoutGrid size={15} /> Grid
+          </button>
+        </div>
 
-        {/* Labs Grid */}
-        {filteredLabs.length === 0 ? (
-          <Box p={10} textAlign="center" className="glass-card" rounded="2xl">
-            <Text color="gray.400">No interactive labs match your current filter.</Text>
-          </Box>
-        ) : (
-          <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
-            {filteredLabs.map((lab) => {
-              const total = lab.tasks_count || 0;
-              const done = lab.completed_tasks_count || 0;
-              const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-              const isSql = lab.lab_type === "sql";
+        <label className={roadmap.search}>
+          <TbSearch aria-hidden />
+          <input
+            ref={searchInput}
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search labs..."
+            aria-label="Search labs"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={clearSearch}
+            >
+              <TbX aria-hidden />
+            </button>
+          )}
+        </label>
+      </div>
 
-              return (
-                <Flex
-                  key={lab.id}
-                  direction="column"
-                  justify="space-between"
-                  p={6}
-                  borderRadius="18px"
-                  className="glass-card glass-card-hover"
-                  borderColor={
-                    lab.is_completed
-                      ? "rgba(88, 205, 255, 0.45)"
-                      : undefined
-                  }
-                >
-                  <Box>
-                    <Flex justify="space-between" align="center" gap={2} mb={3} wrap="wrap">
-                      <Flex align="center" gap={2}>
-                        <Badge
-                          colorScheme={isSql ? "cyan" : "purple"}
-                          display="inline-flex"
-                          alignItems="center"
-                          gap={1}
-                        >
-                          {isSql ? <FaDatabase /> : <FaTerminal />}
-                          {isSql ? "SQL Sandbox" : "Terminal"}
-                        </Badge>
-                        <Badge colorScheme={DIFFICULTY_COLORS[lab.difficulty] || "gray"}>
-                          {lab.difficulty}
-                        </Badge>
-                      </Flex>
-                      <Flex align="center" gap={1.5} fontSize="xs" color="gray.400">
-                        <FaClock />
-                        <span>~{lab.estimated_minutes} min</span>
-                      </Flex>
-                    </Flex>
+      {/* Summary line matching Getting Started */}
+      <div className={roadmap.summary}>
+        <TbFlask aria-hidden />
+        <strong>
+          {count(filteredLabs.length, "interactive lab")}
+          {activeType !== "all" ? ` (${activeType.toUpperCase()})` : ""}
+        </strong>
+        <button
+          type="button"
+          onClick={() =>
+            setActiveType((prev) =>
+              prev === "all" ? "sql" : prev === "sql" ? "terminal" : "all"
+            )
+          }
+        >
+          Env: {activeType === "all" ? "All" : activeType.toUpperCase()}
+        </button>
+        <span>
+          Click a lesson pill to read the concept, then launch its sandbox
+        </span>
+      </div>
 
-                    <Text fontSize="xs" color="#58CDFF" fontWeight="semibold" mb={1}>
-                      {lab.category}
-                    </Text>
+      {errorMsg && <div className={styles.emptyBox}>{errorMsg}</div>}
 
-                    <Flex align="flex-start" justify="space-between" gap={2}>
-                      <Heading fontSize="lg" color="white" lineHeight="1.35">
-                        {lab.title}
-                      </Heading>
-                      {lab.is_completed && (
-                        <FaCheckCircle
-                          color="#34D399"
-                          size={20}
-                          style={{ flexShrink: 0, marginTop: "3px" }}
-                          title="Completed"
-                        />
-                      )}
-                    </Flex>
+      {!errorMsg && filteredLabs.length === 0 ? (
+        <div className={styles.emptyBox}>
+          No interactive labs match your current filter.{" "}
+          <button
+            type="button"
+            className={roadmap.finish}
+            onClick={() => {
+              setActiveCategory("All");
+              setActiveType("all");
+              clearSearch();
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : viewMode === "roadmap" ? (
+        <ol className={roadmap.tree}>
+          {groups.map((group) => (
+            <LabLevel key={group.key} group={group} />
+          ))}
+        </ol>
+      ) : (
+        <div className={styles.gridWrap}>
+          {filteredLabs.map((lab) => (
+            <LabNodeCard key={lab.id} lab={lab} isGrid />
+          ))}
+        </div>
+      )}
 
-                    <Text fontSize="sm" color="gray.300" mt={2.5} lineHeight="1.6">
-                      {lab.summary}
-                    </Text>
-                  </Box>
-
-                  <Box mt={5}>
-                    <Flex justify="space-between" align="center" mb={1.5}>
-                      <Text fontSize="xs" color="gray.400">
-                        Tasks completed: {done}/{total}
-                      </Text>
-                      <Text fontSize="xs" color={lab.is_completed ? "#58CDFF" : "gray.400"}>
-                        {pct}%
-                      </Text>
-                    </Flex>
-                    <Progress
-                      value={pct}
-                      size="xs"
-                      colorScheme="cyan"
-                      borderRadius="full"
-                      bg="rgba(255,255,255,0.08)"
-                      mb={4}
-                    />
-
-                    <Flex justify="space-between" align="center" gap={2}>
-                      {lab.subtopic_id ? (
-                        <Link
-                          to={`/get_started/${lab.subtopic_id}`}
-                          className="text-xs text-[#58CDFF] hover:underline truncate"
-                        >
-                          Read Guide →
-                        </Link>
-                      ) : (
-                        <Box />
-                      )}
-
-                      <Link to={`/labs/${lab.slug}`}>
-                        <Button
-                          size="sm"
-                          className={
-                            lab.is_completed ? "glass-btn-outline" : "glass-btn-primary"
-                          }
-                          bg={lab.is_completed ? "rgba(88, 205, 255, 0.08)" : "#58CDFF"}
-                          color={lab.is_completed ? "#58CDFF" : "#04111d"}
-                          border={
-                            lab.is_completed
-                              ? "1px solid rgba(88, 205, 255, 0.4)"
-                              : "1px solid rgba(255, 255, 255, 0.25)"
-                          }
-                          _hover={{
-                            bg: lab.is_completed ? "rgba(88, 205, 255, 0.2)" : "#7DD9FF",
-                            color: lab.is_completed ? "#ffffff" : "#04111d",
-                          }}
-                          rightIcon={<FaArrowRight />}
-                        >
-                          {lab.is_completed
-                            ? "Review Lab"
-                            : done > 0
-                            ? "Continue Lab"
-                            : "Launch Lab"}
-                        </Button>
-                      </Link>
-                    </Flex>
-                  </Box>
-                </Flex>
-              );
-            })}
-          </SimpleGrid>
-        )}
-      </Box>
-    </Box>
+      <div className={styles.footerCta}>
+        <Link to="/get_started" className={roadmap.finish}>
+          <TbBook2 aria-hidden />
+          Explore full Getting Started Curriculum
+          <TbArrowRight aria-hidden />
+        </Link>
+      </div>
+    </main>
   );
 }

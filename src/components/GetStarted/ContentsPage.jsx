@@ -138,8 +138,16 @@ function Topic({ topic, searching }) {
                 </label>
                 <Link to={lessonUrl(lesson.id)}>
                   <span>{lesson.sub_topic}</span>
-                  {lesson.problem_count > 0 && (
-                    <small>{count(lesson.problem_count, "problem")}</small>
+                  {(lesson.problem_count > 0 || lesson.lab_count > 0) && (
+                    <small>
+                      {[
+                        lesson.problem_count > 0 &&
+                          count(lesson.problem_count, "problem"),
+                        lesson.lab_count > 0 && count(lesson.lab_count, "lab"),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
                   )}
                   <TbChevronRight aria-hidden />
                 </Link>

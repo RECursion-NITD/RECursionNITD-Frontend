@@ -298,8 +298,10 @@ const CodeWorkspace = () => {
       className="coding-scope"
       w="100%"
       m={0}
-      minH="92vh"
-      mt="8vh"
+      minH="100vh"
+      h={{ base: "auto", lg: "100vh" }}
+      overflow={{ base: "visible", lg: "hidden" }}
+      pt="69px"
       color="white"
       display="flex"
       flexDirection="column"
@@ -308,15 +310,17 @@ const CodeWorkspace = () => {
       <Flex
         w="100%"
         m={0}
+        flexShrink={0}
         px={{ base: 3, md: 5 }}
         py={2.5}
-        bg="rgba(10, 15, 28, 0.72)"
+        bg="rgba(10, 15, 28, 0.82)"
         backdropFilter="blur(18px)"
         borderBottom="1px solid rgba(255,255,255,0.1)"
         align="center"
         justify="space-between"
         wrap="wrap"
-        gap={3}
+        columnGap={3}
+        rowGap={2}
       >
         <Flex align="center" gap={3} wrap="wrap">
           <Link to="/practice">
@@ -402,56 +406,72 @@ const CodeWorkspace = () => {
       <Flex
         w="100%"
         m={0}
+        minW={0}
+        minH={0}
         direction={{ base: "column", lg: "row" }}
         align="stretch"
         flex="1"
-        minH={{ lg: "calc(92vh - 54px)" }}
       >
         {/* LEFT PANE: Problem Statement & Submissions */}
         <Box
           w={{ base: "100%", lg: "46%" }}
+          flex={{ base: "none", lg: "0 0 46%" }}
+          minW={0}
           m={0}
-          maxH={{ lg: "calc(92vh - 54px)" }}
-          overflowY="auto"
+          h={{ base: "auto", lg: "100%" }}
+          display="flex"
+          flexDirection="column"
+          overflow="hidden"
           borderRight={{ lg: "1px solid rgba(255,255,255,0.1)" }}
           bg="rgba(10, 15, 28, 0.62)"
           backdropFilter="blur(18px)"
         >
           {/* Left Tabs */}
           <Flex
+            h="48px"
+            flexShrink={0}
             px={4}
+            align="stretch"
             borderBottom="1px solid rgba(255,255,255,0.08)"
-            bg="rgba(8, 13, 25, 0.55)"
+            bg="rgba(10, 15, 28, 0.75)"
             gap={4}
           >
             <Button
               variant="unstyled"
-              py={3}
+              h="100%"
+              display="inline-flex"
+              alignItems="center"
+              px={1}
               fontSize="sm"
               fontWeight="bold"
               borderRadius={0}
+              mb="-1px"
               borderBottom={
                 leftTab === "description"
                   ? "2px solid #58CDFF"
                   : "2px solid transparent"
               }
               color={leftTab === "description" ? "#58CDFF" : "gray.400"}
+              _hover={{ color: leftTab === "description" ? "#58CDFF" : "white" }}
               onClick={() => setLeftTab("description")}
             >
               Description
             </Button>
             <Button
               variant="unstyled"
-              py={3}
+              h="100%"
+              px={1}
               fontSize="sm"
               fontWeight="bold"
               borderRadius={0}
+              mb="-1px"
               borderBottom={
                 leftTab === "submissions"
                   ? "2px solid #58CDFF"
                   : "2px solid transparent"
               }
               color={leftTab === "submissions" ? "#58CDFF" : "gray.400"}
+              _hover={{ color: leftTab === "submissions" ? "#58CDFF" : "white" }}
               onClick={() => setLeftTab("submissions")}
               display="inline-flex"
               alignItems="center"
@@ -461,6 +481,7 @@ const CodeWorkspace = () => {
             </Button>
           </Flex>
 
+          <Box flex="1" minH={0} overflowY="auto" overflowX="hidden">
           {leftTab === "description" ? (
             <Box p={5} className="space-y-5">
               {/* Module Tags */}
@@ -777,6 +798,7 @@ const CodeWorkspace = () => {
               )}
             </Box>
           )}
+          </Box>
         </Box>
 
         {/* RIGHT PANE: Editor + Testcase/Result Console */}
@@ -784,18 +806,23 @@ const CodeWorkspace = () => {
           direction="column"
           align="stretch"
           w={{ base: "100%", lg: "54%" }}
+          flex={{ base: "none", lg: "0 0 54%" }}
+          minW={0}
           m={0}
-          maxH={{ lg: "calc(92vh - 54px)" }}
+          h={{ base: "640px", lg: "100%" }}
+          overflow="hidden"
           bg="rgba(8, 12, 24, 0.72)"
           backdropFilter="blur(18px)"
         >
           {/* Editor Toolbar */}
           <Flex
             w="100%"
+            h="48px"
+            flexShrink={0}
             m={0}
             px={4}
-            py={2}
-            bg="rgba(10, 15, 28, 0.65)"
+            py={0}
+            bg="rgba(10, 15, 28, 0.75)"
             borderBottom="1px solid rgba(255,255,255,0.08)"
             justify="space-between"
             align="center"
@@ -845,14 +872,16 @@ const CodeWorkspace = () => {
             w="100%"
             m={0}
             flex="1"
-            minH="320px"
-            overflow="auto"
+            minH="180px"
+            overflow="hidden"
+            bg="#282c34"
             borderBottom="1px solid rgba(255,255,255,0.08)"
           >
             <CodeMirror
               value={code}
               height="100%"
-              minHeight="320px"
+              minHeight="180px"
+              style={{ height: "100%" }}
               placeholder="Write your solution here..."
               theme={oneDark}
               extensions={extensions}
@@ -961,20 +990,20 @@ const CodeWorkspace = () => {
                     />
                   </Box>
                 ) : activeSample ? (
-                  <Flex direction={{ base: "column", sm: "row" }} gap={3}>
-                    <Box flex="1">
+                  <Flex direction={{ base: "column", sm: "row" }} align="stretch" gap={3}>
+                    <Box flex="1" display="flex" flexDirection="column">
                       <Text fontSize="xs" color="gray.400" mb={1}>
                         Input
                       </Text>
-                      <pre className="text-xs bg-[#111317] p-2.5 rounded border border-white/10 overflow-x-auto">
+                      <pre className="flex-1 text-xs bg-[#111317] p-2.5 rounded border border-white/10 overflow-x-auto">
                         {activeSample.input_data}
                       </pre>
                     </Box>
-                    <Box flex="1">
+                    <Box flex="1" display="flex" flexDirection="column">
                       <Text fontSize="xs" color="gray.400" mb={1}>
                         Expected Output
                       </Text>
-                      <pre className="text-xs bg-[#111317] p-2.5 rounded border border-white/10 overflow-x-auto">
+                      <pre className="flex-1 text-xs bg-[#111317] p-2.5 rounded border border-white/10 overflow-x-auto">
                         {activeSample.expected_output}
                       </pre>
                     </Box>
