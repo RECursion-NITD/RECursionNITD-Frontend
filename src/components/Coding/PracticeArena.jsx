@@ -119,11 +119,11 @@ const PracticeArena = () => {
       className="coding-scope"
       w="100%"
       m={0}
-      minH="92vh"
-      mt="8vh"
+      minH="100vh"
+      pt="calc(69px + 2rem)"
+      pb={8}
       color="white"
       px={{ base: 4, md: 8 }}
-      py={8}
     >
       <Box maxW="1300px" mx="auto">
         {/* Header */}

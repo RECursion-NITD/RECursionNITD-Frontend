@@ -690,8 +690,16 @@ const SubtopicDetails = ({ subtopicId }) => {
               <Button
                 leftIcon={<FaArrowLeft />}
                 className="glass-btn-outline"
-                variant="outline"
+                bg="rgba(88, 205, 255, 0.08)"
+                color="#58CDFF"
+                border="1px solid rgba(88, 205, 255, 0.4)"
                 borderRadius="xl"
+                _hover={{
+                  bg: "rgba(88, 205, 255, 0.2)",
+                  borderColor: "#58CDFF",
+                  color: "#FFFFFF",
+                }}
+                _active={{ bg: "rgba(88, 205, 255, 0.28)" }}
               >
                 Prev: {prevSub.title}
               </Button>
@@ -707,6 +715,13 @@ const SubtopicDetails = ({ subtopicId }) => {
                 bg="linear-gradient(135deg, #58CDFF 0%, #34AAFF 100%)"
                 color="#04111D"
                 borderRadius="xl"
+                _hover={{
+                  bg: "linear-gradient(135deg, #7DD9FF 0%, #58CDFF 100%)",
+                  color: "#04111D",
+                }}
+                _active={{
+                  bg: "linear-gradient(135deg, #38BDF8 0%, #2596F0 100%)",
+                }}
               >
                 Next: {nextSub.title}
               </Button>

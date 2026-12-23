@@ -21,10 +21,15 @@
   align-items: flex-start !important;
 }
 
+.coding-scope .cm-theme {
+  width: 100%;
+  height: 100%;
+}
+
 .coding-scope .cm-editor {
   width: 100%;
   height: 100%;
-  min-height: 320px;
+  min-height: 180px;
 }
 
 .coding-scope .cm-scroller {
@@ -34,12 +39,31 @@
   line-height: 1.55;
 }
 
+.coding-scope .chakra-select__wrapper {
+  display: flex;
+  align-items: center;
+}
+
 .coding-scope .chakra-select__icon-wrapper {
   display: none !important;
 }
 
 .coding-scope select.chakra-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-inline-start: 0.9rem !important;
   padding-inline-end: 0.75rem !important;
+  line-height: normal !important;
+  align-items: center !important;
+  align-content: center !important;
+  vertical-align: middle !important;
+}
+
+.coding-scope select.chakra-select::-ms-expand {
+  display: none;
 }
 
 /* Override global App.css `button { margin-top: 1rem; }` inside coding workspace */
