@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { getTeam, getAlumni } from "../../api/team";
+import { getTeam, getAlumni, getTeamBanner } from "../../api/team";
 import useLoading from "../../hooks/useLoading";
 import Loader from "../Loader";
 import AlumniCard from "./AlumniCard";
@@ -68,6 +68,9 @@ const Team = () => {
   const [alumni, setAlumni] = useState(null);
   const [alumniYear, setAlumniYear] = useState(currentSessionBatch - 1);
   const [team, setTeam] = useState(null);
+  const [bannerUrl, setBannerUrl] = useState(
+    `${process.env.REACT_APP_BACKEND_URL}/media/images/teamheader.jpeg`
+  );
 
   const yearSet = [];
   for (let year = currentSessionBatch - 1; year >= 2016; year--) {
@@ -98,6 +101,16 @@ const Team = () => {
         console.error(err);
         setLoading(false);
       });
+    getTeamBanner()
+      .then((data) => {
+        if (data?.image) {
+          const cacheBust = data.updated_at
+            ? `?v=${encodeURIComponent(data.updated_at)}`
+            : "";
+          setBannerUrl(`${data.image}${cacheBust}`);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const activeBatches = team
@@ -147,7 +160,7 @@ const Team = () => {
             {/* Sharp, Unblurred, Full-Visibility Photo Viewport */}
             <Box position="relative" w="100%" overflow="hidden">
               <Image
-                src={`${process.env.REACT_APP_BACKEND_URL}/media/images/teamheader.jpeg`}
+                src={bannerUrl}
                 fallbackSrc={teamHeaderFallback}
                 alt="RECursion Team"
                 w="100%"

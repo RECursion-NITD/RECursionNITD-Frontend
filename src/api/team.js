@@ -70,3 +70,12 @@ export const getAlumni = async (batchyear) => {
 
   return data;
 };
+
+export const getTeamBanner = async () => {
+  const response = await axios.get(`${TEAM_URL}/banner/`, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  return response.data;
+};
