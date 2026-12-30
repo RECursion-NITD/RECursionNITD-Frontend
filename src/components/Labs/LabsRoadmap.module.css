@@ -1,0 +1,336 @@
+.labBranch {
+  max-width: 490px;
+}
+
+.labBranchSingle {
+  max-width: 540px;
+}
+
+.labCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, #16273c);
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--accent) 12%, #091222),
+    #0b1627 80%
+  );
+  transition: border-color 180ms ease-out, transform 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+.labCard:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.labCard::before,
+.labCard::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 999px;
+  background: #0b1627;
+  border: 2px solid var(--accent);
+  z-index: 2;
+}
+
+.labCard::before {
+  top: -5px;
+}
+
+.labCard::after {
+  bottom: -5px;
+}
+
+.gridCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid #314258;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(125deg, #0d1c33, #0b1627 78%);
+  transition: border-color 180ms ease-out, transform 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+.gridCard:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px 18px 18px;
+}
+
+.cardFooterWrap {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d5e4f3;
+}
+
+.pillSql {
+  color: #7dd9ff;
+  border-color: rgba(88, 205, 255, 0.34);
+  background: rgba(88, 205, 255, 0.11);
+}
+
+.pillTerm {
+  color: #d8b4fe;
+  border-color: rgba(192, 132, 252, 0.34);
+  background: rgba(192, 132, 252, 0.12);
+}
+
+.pillEasy {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.32);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+.pillMed {
+  color: #fdba74;
+  border-color: rgba(251, 146, 60, 0.32);
+  background: rgba(251, 146, 60, 0.12);
+}
+
+.pillHard {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.32);
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: #a3b8d1;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardTitle {
+  font-family: Montserrat, Poppins, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f8fafc;
+}
+
+.cardSummary {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: #a3b8d1;
+}
+
+.lessonLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #87dcff;
+  background: rgba(88, 205, 255, 0.08);
+  border: 1px solid rgba(88, 205, 255, 0.22);
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.lessonLink:hover {
+  background: rgba(88, 205, 255, 0.18);
+  border-color: #58cdff;
+  color: #ffffff;
+}
+
+.lessonLink span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  color: #a3b8d1;
+}
+
+.progressHeader strong {
+  color: var(--accent, var(--color-primary));
+}
+
+.taskTicks {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.taskTicks i {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(163, 184, 209, 0.16);
+}
+
+.taskTicks i[data-done="true"] {
+  background: #34d399;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.conceptBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #c2d2e5;
+  transition: color 150ms ease;
+}
+
+.conceptBtn:hover {
+  color: #58cdff;
+}
+
+.launchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #04111d;
+  background: var(--color-primary);
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.launchBtn:hover {
+  background: #90deff;
+  color: #04111d;
+}
+
+.launchBtnOutline {
+  color: #7dd9ff;
+  background: rgba(88, 205, 255, 0.1);
+  border: 1px solid rgba(88, 205, 255, 0.4);
+}
+
+.launchBtnOutline:hover {
+  color: #ffffff;
+  background: rgba(88, 205, 255, 0.22);
+}
+
+.viewSwitch {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid #314258;
+  border-radius: 12px;
+  background: #0b1627;
+  min-height: 46px;
+  align-items: center;
+}
+
+.viewSwitch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #a3b8d1;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.viewSwitch button:hover {
+  color: #ffffff;
+}
+
+.viewSwitch button[aria-pressed="true"] {
+  color: #87dcff;
+  background: #173854;
+}
+
+.gridWrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.footerCta {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.emptyBox {
+  padding: 44px 24px;
+  text-align: center;
+  border: 1px solid #314258;
+  border-radius: 16px;
+  background: #0b1627;
+  color: #a3b8d1;
+}
